@@ -7,6 +7,9 @@
     RewriteEngine On
     RewriteBase /
 
+    # Applicant documents must pass Django session and model permissions.
+    RewriteRule ^media/uploads/application/([^/]+)$ /api/application-files/$1/ [PT,L]
+
     # HTTP dan HTTPS ga avtomatik yo'naltirish
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP_HOST} ^(www\.)?uzbamalaka\.uz$ [NC]

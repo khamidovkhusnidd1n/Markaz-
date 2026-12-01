@@ -39,6 +39,7 @@ router.register(r'training-plan', views.TrainingPlanRecordViewSet, basename='tra
 router.register(r'surveys', views.SurveyViewSet, basename='surveys')
 
 urlpatterns = [
+    path('application-files/<str:filename>/', views.application_file, name='application-file'),
     path('projects/<int:pk>/view/', views.increment_project_view, name='views.increment_project_view'),
     path('news/<int:pk>/view/', views.increment_news_view, name='views.increment_news_view'),
     path('s/news/<int:pk>/', views.share_news_preview, name='share_news_preview'),
@@ -60,6 +61,6 @@ urlpatterns = [
     # Legacy pdPlans endpoint (alias for listeners)
     path('pdplans/', views.ListenerViewSet.as_view({'get': 'list', 'post': 'create'}), name='pdplans-list'),
     path('pdplans/<int:pk>/', views.ListenerViewSet.as_view({'get': 'retrieve', 'put': 'update', 'delete': 'destroy'}), name='pdplans-detail'),
-    path('pdplans/search/', views.ListenerViewSet.as_view({'get': 'search'}), name='pdplans-search'),
+    path('pdplans/search/', views.ListenerViewSet.as_view({'get': 'search'}, permission_classes=[views.permissions.AllowAny]), name='pdplans-search'),
     path('pdplans/bulk-import/', views.ListenerViewSet.as_view({'post': 'bulk_import'}), name='pdplans-bulk-import'),
 ]

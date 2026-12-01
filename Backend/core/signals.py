@@ -4,7 +4,7 @@ from django.apps import apps
 from django.contrib.auth.models import Group, Permission
 from django.db.models.signals import post_migrate, post_save, post_delete
 from django.dispatch import receiver
-from django.core.cache import cache
+from django.core.cache import caches
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +42,7 @@ def clear_cache_on_content_update(sender, **kwargs):
         return
 
     try:
-        cache.clear()
+        caches['content'].clear()
         logger.info("Cleared cache due to change in %s", sender.__name__)
     except Exception as e:
         logger.warning("Failed to clear cache on %s change: %s", sender.__name__, e)

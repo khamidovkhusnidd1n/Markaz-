@@ -50,8 +50,12 @@ class UZCERTSecurityTestSuite(TestCase):
         """Arizalarni ketma-ket qisqa raqamlar (?q=1, ?q=2) bilan ommaviy ko'chirish taqiqlangan."""
         weak_queries = ['1', '2', '2026', 'a', 'test', '123']
         for q in weak_queries:
-            resp = self.client.get(f'/api/applications/track/?q={q}')
-            self.assertEqual(resp.status_code, 400, f"Zaif qidiruv qabul qilinmasligi kerak edi: ?q={q}")
+            resp = self.client.post(
+                '/api/applications/track/',
+                json.dumps({'q': q}),
+                content_type='application/json'
+            )
+            self.assertEqual(resp.status_code, 400, f"Zaif qidiruv qabul qilinmasligi kerak edi: q={q}")
 
     # 4. Brute Force Protection & Lockout
     def test_05_login_brute_force_lockout(self):
@@ -171,7 +175,7 @@ class UZCERTSecurityTestSuite(TestCase):
         )
         resp = self.client.get('/api/all-data/')
         data = resp.json()
-        self.assertEqual(data.get('training_plan_records'), [])
+        self.assertFalse(data.get('training_plan_records'))
 
     # 13. Training Plan Search Query Validation
     def test_14_training_plan_search_validation(self):

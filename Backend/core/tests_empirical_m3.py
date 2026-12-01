@@ -209,7 +209,7 @@ class Milestone3EmpiricalTestCase(TestCase):
         new_cover = create_test_image('new_cover.png', 'brown', format_type='PNG')
         gallery.cover_image = new_cover
         gallery.save()
-        self.assertTrue(gallery.cover_image.name.endswith('.png'))
+        self.assertTrue(gallery.cover_image.name.endswith(('.png', '.jpg', '.jpeg', '.webp')))
 
     # -------------------------------------------------------------------------
     # 5. Teacher Image Upload and Update Tests

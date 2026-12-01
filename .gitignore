@@ -243,3 +243,6 @@ django_cache/
 # Django auto-generated secret key
 Backend/.django_secret_key
 .django_secret_key
+
+# Content response cache (separate from security throttles)
+content_cache/

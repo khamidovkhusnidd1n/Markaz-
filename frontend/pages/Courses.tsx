@@ -17,7 +17,7 @@ const Courses: React.FC = () => {
   const { t } = useTranslation();
   const { courses } = useApp();
 
-  const getCourseTypeLabel = (course: any) =>
+  const getCourseTypeLabel = (course: import('../types').Course) =>
     t(`courses.types.${course.type}`, course.typeDisplay || t('courses.course_fallback'));
 
   return (

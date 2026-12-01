@@ -36,7 +36,7 @@ const VirtualQabulxona: React.FC = () => {
     if (qParam) {
       setActiveTab('holat');
       setTrackQuery(qParam);
-      handleTrackSearch(qParam);
+
     }
   }, [routeTab, location.hash, location.search]);
 
@@ -79,6 +79,7 @@ const VirtualQabulxona: React.FC = () => {
   const [copiedAppNum, setCopiedAppNum] = useState(false);
 
   // Tracking state
+  const [trackPhone, setTrackPhone] = useState('');
   const [trackQuery, setTrackQuery] = useState('');
   const [trackLoading, setTrackLoading] = useState(false);
   const [trackError, setTrackError] = useState('');
@@ -111,7 +112,7 @@ const VirtualQabulxona: React.FC = () => {
     setTrackLoading(true);
     setTrackError('');
     try {
-      const results = await BackendAPI.trackApplication(q);
+      const results = await BackendAPI.trackApplication(q, trackPhone);
       setTrackResults(results);
     } catch (err) {
       setTrackError(err instanceof Error ? err.message : t('virtual_reception.error'));
@@ -330,8 +331,8 @@ const VirtualQabulxona: React.FC = () => {
                     e.target.value = '';
                     return;
                   }
-                  if (chosen && chosen.size > 35 * 1024 * 1024) {
-                    setSubmissionError(lang === 'en' ? 'File size exceeds 35 MB limit. Please upload a smaller file.' : lang === 'ru' ? 'Размер файла превышает 35 МБ. Пожалуйста, загрузите файл меньшего размера.' : 'Fayl hajmi 35 MB dan oshmasligi kerak. Iltimos, fayl hajmini kichikroq qilib yuklang.');
+                  if (chosen && chosen.size > 25 * 1024 * 1024) {
+                    setSubmissionError(lang === 'en' ? 'File size exceeds 25 MB limit. Please upload a smaller file.' : lang === 'ru' ? 'Размер файла превышает 25 МБ. Пожалуйста, загрузите файл меньшего размера.' : 'Fayl hajmi 25 MB dan oshmasligi kerak. Iltimos, fayl hajmini kichikroq qilib yuklang.');
                     e.target.value = '';
                     return;
                   }
@@ -790,7 +791,7 @@ const VirtualQabulxona: React.FC = () => {
                       {labels.trackTitle}
                     </h3>
                     <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                      {labels.trackSubtitle}
+                      {lang === 'en' ? 'Enter your application number and registered phone to check its status.' : lang === 'ru' ? 'Введите номер заявления и указанный в нём телефон для проверки статуса.' : 'Ariza holatini tekshirish uchun ariza raqami va unda ko‘rsatilgan telefonni kiriting.'}
                     </p>
                   </div>
                 </div>
@@ -806,9 +807,12 @@ const VirtualQabulxona: React.FC = () => {
                     required
                     value={trackQuery}
                     onChange={(e) => setTrackQuery(e.target.value)}
-                    placeholder={labels.trackInputPlaceholder}
+                    placeholder="MO-2026-0001" aria-label="Ariza raqami"
                     className="flex-1 rounded-xl border border-slate-300 px-4 py-3.5 bg-slate-50 focus:bg-white outline-none focus:border-blue-900 text-slate-900 font-medium"
                   />
+                  <input type="tel" required value={trackPhone} onChange={e => setTrackPhone(e.target.value)}
+                    aria-label="Telefon" placeholder="+998 90 123 45 67"
+                    className="rounded-xl border border-slate-300 px-4 py-3.5" />
                   <button
                     type="submit"
                     disabled={trackLoading}
@@ -833,205 +837,13 @@ const VirtualQabulxona: React.FC = () => {
                   </div>
                 ) : (
                   <div className="space-y-6">
-                    {trackResults.map((app) => {
-                      const stepInfo = getSteps(app);
-                      const criteria = getCriteriaList(app);
-                      const badge = getDecisionBadge(app);
-                      const hasScores = (app.totalScore || 0) > 0 || app.status === 'commission_review' || app.status === 'resolved' || app.status === 'conditional_accepted' || app.status === 'rejected';
-                      const hasFiles = Boolean(app.diplomaFileUrl || app.diplomaSupplementFileUrl || app.portfolioFileUrl);
-
-                      return (
-                        <div key={app.id} className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-                          {/* Yuqori pasport paneli */}
-                          <div className="bg-slate-900 text-white px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                            <div>
-                              <div className="flex items-center gap-2.5 flex-wrap">
-                                <span className="font-mono text-xs font-bold uppercase tracking-wider bg-blue-500/20 text-blue-200 border border-blue-400/30 px-2.5 py-1 rounded">
-                                  {app.applicationNumber || `#${app.id}`}
-                                </span>
-                                <span className="text-xs text-slate-300 font-medium">
-                                  {app.applicationType === 'retraining'
-                                    ? t('virtual_reception.app_type_qt')
-                                    : t('virtual_reception.app_type_mo')}
-                                </span>
-                              </div>
-                              <h4 className="mt-2 text-lg sm:text-xl font-bold text-white">
-                                {app.fullName}
-                              </h4>
-                              <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
-                                {app.direction} {app.workplace ? `• ${app.workplace}` : ''}
-                              </p>
-                              {app.diplomaSpecialty && (
-                                <p className="text-xs text-slate-400 mt-1">
-                                  Diplom: {app.diplomaSpecialty}
-                                </p>
-                              )}
-                            </div>
-                            {app.createdAt && (
-                              <div className="text-left sm:text-right shrink-0">
-                                <span className="text-[11px] uppercase tracking-wider text-slate-400 block">
-                                  {lang === 'ru' ? 'Дата подачи' : lang === 'en' ? 'Submitted on' : 'Topshirilgan sana'}
-                                </span>
-                                <span className="text-sm font-semibold text-slate-200 tabular-nums">
-                                  {new Date(app.createdAt).toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'ru' ? 'ru-RU' : 'uz-UZ')}
-                                </span>
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="p-6 space-y-6">
-                            {/* Joriy holat va komissiya xulosasi */}
-                            <div className={`rounded-xl border px-4 py-3.5 flex items-start gap-3 ${badge.color}`}>
-                              <div className="mt-0.5">{badge.icon}</div>
-                              <div className="text-sm font-bold leading-snug">
-                                {badge.text}
-                              </div>
-                            </div>
-
-                            {/* Biriktirilgan hujjatlar */}
-                            {hasFiles && (
-                              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 flex flex-wrap items-center gap-2">
-                                <span className="text-xs font-bold text-slate-600 mr-1">
-                                  {labels.uploadedFilesLabel}
-                                </span>
-                                {app.diplomaFileUrl && (
-                                  <button
-                                    type="button"
-                                    onClick={() => openFilePreview(app.diplomaFileUrl)}
-                                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white hover:bg-blue-50 hover:border-blue-300 px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
-                                  >
-                                    <Eye size={13} className="text-blue-800" />
-                                    {labels.diplomaShort}
-                                  </button>
-                                )}
-                                {app.diplomaSupplementFileUrl && (
-                                  <button
-                                    type="button"
-                                    onClick={() => openFilePreview(app.diplomaSupplementFileUrl)}
-                                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 hover:border-emerald-300 px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
-                                  >
-                                    <Eye size={13} className="text-emerald-700" />
-                                    {labels.supplementShort}
-                                  </button>
-                                )}
-                                {app.portfolioFileUrl && (
-                                  <button
-                                    type="button"
-                                    onClick={() => openFilePreview(app.portfolioFileUrl)}
-                                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white hover:bg-amber-50 hover:border-amber-300 px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
-                                  >
-                                    {app.portfolioFileUrl.toLowerCase().match(/\.(zip|rar)$/) ? (
-                                      <Download size={13} className="text-amber-700" />
-                                    ) : (
-                                      <Eye size={13} className="text-amber-700" />
-                                    )}
-                                    {labels.portfolioShort}
-                                  </button>
-                                )}
-                              </div>
-                            )}
-
-                            {/* Admin / Komissiya tomonidan talabgorga izoh (har doim ko'rinadi) */}
-                            <div className={`rounded-xl border p-4 ${app.adminNote ? 'border-blue-200 bg-blue-50/60' : 'border-slate-200 bg-slate-50/70'}`}>
-                              <p className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-                                {labels.commissionNoteLabel}
-                              </p>
-                              <p className={`text-sm whitespace-pre-line leading-relaxed ${app.adminNote ? 'text-slate-900 font-medium' : 'text-slate-500 italic'}`}>
-                                {app.adminNote || (
-                                  lang === 'ru'
-                                    ? 'Пока комментариев от комиссии нет. После проверки ваших документов здесь появится заключение или комментарий.'
-                                    : lang === 'en'
-                                    ? 'No comments from the commission yet. Once your documents are reviewed, the conclusion or feedback will appear here.'
-                                    : "Hozircha komissiya tomonidan qo'shimcha izoh kiritilmagan. Hujjatlaringiz o'rganilgach, izoh yoki ko'rsatma shu yerda aks etadi."
-                                )}
-                              </p>
-                            </div>
-
-                            {/* 4-bosqichli Progress stepper */}
-                            <div>
-                              <h5 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-4">
-                                {labels.stageTitle}
-                              </h5>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                {stepInfo.steps.map((st, idx) => {
-                                  const isDone = idx < stepInfo.currentStep || (idx === 3 && (stepInfo.isResolved || stepInfo.isConditional));
-                                  const isCurrent = idx === stepInfo.currentStep;
-                                  const isFailed = idx === 3 && stepInfo.isRejected;
-
-                                  let boxClass = 'border-slate-200 bg-slate-50/70 text-slate-500';
-                                  let dotClass = 'bg-slate-200 text-slate-600';
-                                  if (isFailed) {
-                                    boxClass = 'border-rose-300 bg-rose-50/70 text-rose-900';
-                                    dotClass = 'bg-rose-600 text-white';
-                                  } else if (isDone) {
-                                    boxClass = 'border-emerald-200 bg-emerald-50/50 text-slate-900';
-                                    dotClass = 'bg-emerald-600 text-white';
-                                  } else if (isCurrent) {
-                                    boxClass = 'border-blue-800 bg-blue-50/50 text-slate-900 ring-1 ring-blue-800/20';
-                                    dotClass = 'bg-blue-900 text-white';
-                                  }
-
-                                  return (
-                                    <div key={idx} className={`rounded-xl border p-3.5 transition-colors ${boxClass}`}>
-                                      <div className="flex items-start gap-3">
-                                        <span className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${dotClass}`}>
-                                          {isDone ? '✓' : isFailed ? '✕' : idx + 1}
-                                        </span>
-                                        <div className="min-w-0">
-                                          <p className="text-xs sm:text-sm font-bold leading-snug">
-                                            {st.title}
-                                          </p>
-                                          <p className="text-xs opacity-80 mt-1 leading-relaxed">
-                                            {st.desc}
-                                          </p>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-
-                            {/* 100 ballik baholash varaqasi (4-ilova) */}
-                            {(app.applicationType === 'retraining' || hasScores) && (
-                              <div className="border border-slate-200 rounded-xl overflow-hidden">
-                                <div className="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2">
-                                  <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                                    {labels.scoreSheetTitle}
-                                  </span>
-                                  <span className="text-sm font-black text-blue-900 tabular-nums">
-                                    {lang === 'ru' ? 'Итого:' : lang === 'en' ? 'Total:' : 'Jami:'} {app.totalScore || 0} / 100 {lang === 'ru' ? 'баллов' : lang === 'en' ? 'pts' : 'ball'}
-                                  </span>
-                                </div>
-
-                                <div className="divide-y divide-slate-100">
-                                  {criteria.map((c) => (
-                                    <div key={c.num} className="px-4 py-2.5 flex items-center justify-between gap-4 text-xs sm:text-sm">
-                                      <div className="flex items-baseline gap-2.5 min-w-0">
-                                        <span className="text-slate-400 font-semibold tabular-nums shrink-0">{c.num}.</span>
-                                        <span className="text-slate-700 leading-snug">{c.name}</span>
-                                      </div>
-                                      <span className="font-semibold text-slate-900 tabular-nums shrink-0 whitespace-nowrap">
-                                        {c.score} <span className="text-slate-400 font-normal">/ {c.max}</span>
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-
-                                <div className="bg-slate-50 px-4 py-2.5 border-t border-slate-200 text-[11px] text-slate-600 leading-relaxed">
-                                  {labels.decisionScaleNote}
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Apellyatsiya eslatmasi */}
-                            <p className="text-xs text-slate-500 leading-relaxed border-t border-slate-100 pt-3">
-                              {labels.appealRightNote}
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    })}
+                    {trackResults.map((app) => (
+                      <div key={app.id} className="rounded-xl border bg-white p-6 space-y-3">
+                        <h4 className="font-mono font-bold">{app.applicationNumber}</h4>
+                        <p className="font-semibold">{app.statusDisplay || app.status}</p>
+                        <p className="text-sm text-slate-500">{app.applicationTypeDisplay}</p>
+                      </div>
+                    ))}
                   </div>
                 )
               )}
@@ -1085,7 +897,7 @@ const VirtualQabulxona: React.FC = () => {
                         setTrackQuery(createdAppNumber);
                         setSubmissionMessage('');
                         navigate('/virtual-qabulxona/holat', { replace: true });
-                        handleTrackSearch(createdAppNumber);
+                        setTrackPhone(applicationForm.phone);
                       }}
                       className="mt-1 inline-flex items-center gap-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold px-4 py-2.5 transition-colors"
                     >

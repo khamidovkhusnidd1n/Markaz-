@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-    "build": "vite build",
+    "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "test:i18n": "node scripts/verify-i18n.js"
+    "test:i18n": "node scripts/verify-i18n.js",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run typecheck && npm run test:i18n && npm run test:pages",
+    "test:pages": "node scripts/smoke-pages.js"
   },
   "dependencies": {
     "@types/dompurify": "^3.0.5",
@@ -28,6 +31,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.0.0",
     "typescript": "~5.8.2",
-    "vite": "^6.2.0"
+    "vite": "^6.2.0",
+    "esbuild": "0.25.12"
   }
 }

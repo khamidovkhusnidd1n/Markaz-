@@ -12,7 +12,7 @@ const CourseDetail: React.FC = () => {
   const course = courses.find((item) => String(item.id) === id);
   const lang = (i18n.language || 'uz').substring(0, 2);
 
-  const getCourseTypeLabel = (c: any) =>
+  const getCourseTypeLabel = (c: import('../types').Course) =>
     t(`courses.types.${c.type}`, c.typeDisplay || t('courses.course_fallback'));
 
   const localizeDuration = (dur?: string) => {

@@ -473,6 +473,11 @@ STATIC_ADMIN_PASSWORD = env('STATIC_ADMIN_PASSWORD', '')
 STATIC_ADMIN_TOKEN = env('STATIC_ADMIN_TOKEN', '')
 
 CACHES = {
+    'content': {
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': BASE_DIR / 'content_cache',
+        'TIMEOUT': 120,
+    },
     'default': {
         'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
         'LOCATION': BASE_DIR / 'django_cache',

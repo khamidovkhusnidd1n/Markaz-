@@ -1,19 +1,20 @@
 import React, { useState } from 'react';
 import { CheckCircle, Award, Briefcase, CheckCircle2, XCircle } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { BackendAPI } from '../services/backend';
 import { useTranslation } from 'react-i18next';
 import { PDPlanRecord } from '../types';
 
 const Students: React.FC = () => {
   const { t } = useTranslation();
-  const { pdPlans } = useApp();
+  const [searchError, setSearchError] = useState('');
+  const [searching, setSearching] = useState(false);
 
   // Certificate check state
   const [activeTab, setActiveTab] = useState<'mo' | 'qt'>('mo');
   const [docNumber, setDocNumber] = useState('');
   const [searchResult, setSearchResult] = useState<{status: 'idle' | 'found' | 'not_found', data?: PDPlanRecord}>({status: 'idle'});
 
-  const handleCertSearch = (e: React.FormEvent) => {
+  const handleCertSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!docNumber.trim()) return;
 
@@ -32,20 +33,16 @@ const Students: React.FC = () => {
       if (activeTab !== 'qt') setActiveTab('qt');
     }
     
-    // Remove leading zeros for flexible matching
-    const searchNumStr = searchVal.replace(/^0+/, '');
+    setSearchError('');
+    setSearching(true);
+    setSearchResult({status: 'idle'});
+    try {
+      const found = await BackendAPI.verifyCertificate(searchPrefix, searchVal);
+      setSearchResult(found ? {status: 'found', data: found} : {status: 'not_found'});
+    } catch (error) {
+      setSearchError(error instanceof Error ? error.message : t('error.load_failed'));
+    } finally { setSearching(false); }
 
-    const found = pdPlans.find((item) => {
-      if (item.recordType !== searchPrefix) return false;
-      const itemNumStr = item.number ? item.number.replace(/^0+/, '') : '';
-      return itemNumStr === searchNumStr || item.number === searchVal;
-    });
-
-    if (found) {
-      setSearchResult({ status: 'found', data: found });
-    } else {
-      setSearchResult({ status: 'not_found' });
-    }
   };
 
   return (
@@ -105,7 +102,7 @@ const Students: React.FC = () => {
                   />
                 </div>
                 <button
-                  type="submit"
+                  type="submit" disabled={searching}
                   className={`text-white px-6 py-2 rounded-lg font-bold transition-all ${
                     activeTab === 'mo'
                       ? 'bg-emerald-600 hover:bg-emerald-700'
@@ -117,6 +114,7 @@ const Students: React.FC = () => {
               </div>
             </form>
 
+            {searchError && <p role="alert" className="text-red-700">{searchError}</p>}
             {/* Results Display */}
             {searchResult.status !== 'idle' && (
               <div className="mt-6 border-t pt-6">

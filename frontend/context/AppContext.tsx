@@ -1,5 +1,5 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { TrainingPlanItem, useTranslation } from 'react-i18next';
+import React, { createContext, useCallback, useContext, useEffect, useState, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { TrainingPlanItem,
   AppContent,
   Appeal,
@@ -24,8 +24,8 @@ import { TrainingPlanItem,
   PedagogueProject,
   AntiCorruptionData,
 } from '../types';
-import { TrainingPlanItem, BackendAPI } from '../services/backend';
-import { TrainingPlanItem, INITIAL_STATS } from '../constants';
+import { BackendAPI } from '../services/backend';
+import { INITIAL_STATS } from '../constants';
 
 interface AppState {
   news: NewsItem[];
@@ -88,6 +88,7 @@ const AppContext = createContext<AppState | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { t, i18n } = useTranslation();
+  const requestVersion = useRef(0);
   const [loading, setLoading] = useState(true);
   const [backendError, setBackendError] = useState<string | null>(null);
   const [news, setNews] = useState<NewsItem[]>([]);
@@ -116,10 +117,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [antiCorruption, setAntiCorruption] = useState<AntiCorruptionData | null>(null);
 
   const refreshData = useCallback(async () => {
+    const version = ++requestVersion.current;
     setLoading(true);
     setBackendError(null);
     try {
       const data = await BackendAPI.getAllData();
+      if (version !== requestVersion.current) return;
       setNews(data.news);
       setGallery(data.gallery);
       setArtGallery(data.artGallery || []);
@@ -147,17 +150,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setPedagogueProjects(data.pedagogueProjects || []);
       if (data.antiCorruption) setAntiCorruption(data.antiCorruption);
     } catch (error) {
+      if (version !== requestVersion.current) return;
       const msg = error instanceof Error ? error.message : t('error.load_failed');
       console.error("Backend xatosi:", msg);
       // BUG FIX: store error but don't crash — keep existing/default data visible
       setBackendError(msg);
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     refreshData();
+    let route = window.location.hash.split('?')[0];
+    const onRoute = () => {
+      const next = window.location.hash.split('?')[0];
+      if (next !== route) { route = next; refreshData(); }
+    };
+    window.addEventListener('hashchange', onRoute);
+    return () => { window.removeEventListener('hashchange', onRoute); requestVersion.current++; };
   }, [i18n.language, refreshData]);
 
   // BUG FIX: Don't block render waiting for backend — show skeleton only on very first load
@@ -204,6 +215,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         refreshData,
       }}
     >
+      {backendError && (
+        <div role="alert" className="bg-red-50 border-b border-red-200 p-4 text-center text-red-900">
+          <p>{t('error.load_failed')}</p>
+          <button type="button" onClick={() => refreshData()} className="mt-2 underline font-semibold">
+            {t('common.retry', { defaultValue: 'Qayta urinish' })}
+          </button>
+        </div>
+      )}
       {children}
     </AppContext.Provider>
   );

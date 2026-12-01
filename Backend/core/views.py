@@ -58,21 +58,45 @@ def has_admin_access(request):
     return bool(is_static_admin_request(request) or (user and user.is_staff))
 
 
-class IsAdminOrReadOnly(permissions.BasePermission):
-    """Custom permission: read-only for everyone, write only for admins."""
+def has_model_access(request, view):
+    user = getattr(request, 'user', None)
+    if not user or not user.is_authenticated or not user.is_active or not user.is_staff:
+        return False
+    if getattr(user, 'is_superuser', False):
+        return True
+    queryset = getattr(view, 'queryset', None)
+    model = getattr(queryset, 'model', None)
+    if model is None:
+        serializer = getattr(view, 'serializer_class', None)
+        model = getattr(getattr(serializer, 'Meta', None), 'model', None)
+    if model is None:
+        model = {
+            'StatisticsViewSet': Statistics, 'AppContentViewSet': AppContent,
+            'JournalSettingsViewSet': JournalSettings,
+            'InternationalSettingsViewSet': InternationalSettings,
+            'AntiCorruptionContentViewSet': AntiCorruptionContent,
+        }.get(type(view).__name__)
+    if model is None:
+        return False
+    if getattr(view, 'action', None) == 'bulk_import':
+        return all(getattr(user, 'has_perm', lambda permission: False)(
+            f'{model._meta.app_label}.{operation}_{model._meta.model_name}')
+            for operation in ('add', 'change'))
+    operation = {'GET': 'view', 'HEAD': 'view', 'OPTIONS': 'view',
+                 'POST': 'add', 'PUT': 'change', 'PATCH': 'change', 'DELETE': 'delete'}.get(request.method)
+    if model in (Statistics, AppContent, JournalSettings, InternationalSettings, AntiCorruptionContent) and request.method == 'POST':
+        operation = 'change'
+    return bool(operation and hasattr(user, 'has_perm') and user.has_perm(f'{model._meta.app_label}.{operation}_{model._meta.model_name}'))
 
+
+class IsAdminOrReadOnly(permissions.BasePermission):
     def has_permission(self, request, view):
-        if request.method in permissions.SAFE_METHODS:
-            return True
-        return has_admin_access(request)
+        return request.method in permissions.SAFE_METHODS or has_model_access(request, view)
 
 
 class IsAdminOnly(permissions.BasePermission):
-    """Custom permission: access only for authenticated admins/staff."""
-
     def has_permission(self, request, view):
-        return has_admin_access(request)
-
+        return has_model_access(request, view)
 
 
 from .models import Department, Pedagogue, PedagogueProject
@@ -298,7 +322,7 @@ class ListenerViewSet(viewsets.ModelViewSet):
     """ViewSet for Listener CRUD operations with MO/QT types."""
     queryset = Listener.objects.all()
     serializer_class = ListenerSerializer
-    permission_classes = [IsAdminOrReadOnly]
+    permission_classes = [IsAdminOnly]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_queryset(self):
@@ -332,61 +356,18 @@ class ListenerViewSet(viewsets.ModelViewSet):
         headers = self.get_success_headers(serializer.data)
         return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
-    @action(detail=False, methods=['get'])
+    @action(detail=False, methods=['get'], permission_classes=[permissions.AllowAny])
     def search(self, request):
-        """Search listeners by record_type (MO/QT) and number."""
+        """Verify only a complete certificate identifier; never return a list."""
+        import re
         series = request.query_params.get('series', '').upper().strip()
         number = request.query_params.get('number', '').strip()
-
-        if not number:
-            return Response(
-                {'error': 'Raqam kiritilishi shart'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        from django.db.models import Q
-        
-        listener = None
-        
-        # Convert series to valid record_type
-        record_type = None
-        if series in ['MO', 'QT']:
-            record_type = series
-        
-        if record_type:
-            # Search by exact record_type and number
-            listener = Listener.objects.filter(
-                record_type=record_type,
-                number__iexact=number
-            ).first()
-            
-            # Try number with leading zeros stripped
-            if not listener:
-                listener = Listener.objects.filter(
-                    record_type=record_type,
-                    number__endswith=number.lstrip('0') if number.lstrip('0') else number
-                ).first()
-            
-            # Try number containing
-            if not listener:
-                listener = Listener.objects.filter(
-                    record_type=record_type,
-                    number__icontains=number
-                ).first()
-        else:
-            # No record_type specified - search across all
-            listener = Listener.objects.filter(number__iexact=number).first()
-            
-            if not listener:
-                listener = Listener.objects.filter(number__icontains=number).first()
-            
-            if not listener:
-                listener = Listener.objects.filter(number__endswith=number).first()
-
-        if listener:
-            serializer = ListenerSerializer(listener, context={'request': request})
-            return Response({'found': True, 'data': serializer.data})
-        return Response({'found': False, 'message': "Ma'lumot topilmadi"})
+        if series not in ('MO', 'QT') or not re.fullmatch(r'\d{4,20}', number):
+            return Response({"detail": "Sertifikat turi va toliq raqamini kiriting."}, status=400)
+        listener = Listener.objects.filter(record_type=series, number=number).first()
+        if not listener:
+            return Response({'found': False})
+        return Response({'found': True, 'data': ListenerSerializer(listener, context={'request': request}).data})
 
     @action(detail=False, methods=['post'], parser_classes=[MultiPartParser])
     def bulk_import(self, request):
@@ -920,71 +901,48 @@ class ApplicationViewSet(viewsets.ModelViewSet):
             return [permissions.AllowAny()]
         return [IsAdminOnly()]
 
-    @action(detail=False, methods=['get'], permission_classes=[permissions.AllowAny])
+    @action(detail=False, methods=['post'], permission_classes=[permissions.AllowAny])
     def track(self, request):
-        """
-        Ariza holatini ariza raqami yoki to'liq 9-xonali telefon raqami orqali tekshirish.
-        GET /api/applications/track/?q=...
-        """
+        """Require both the exact application number and the registered phone."""
         import re
-        from django.db.models import Q
-
-        query = (request.query_params.get('q') or request.query_params.get('query') or '').strip()
-        if not query:
-            return Response(
-                {'detail': "Iltimos, to'liq ariza raqami yoki telefon raqamingizni kiriting."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        clean_upper = query.upper().replace(' ', '')
-        digits = re.sub(r'\D', '', query)
-
-        # Security check (Anti-BOLA/IDOR): Require either:
-        # a) Full 9+ digits phone number, OR
-        # b) Valid formatted application number (e.g. QT-2026-0001, MO-2026-0002) of at least 8 characters.
-        # Single digit lookups (like ?q=1, ?q=2) or broad keywords (like ?q=2026) are strictly rejected.
-        is_phone_query = len(digits) >= 9
-        is_app_num_query = bool(re.match(r'^(?:QT|MO)[-/\s#]?\d{4}[-/\s#]?\d{1,6}$', clean_upper)) or (clean_upper.startswith(('QT', 'MO')) and len(clean_upper) >= 8)
-
-        if not is_phone_query and not is_app_num_query:
-            return Response(
-                {'detail': "Iltimos, to'liq ariza raqami (masalan: QT-2026-0001) yoki 9 xonali telefon raqamingizni kiriting."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        # 1. Exact match on application number (e.g. QT-2026-0012, MO-2026-0005)
-        filters = Q(application_number__iexact=clean_upper)
-
-        # 2. Match exact formatted number: QT-2026-0003 or MO-2026-0005
-        id_match = re.match(r'^(?:QT|MO)[-/\s#]?(?:\d{4})[-/\s#]?0*(\d{1,6})$', clean_upper)
-        if id_match:
-            try:
-                pk_val = int(id_match.group(1))
-                filters |= Q(pk=pk_val)
-            except ValueError:
-                pass
-
-        # 3. Match by full phone number
-        if is_phone_query:
-            last_9 = digits[-9:]
-            phone_matched_ids = []
-            for app in Application.objects.only('id', 'phone'):
-                app_digits = re.sub(r'\D', '', app.phone or '')
-                if app_digits.endswith(last_9):
-                    phone_matched_ids.append(app.id)
-            if phone_matched_ids:
-                filters |= Q(id__in=phone_matched_ids)
-
-        queryset = Application.objects.filter(filters).order_by('-created_at')[:5]
-        serializer = ApplicationTrackSerializer(queryset, many=True, context={'request': request})
-        return Response(serializer.data)
+        import secrets
+        number = str(request.data.get('q') or '').strip().upper()
+        digits = re.sub(r'\D', '', str(request.data.get('phone') or ''))
+        if not re.fullmatch(r'(?:QT|MO)-\d{4}-\d{4,}', number) or not re.fullmatch(r'(?:998)?\d{9}', digits):
+            return Response({"detail": "Ariza raqami va arizadagi telefon raqamini kiriting."}, status=400)
+        application = Application.objects.filter(application_number=number).first()
+        expected = re.sub(r'\D', '', application.phone or '') if application else ''
+        matches = application is not None and secrets.compare_digest(expected[-9:], digits[-9:])
+        data = ApplicationTrackSerializer([application] if matches else [], many=True, context={'request': request}).data
+        response = Response(data)
+        response['Cache-Control'] = 'no-store'
+        return response
 
 
 from django.views.decorators.cache import cache_page
 
+
+@api_view(['GET'])
+@permission_classes([permissions.IsAdminUser])
+def application_file(request, filename):
+    """Serve applicant documents only to staff with application view permission."""
+    from django.http import FileResponse
+    from django.shortcuts import get_object_or_404
+    if not getattr(request.user, 'has_perm', lambda permission: False)('core.view_application'):
+        return Response(status=403)
+    name = f'uploads/application/{filename}'
+    application = get_object_or_404(Application, Q(diploma_file=name) |
+                                   Q(diploma_supplement_file=name) | Q(portfolio_file=name))
+    field = next(field for field in (application.diploma_file,
+                 application.diploma_supplement_file, application.portfolio_file)
+                 if field and field.name == name)
+    response = FileResponse(field.open('rb'), as_attachment=True, filename=filename)
+    response['Cache-Control'] = 'private, no-store'
+    return response
+
 @api_view(['GET'])
 @permission_classes([permissions.AllowAny])
-@cache_page(60 * 2) # Cache for 2 minutes to handle massive traffic, invalidated automatically on admin save
+@cache_page(60 * 2, cache="content") # Cache for 2 minutes to handle massive traffic, invalidated automatically on admin save
 def get_all_data(request):
     """
     Get all data for initial frontend load.
@@ -995,114 +953,113 @@ def get_all_data(request):
     ctx = {'request': request, 'lang': lang}
     try:
         data = {
-            'news': NewsSerializer(
+            'news': lambda: NewsSerializer(
                 News.objects.filter(is_active=True).select_related('category').prefetch_related('images').order_by('-created_at'),
                 many=True,
                 context=ctx
             ).data,
-            'gallery': GalleryItemSerializer(
+            'gallery': lambda: GalleryItemSerializer(
                 GalleryItem.objects.filter(is_active=True).prefetch_related('images').order_by('order', '-created_at'),
                 many=True,
                 context=ctx
             ).data,
-            'artGallery': ArtGalleryItemSerializer(
+            'artGallery': lambda: ArtGalleryItemSerializer(
                 ArtGalleryItem.objects.filter(is_active=True).order_by('order', '-created_at'),
                 many=True,
                 context=ctx
             ).data,
-            'appeals': [],
-            'applications': [],
-            'teachers': TeacherSerializer(
+            'appeals': lambda: [],
+            'applications': lambda: [],
+            'teachers': lambda: TeacherSerializer(
                 Teacher.objects.filter(is_active=True).order_by('order', 'full_name'),
                 many=True,
                 context=ctx
             ).data,
-            'courses': CourseSerializer(
+            'courses': lambda: CourseSerializer(
                 Course.objects.filter(is_active=True).order_by('order', 'title'),
                 many=True,
                 context=ctx
             ).data,
-            'personnel': PersonnelSerializer(
+            'personnel': lambda: PersonnelSerializer(
                 Personnel.objects.filter(is_active=True).order_by('order', 'full_name'),
                 many=True,
                 context=ctx
             ).data,
-            'stats': StatisticsSerializer(
+            'stats': lambda: StatisticsSerializer(
                 Statistics.get_instance(),
                 context=ctx
             ).data,
-            'documents': DocumentSerializer(
+            'documents': lambda: DocumentSerializer(
                 Document.objects.filter(is_active=True).order_by('-created_at'),
                 many=True,
                 context=ctx
             ).data,
             # UZCERT & OWASP A01:2025: Ommaviy PII sizib chiqishini to'xtatish uchun
             # training_plan_records faqat /api/training-plan/search/ orqali qidiriladi.
-            'training_plan_records': [],
-            'listeners': ListenerSerializer(
-                Listener.objects.all().order_by('-created_at'),
-                many=True,
-                context=ctx
-            ).data,
-            'journalIssues': JournalIssueSerializer(
+            'training_plan_records': lambda: [],
+            'listeners': lambda: [],
+            'journalIssues': lambda: JournalIssueSerializer(
                 sort_journal_issues(JournalIssue.objects.filter(is_active=True)),
                 many=True,
                 context=ctx
             ).data,
-            'about': AppContentSerializer(
+            'about': lambda: AppContentSerializer(
                 AppContent.get_instance(),
                 context=ctx
             ).data,
-            'journalSettings': JournalSettingsSerializer(
+            'journalSettings': lambda: JournalSettingsSerializer(
                 JournalSettings.get_instance(),
                 context=ctx
             ).data,
-            'internationalSettings': InternationalSettingsSerializer(
+            'internationalSettings': lambda: InternationalSettingsSerializer(
                 InternationalSettings.get_instance(),
                 context=ctx
             ).data,
-            'internationalPartners': InternationalPartnerSerializer(
+            'internationalPartners': lambda: InternationalPartnerSerializer(
                 InternationalPartner.objects.filter(is_active=True).order_by('order', 'name'),
                 many=True,
                 context=ctx
             ).data,
-            'internationalProjects': InternationalProjectSerializer(
+            'internationalProjects': lambda: InternationalProjectSerializer(
                 InternationalProject.objects.filter(is_active=True).prefetch_related('images').order_by('order', '-start_date'),
                 many=True,
                 context=ctx
             ).data,
-            'departments': DepartmentSerializer(
+            'departments': lambda: DepartmentSerializer(
                 Department.objects.all().order_by('order', '-created_at'),
                 many=True,
                 context=ctx
             ).data,
-            'pedagogues': PedagogueSerializer(
+            'pedagogues': lambda: PedagogueSerializer(
                 Pedagogue.objects.all().order_by('order', '-created_at'),
                 many=True,
                 context=ctx
             ).data,
-            'pedagogueProjects': PedagogueProjectSerializer(
+            'pedagogueProjects': lambda: PedagogueProjectSerializer(
                 PedagogueProject.objects.all().prefetch_related('images').order_by('-votes_count', '-created_at'),
                 many=True,
                 context=ctx
             ).data,
-            'internationalMedia': InternationalMediaSerializer(
+            'internationalMedia': lambda: InternationalMediaSerializer(
                 InternationalMedia.objects.filter(is_active=True).order_by('order', '-created_at'),
                 many=True,
                 context=ctx
             ).data,
-            'antiCorruption': {
+            'antiCorruption': lambda: {
                 'content': AntiCorruptionContentSerializer(AntiCorruptionContent.get_instance(), context=ctx).data,
                 'documents': AntiCorruptionDocumentSerializer(AntiCorruptionDocument.objects.filter(is_active=True).order_by('order', '-date'), many=True, context=ctx).data,
                 'posts': AntiCorruptionPostSerializer(AntiCorruptionPost.objects.filter(is_active=True).prefetch_related('images').order_by('order', '-date'), many=True, context=ctx).data,
             },
-            'surveys': SurveySerializer(
+            'surveys': lambda: SurveySerializer(
                 get_active_surveys_queryset(),
                 many=True,
                 context=ctx
             ).data,
         }
-        return Response(data)
+        requested = set(request.query_params.get('sections', '').split(',')) - {''}
+        if not requested:
+            requested = {'about', 'stats', 'courses', 'news', 'departments'}
+        return Response({key: load() for key, load in data.items() if key in requested})
     except Exception:
         logger.exception("All data endpoint failed")
         return Response(
@@ -1266,7 +1223,7 @@ import re
 @api_view(['GET'])
 @permission_classes([permissions.AllowAny])
 def share_news_preview(request, pk):
-    news = get_object_or_404(News, pk=pk)
+    news = get_object_or_404(News, pk=pk, is_active=True)
     
     title = escape(news.title or '')
     raw_desc = re.sub(r'<[^>]+>', '', news.content)[:200] + '...' if news.content else ''
@@ -1305,7 +1262,7 @@ def share_news_preview(request, pk):
 @permission_classes([permissions.AllowAny])
 def share_journal_preview(request, pk):
     from .models import JournalIssue
-    issue = get_object_or_404(JournalIssue, pk=pk)
+    issue = get_object_or_404(JournalIssue, pk=pk, is_active=True)
     
     title = escape(f"Jurnal {issue.year} - {issue.issue_number if issue.issue_number else ''}")
     description = escape(f"O'zBA Malaka oshirish markazi ilmiy jurnali. {issue.year}-yilgi soni.")
@@ -1384,7 +1341,7 @@ class TrainingPlanRecordViewSet(viewsets.ModelViewSet):
     """
     queryset = TrainingPlanRecord.objects.all().order_by('-created_at')
     serializer_class = TrainingPlanRecordSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsAdminOnly]
 
 
 from django.db import transaction

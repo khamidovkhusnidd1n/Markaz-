@@ -23,6 +23,11 @@ handler403 = 'core.handlers.custom_permission_denied_view'
 handler400 = 'core.handlers.custom_bad_request_view'
 
 def media_serve_fallback(request, path):
+    import posixpath
+    path = posixpath.normpath(path.replace('\\', '/'))
+    if path.startswith('uploads/application/'):
+        from core.views import application_file
+        return application_file(request, os.path.basename(path))
     search_dirs = [
         getattr(settings, 'MEDIA_ROOT', None),
         settings.BASE_DIR / 'media',

@@ -24,7 +24,7 @@ export const getImageUrl = (url: string | null | undefined): string => {
   
   // If it's a relative path, we prepend the API base URL.
   // Note: VITE_API_URL might be "http://localhost:8000/api" so we need to be careful.
-  const baseUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000';
+  const baseUrl = (import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL)?.replace(/\/api\/?$/, '') || window.location.origin;
   return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
 };
 

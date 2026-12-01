@@ -6,6 +6,8 @@ export interface NewsImage {
 }
 
 export interface NewsItem {
+  title_translated?: string;
+  content_translated?: string;
   id: string;
   title: string;
   category?: string;
@@ -357,6 +359,11 @@ export interface DepartmentPost {
 }
 
 export interface Department {
+  tasks?: string;
+  tasks_ru?: string;
+  tasks_en?: string;
+  detail_image?: string;
+  detail_video_url?: string;
   id: number;
   name: string;
   name_ru?: string;
@@ -476,6 +483,7 @@ export interface AntiCorruptionPostImage {
 }
 
 export interface AntiCorruptionPost {
+  date?: string;
   id: number;
   title: string;
   title_ru?: string;

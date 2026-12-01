@@ -1,3 +1,4 @@
+import { BackendAPI } from '../services/backend';
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { 
@@ -855,7 +856,7 @@ const getCountryPartnerCount = (countryName: string): number => {
 };
 
 const Home: React.FC = () => {
-  const { news, stats, pdPlans, aboutContent, artGallery, departments = [], internationalPartners = [], internationalProjects = [] } = useApp();
+  const { news, stats, aboutContent, artGallery, departments = [], internationalPartners = [], internationalProjects = [] } = useApp();
   const { t, i18n } = useTranslation();
   const location = useLocation();
 
@@ -873,6 +874,7 @@ const Home: React.FC = () => {
   
   // Reestr state
   const [activeReestrTab, setActiveReestrTab] = useState<'mo' | 'qt'>('mo');
+  const [certError, setCertError] = useState('');
   const [docNumber, setDocNumber] = useState('');
   const [searchResult, setSearchResult] = useState<{status: 'idle' | 'found' | 'not_found', data?: PDPlanRecord}>({status: 'idle'});
   
@@ -1161,42 +1163,20 @@ const Home: React.FC = () => {
   }));
 
 
-  const handleReestrSearch = (e: React.FormEvent) => {
+  const handleReestrSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!docNumber.trim()) return;
 
     const targetType = activeReestrTab === 'mo' ? 'MO' : 'QT';
     const searchNum = docNumber.trim();
     
-    // Filter by selected type (MO or QT)
-    const typeRecords = pdPlans.filter(p => 
-      (p.recordType || '').toUpperCase() === targetType ||
-      (p.series || '').toUpperCase() === targetType
-    );
-    
-    // Try exact match first
-    let found = typeRecords.find(p => p.number.trim() === searchNum);
-    
-    // Try case-insensitive
-    if (!found) {
-      found = typeRecords.find(p => p.number.toLowerCase().trim() === searchNum.toLowerCase());
-    }
-    
-    // Try ending match
-    if (!found) {
-      found = typeRecords.find(p => p.number.trim().endsWith(searchNum));
-    }
-    
-    // Try contains
-    if (!found) {
-      found = typeRecords.find(p => p.number.includes(searchNum));
-    }
+    setSearchResult({status: 'idle'});
+    setCertError('');
+    try {
+      const found = await BackendAPI.verifyCertificate(targetType, searchNum);
+      setSearchResult(found ? {status: 'found', data: found} : {status: 'not_found'});
+    } catch (error) { setCertError(error instanceof Error ? error.message : t('error.load_failed')); }
 
-    if (found) {
-      setSearchResult({status: 'found', data: found});
-    } else {
-      setSearchResult({status: 'not_found'});
-    }
   };
 
   const usefulLinks = [
@@ -1396,6 +1376,7 @@ const Home: React.FC = () => {
             </form>
 
             {/* Search Result */}
+            {certError && <p role="alert" className="text-red-700">{certError}</p>}
             {searchResult.status !== 'idle' && (
               <div className="px-8 pb-8 animate-fade-in-up">
                 {searchResult.status === 'found' && searchResult.data ? (
@@ -2175,8 +2156,8 @@ const Home: React.FC = () => {
 
                           const partnerKey = String(partner.id || `${cDetail.key}-${idx}`);
                           const intlDept = departments?.find((d: any) => Number(d.id) === 4);
-                          const liveDeptPost = partner.departmentPostId && intlDept?.posts
-                            ? intlDept.posts.find((p: any) => Number(p.id) === Number(partner.departmentPostId))
+                          const liveDeptPost = partner.departmentPostId && intlDept?.department_posts
+                            ? intlDept.department_posts.find((p: any) => Number(p.id) === Number(partner.departmentPostId))
                             : null;
                           const liveGallery: string[] = [];
                           if (liveDeptPost) {

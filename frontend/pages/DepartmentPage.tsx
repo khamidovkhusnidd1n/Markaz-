@@ -167,7 +167,7 @@ const DepartmentPage: React.FC = () => {
 
             {/* Detailed Info */}
             {(() => {
-              const target = typeof dept !== 'undefined' ? dept : currentTab;
+              const target = dept;
               const detailText = getLocalizedField(target, 'detail_text');
               
               // Gather all images

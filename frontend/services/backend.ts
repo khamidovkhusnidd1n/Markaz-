@@ -155,12 +155,13 @@ async function apiRequest<T>(endpoint: string, options: RequestInit = {}, retrie
     (headers as Record<string, string>)['Content-Type'] = 'application/json';
   }
 
+  const requestSignal = options.signal || AbortSignal.timeout(15000);
   let response: Response | null = null;
   let successfulBaseUrl: string | null = null;
 
   for (const baseUrl of getApiBaseUrls()) {
     try {
-      const candidateResponse = await fetch(`${baseUrl}${urlWithLang}`, { ...options, headers });
+      const candidateResponse = await fetch(`${baseUrl}${urlWithLang}`, { ...options, headers, signal: requestSignal });
       // Only skip on 404 — everything else (including errors) is treated as a valid response
       if (candidateResponse.status === 404) {
         response = candidateResponse;
@@ -346,6 +347,7 @@ function transformAppeal(item: any): Appeal {
   return {
     id: item.id,
     fullName: item.full_name || '',
+    region: item.region || '',
     appealType: item.appeal_type,
     appealTypeDisplay: item.appeal_type_display || '',
     description: item.description || '',
@@ -413,6 +415,7 @@ function transformPersonnel(item: any): Personnel {
   return {
     id: String(item.id),
     fullName: item.full_name || '',
+    region: item.region || '',
     position: item.position || '',
     position_ru: item.position_ru || '',
     position_en: item.position_en || '',
@@ -475,6 +478,7 @@ function transformPDPlanRecord(item: any): PDPlanRecord {
     id: item.id,
     recordType,
     fullName: item.full_name || '',
+    region: item.region || '',
     workplace: item.workplace || '',
     courseType: item.course_type || '',
     series: item.series || recordType,
@@ -657,7 +661,20 @@ function toFormData(payload: Record<string, string | Blob | number | boolean | u
 
 export const BackendAPI = {
   async getAllData() {
-    const data = await apiRequest<any>('/all-data/');
+    const route = window.location.hash.replace(/^#/, '').split(/[?#]/)[0].split('/')[1] || 'home';
+    const sections: Record<string, string[]> = {
+      home: ['news', 'artGallery', 'stats', 'departments', 'internationalPartners', 'internationalProjects'],
+      news: ['news'], courses: ['courses'], departments: ['departments'],
+      about: ['departments', 'personnel', 'internationalSettings', 'internationalPartners', 'internationalProjects', 'internationalMedia'],
+      journal: ['journalIssues', 'journalSettings'], library: ['documents'],
+      opendata: ['documents', 'stats'], 'open-data': ['documents', 'stats'],
+      'anti-corruption': ['antiCorruption'], teachers: ['teachers'],
+      'photo-gallery': ['gallery'], 'art-gallery': ['artGallery'],
+      portfolio: ['pedagogues', 'pedagogueProjects'], 'scientific-potential': ['stats', 'teachers', 'personnel'],
+      survey: ['courses'], sorovnoma: ['courses'], 'training-plan': ['documents'],
+    };
+    const requested = ['about', ...(sections[route] || []), ...(window.location.hash.includes('anti-corruption') ? ['antiCorruption'] : [])];
+    const data = await apiRequest<any>('/all-data/?sections=' + encodeURIComponent(requested.join(',')));
 
     // BUG FIX: Try multiple possible field names backend might use
     const statsData =
@@ -1041,9 +1058,13 @@ export const BackendAPI = {
     return transformApplication(res);
   },
 
-  async trackApplication(query: string): Promise<Application[]> {
-    const encoded = encodeURIComponent(query.trim());
-    const res = await apiRequest<any[]>(`/applications/track/?q=${encoded}`);
+  async verifyCertificate(series: string, number: string): Promise<PDPlanRecord | null> {
+    const result = await apiRequest<any>('/listeners/search/?' + new URLSearchParams({series, number}));
+    return result.found ? transformPDPlanRecord(result.data) : null;
+  },
+
+  async trackApplication(query: string, phone: string): Promise<Application[]> {
+    const res = await apiRequest<any[]>('/applications/track/', { method: 'POST', body: JSON.stringify({q: query.trim(), phone}) });
     return (Array.isArray(res) ? res : []).map(transformApplication);
   },
 
@@ -1055,7 +1076,7 @@ export const BackendAPI = {
     return (Array.isArray(res) ? res : []).map((item: any) => ({
       id: String(item.id),
       fullName: item.full_name || '',
-      region: item.region || '',
+    region: item.region || '',
       workplace: item.workplace || '',
       courseName: item.course_name || '',
       lastTrainingDate: item.last_training_date || '',

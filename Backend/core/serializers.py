@@ -501,7 +501,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
         ]
 
     ALLOWED_EXTENSIONS = {'pdf', 'jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'doc', 'docx', 'zip', 'rar'}
-    MAX_FILE_SIZE = 35 * 1024 * 1024  # 35 MB
+    MAX_FILE_SIZE = 25 * 1024 * 1024  # 25 MB
 
     def _validate_uploaded_file(self, file_obj, field_name):
         if not file_obj:
@@ -552,25 +552,15 @@ class ApplicationSerializer(serializers.ModelSerializer):
         return f"{prefix}-{year}-{obj.pk:04d}"
 
 
-class ApplicationTrackSerializer(ApplicationSerializer):
-    """
-    Sanitized serializer for public tracking endpoint.
-    Masks applicant's phone number and strips private telegram handle.
-    """
-    phone = serializers.SerializerMethodField()
-    telegram_link = serializers.SerializerMethodField()
-
-    def get_phone(self, obj):
-        if not obj.phone:
-            return ''
-        import re
-        digits = re.sub(r'\D', '', obj.phone)
-        if len(digits) >= 9:
-            return f"+998 {digits[-9:-7]} *** ** {digits[-2:]}"
-        return "***"
-
-    def get_telegram_link(self, obj):
-        return ''
+class ApplicationTrackSerializer(serializers.ModelSerializer):
+    """Explicit allowlist: never expose documents, contact details or internal notes."""
+    status_display = serializers.CharField(source='get_status_display', read_only=True)
+    application_type_display = serializers.CharField(source='get_application_type_display', read_only=True)
+    class Meta:
+        model = Application
+        fields = ['id', 'application_number', 'application_type', 'application_type_display',
+                  'status', 'status_display', 'created_at']
+        read_only_fields = fields
 
 
 class YearlyStatisticsSerializer(serializers.ModelSerializer):

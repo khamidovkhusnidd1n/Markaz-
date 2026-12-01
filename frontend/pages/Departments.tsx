@@ -13,6 +13,7 @@ const Departments: React.FC = () => {
   const { departments } = useApp();
   const hashTab = location.hash?.replace('#', '');
   
+  const [zoomedImage, setZoomedImage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<number | string>('');
   const [openSectionIdx, setOpenSectionIdx] = useState<number | null>(0);
   const [currentImgIdx, setCurrentImgIdx] = useState<number>(0);
@@ -213,6 +214,7 @@ const Departments: React.FC = () => {
                                 <div className="relative group rounded-2xl overflow-hidden shadow-sm border border-gray-100 bg-slate-50 p-2 flex items-center justify-center aspect-video lg:aspect-[4/3] w-full">
                                   <img
                                     src={allImages[currentImgIdx]}
+                                    onClick={() => setZoomedImage(allImages[currentImgIdx])}
                                     alt={`${getLocalizedField(target, 'name')} - ${currentImgIdx + 1}`}
                                     className="max-w-full max-h-full object-contain rounded-xl transition-all duration-500"
                                   />

@@ -1,5 +1,9 @@
 # Disable script execution in uploads/media directory (OWASP Defense-in-Depth)
 Options -ExecCGI -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^uploads/application/([^/]+)$ /api/application-files/$1/ [PT,L]
+</IfModule>
 RemoveHandler .cgi .pl .py .pyc .pyo .phtml .php .php3 .php4 .php5 .php6 .pcgi .inc
 RemoveType .cgi .pl .py .pyc .pyo .phtml .php .php3 .php4 .php5 .php6 .pcgi .inc
 

@@ -409,7 +409,7 @@ const Journal: React.FC = () => {
                       window.location.hash = `#/journal?id=${issue.id}`;
                     }} className="flex items-center gap-1 text-sm font-bold text-blue-600 hover:underline"><Eye size={14} /> {t('common.view')}</button>
                     <a href={issue.pdfUrl} target="_blank" rel="noopener noreferrer" download className="flex items-center gap-1 text-sm font-bold text-slate-600 hover:text-blue-600 hover:underline"><Download size={14} /> {t('common.download')}</a>
-                    <button onClick={(e) => { e.stopPropagation(); handleShare(issue.id); }} className="flex items-center gap-1 text-sm font-bold text-slate-500 hover:text-blue-600 hover:underline"><Share2 size={14} /> {t('common.share')}</button>
+                    <button onClick={(e) => { e.stopPropagation(); handleShare(Number(issue.id)); }} className="flex items-center gap-1 text-sm font-bold text-slate-500 hover:text-blue-600 hover:underline"><Share2 size={14} /> {t('common.share')}</button>
                   </div>
                 </div>
               </div>

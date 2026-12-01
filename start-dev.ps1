@@ -33,8 +33,7 @@ if (-not (Test-Path $frontendScript)) {
 }
 
 Write-Host "Backend ishga tushirilmoqda: http://127.0.0.1:$backendPort" -ForegroundColor Cyan
-Start-Process powershell.exe -WorkingDirectory $backendDir -ArgumentList @(
-  '-NoExit',
+Start-Process powershell.exe -WindowStyle Hidden -WorkingDirectory $backendDir -ArgumentList @(
   '-ExecutionPolicy',
   'Bypass',
   '-File',
@@ -44,8 +43,7 @@ Start-Process powershell.exe -WorkingDirectory $backendDir -ArgumentList @(
 Start-Sleep -Seconds 2
 
 Write-Host 'Frontend ishga tushirilmoqda: http://127.0.0.1:3000' -ForegroundColor Green
-Start-Process powershell.exe -WorkingDirectory $frontendDir -ArgumentList @(
-  '-NoExit',
+Start-Process powershell.exe -WindowStyle Hidden -WorkingDirectory $frontendDir -ArgumentList @(
   '-ExecutionPolicy',
   'Bypass',
   '-File',
