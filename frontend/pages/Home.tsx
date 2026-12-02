@@ -1165,11 +1165,11 @@ const Home: React.FC = () => {
 
   const handleReestrSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!docNumber.trim()) return;
-
     const targetType = activeReestrTab === 'mo' ? 'MO' : 'QT';
-    const searchNum = docNumber.trim();
-    
+    const cleanInput = docNumber.replace(/\s+/g, '').toUpperCase();
+    const searchNum = cleanInput.replace(/^(MO|QT)/, '');
+    if (!searchNum) return;
+
     setSearchResult({status: 'idle'});
     setCertError('');
     try {

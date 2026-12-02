@@ -76,6 +76,7 @@ const VirtualQabulxona: React.FC = () => {
   const [submissionMessage, setSubmissionMessage] = useState('');
   const [submissionError, setSubmissionError] = useState('');
   const [createdAppNumber, setCreatedAppNumber] = useState('');
+  const [createdAppPhone, setCreatedAppPhone] = useState('');
   const [copiedAppNum, setCopiedAppNum] = useState(false);
 
   // Tracking state
@@ -106,13 +107,14 @@ const VirtualQabulxona: React.FC = () => {
     setTimeout(() => setFileProgress((prev) => ({ ...prev, [key]: 100 })), 280);
   };
 
-  const handleTrackSearch = async (overrideQuery?: string) => {
+  const handleTrackSearch = async (overrideQuery?: string, overridePhone?: string) => {
     const q = (overrideQuery !== undefined ? overrideQuery : trackQuery).trim();
-    if (!q) return;
+    const phone = (overridePhone !== undefined ? overridePhone : trackPhone).trim();
+    if (!q || !phone) return;
     setTrackLoading(true);
     setTrackError('');
     try {
-      const results = await BackendAPI.trackApplication(q, trackPhone);
+      const results = await BackendAPI.trackApplication(q, phone);
       setTrackResults(results);
     } catch (err) {
       setTrackError(err instanceof Error ? err.message : t('virtual_reception.error'));
@@ -219,9 +221,9 @@ const VirtualQabulxona: React.FC = () => {
       en: "Check",
     }[lang],
     notFound: {
-      uz: "Kiritilgan ariza raqami yoki telefon raqami bo'yicha ariza topilmadi. Ma'lumotlarni tekshirib qaytadan urinib ko'ring.",
-      ru: "По указанному номеру заявки или телефона ничего не найдено. Проверьте данные и попробуйте снова.",
-      en: "No application found matching the provided application number or phone number.",
+      uz: "Kiritilgan ariza raqami va telefon raqami bo'yicha ariza topilmadi. Ma'lumotlarni tekshirib qaytadan urinib ko'ring.",
+      ru: "По указанным номеру заявки и телефону ничего не найдено. Проверьте данные и попробуйте снова.",
+      en: "No application found matching the provided application number and phone number.",
     }[lang],
     appNumberLabel: {
       uz: "Sizning ariza raqamingiz",
@@ -229,9 +231,9 @@ const VirtualQabulxona: React.FC = () => {
       en: "Your Application Number",
     }[lang],
     saveAppNumberNote: {
-      uz: "Ushbu ariza raqami yoki telefon raqamingiz orqali arizangiz ko'rib chiqilish jarayonini (progress) kuzatib borishingiz mumkin.",
-      ru: "С помощью этого номера заявки или вашего телефона вы можете отслеживать ход рассмотрения заявки.",
-      en: "You can track the review progress of your application using this application number or your phone number.",
+      uz: "Ushbu ariza raqami va telefon raqamingiz orqali arizangiz ko'rib chiqilish holatini kuzatib borishingiz mumkin.",
+      ru: "С помощью этого номера заявки и вашего телефона вы можете отслеживать статус рассмотрения заявки.",
+      en: "You can track the review status of your application using this application number and your phone number.",
     }[lang],
     checkNowBtn: {
       uz: "Ariza holatini ko'rish",
@@ -688,6 +690,7 @@ const VirtualQabulxona: React.FC = () => {
                     });
                     const appNum = created.applicationNumber || `QT-2026-${String(created.id || 1).padStart(4, '0')}`;
                     setCreatedAppNumber(appNum);
+                    setCreatedAppPhone(applicationForm.phone);
                     setSubmissionMessage(t('virtual_reception.application_success'));
                     setApplicationForm({
                       full_name: '',
@@ -895,9 +898,12 @@ const VirtualQabulxona: React.FC = () => {
                       onClick={() => {
                         setActiveTab('holat');
                         setTrackQuery(createdAppNumber);
+                        setTrackPhone(createdAppPhone);
                         setSubmissionMessage('');
                         navigate('/virtual-qabulxona/holat', { replace: true });
-                        setTrackPhone(applicationForm.phone);
+                        if (createdAppNumber && createdAppPhone) {
+                          handleTrackSearch(createdAppNumber, createdAppPhone);
+                        }
                       }}
                       className="mt-1 inline-flex items-center gap-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold px-4 py-2.5 transition-colors"
                     >

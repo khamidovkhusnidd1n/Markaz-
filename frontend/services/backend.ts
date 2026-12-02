@@ -55,13 +55,17 @@ function safeStorageRemove(key: string) {
 }
 
 function readConfiguredApiUrl() {
-  return (
+  const configured = (
     import.meta.env.VITE_API_URL?.trim() ||
     import.meta.env.VITE_API_BASE_URL?.trim() ||
     import.meta.env.REACT_APP_API_URL?.trim() ||
     import.meta.env.API_BASE_URL?.trim() ||
     ''
   );
+  if (import.meta.env.PROD && (configured.includes('localhost') || configured.includes('127.0.0.1'))) {
+    return '';
+  }
+  return configured;
 }
 
 function resolveApiBaseUrls() {
@@ -660,7 +664,7 @@ function toFormData(payload: Record<string, string | Blob | number | boolean | u
 }
 
 export const BackendAPI = {
-  async getAllData() {
+  async getAllData(signal?: AbortSignal) {
     const route = window.location.hash.replace(/^#/, '').split(/[?#]/)[0].split('/')[1] || 'home';
     const sections: Record<string, string[]> = {
       home: ['news', 'artGallery', 'stats', 'departments', 'internationalPartners', 'internationalProjects'],
@@ -674,7 +678,7 @@ export const BackendAPI = {
       survey: ['courses'], sorovnoma: ['courses'], 'training-plan': ['documents'],
     };
     const requested = ['about', ...(sections[route] || []), ...(window.location.hash.includes('anti-corruption') ? ['antiCorruption'] : [])];
-    const data = await apiRequest<any>('/all-data/?sections=' + encodeURIComponent(requested.join(',')));
+    const data = await apiRequest<any>('/all-data/?sections=' + encodeURIComponent(requested.join(',')), { signal });
 
     // BUG FIX: Try multiple possible field names backend might use
     const statsData =
@@ -735,13 +739,14 @@ export const BackendAPI = {
           documents: data.antiCorruption?.documents || [],
           posts: data.antiCorruption?.posts || [],
         },
+        requestedSections: requested,
       };
   },
 
     async incrementAntiCorruptionPostView(postId: number) {
       for (const baseUrl of getApiBaseUrls()) {
         try {
-          const res = await fetch(`${baseUrl}/anti-corruption-posts/${postId}/view/`, { method: 'POST' });
+          const res = await fetch(`${baseUrl}/anti-corruption-posts/${postId}/view/`, { method: 'POST', signal: AbortSignal.timeout(15000) });
           if (res.ok) {
             const data = await res.json();
             return data.views_count;
@@ -754,7 +759,7 @@ export const BackendAPI = {
     async incrementProjectView(projectId: number) {
       for (const baseUrl of getApiBaseUrls()) {
         try {
-          const res = await fetch(`${baseUrl}/projects/${projectId}/view/`, { method: 'POST' });
+          const res = await fetch(`${baseUrl}/projects/${projectId}/view/`, { method: 'POST', signal: AbortSignal.timeout(15000) });
           if (res.ok) {
             const data = await res.json();
             return data.views_count;
@@ -767,7 +772,7 @@ export const BackendAPI = {
     async incrementNewsView(newsId: string | number) {
       for (const baseUrl of getApiBaseUrls()) {
         try {
-          const res = await fetch(`${baseUrl}/news/${newsId}/view/`, { method: 'POST' });
+          const res = await fetch(`${baseUrl}/news/${newsId}/view/`, { method: 'POST', signal: AbortSignal.timeout(15000) });
           if (res.ok) {
             const data = await res.json();
             return data.views_count;
@@ -780,7 +785,7 @@ export const BackendAPI = {
     async incrementDepartmentPostView(postId: string | number) {
       for (const baseUrl of getApiBaseUrls()) {
         try {
-          const res = await fetch(`${baseUrl}/department-posts/${postId}/view/`, { method: 'POST' });
+          const res = await fetch(`${baseUrl}/department-posts/${postId}/view/`, { method: 'POST', signal: AbortSignal.timeout(15000) });
           if (res.ok) {
             const data = await res.json();
             return data.views_count;
@@ -794,7 +799,7 @@ export const BackendAPI = {
       let successfulBaseUrl: string | null = null;
       for (const baseUrl of getApiBaseUrls()) {
         try {
-          const res = await fetch(`${baseUrl}/projects/${projectId}/vote/`, { method: 'POST' });
+          const res = await fetch(`${baseUrl}/projects/${projectId}/vote/`, { method: 'POST', signal: AbortSignal.timeout(15000) });
           if (res.ok) {
             successfulBaseUrl = baseUrl;
             return { data: await res.json() };
@@ -814,6 +819,7 @@ export const BackendAPI = {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(credentials),
+          signal: AbortSignal.timeout(15000),
         });
 
         if (candidateResponse.status === 404) {

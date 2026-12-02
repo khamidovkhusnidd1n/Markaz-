@@ -880,13 +880,17 @@ class DepartmentPostSerializer(serializers.ModelSerializer):
 
 class DepartmentSerializer(serializers.ModelSerializer):
     department_tasks = DepartmentTaskSerializer(many=True, read_only=True)
-    department_posts = DepartmentPostSerializer(source='posts', many=True, read_only=True)
+    department_posts = serializers.SerializerMethodField()
     images = DepartmentImageSerializer(many=True, read_only=True)
     videos = DepartmentVideoSerializer(many=True, read_only=True)
 
     class Meta:
         model = Department
         fields = '__all__'
+
+    def get_department_posts(self, obj):
+        posts = obj.posts.filter(is_active=True)
+        return DepartmentPostSerializer(posts, many=True, context=self.context).data
 
 class PedagogueProjectImageSerializer(serializers.ModelSerializer):
     class Meta:

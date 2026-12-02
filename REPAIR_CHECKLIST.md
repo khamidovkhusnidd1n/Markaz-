@@ -14,7 +14,8 @@
 - [x] Typecheck, UZ/RU/EN tarjima resolution/fallback va uch sahifa render testi o'tdi
 - [x] Production frontend build o'tdi
 - [x] Backend regressiya testlari yozildi
-- [x] Django system check va barcha 46 ta backend testlari bajarildi (OK)
+- [x] 2026-12-02: Django system check (0 xato) va barcha 51 ta backend testi qayta tasdiqlandi (OK)
+- [x] 2026-12-02: Production build same-origin URL, 15s fetch timeout, 25 MB backend/nginx limit, qattiq i18n (535×3) va UX xatolari tuzatildi
 - [ ] Brauzerda haqiqiy backend bilan yakuniy integratsiya tekshiruvi
 
 Jonli serverga joylashtirish bu ishga kirmaydi.

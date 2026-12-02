@@ -21,10 +21,12 @@ export const getImageUrl = (url: string | null | undefined): string => {
   if (url.startsWith('http://') || url.startsWith('https://')) {
     return url;
   }
-  
-  // If it's a relative path, we prepend the API base URL.
-  // Note: VITE_API_URL might be "http://localhost:8000/api" so we need to be careful.
-  const baseUrl = (import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL)?.replace(/\/api\/?$/, '') || window.location.origin;
+
+  const rawConfigured = (import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || '').trim();
+  const isLocalConfigured = rawConfigured.includes('localhost') || rawConfigured.includes('127.0.0.1');
+  const isLocalBrowser = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  const effectiveConfigured = (!isLocalConfigured || isLocalBrowser) ? rawConfigured : '';
+  const baseUrl = effectiveConfigured.replace(/\/api\/?$/, '') || (typeof window !== 'undefined' ? window.location.origin : '');
   return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
 };
 

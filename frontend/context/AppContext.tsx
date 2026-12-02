@@ -89,6 +89,8 @@ const AppContext = createContext<AppState | undefined>(undefined);
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { t, i18n } = useTranslation();
   const requestVersion = useRef(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [loading, setLoading] = useState(true);
   const [backendError, setBackendError] = useState<string | null>(null);
   const [news, setNews] = useState<NewsItem[]>([]);
@@ -118,43 +120,49 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const refreshData = useCallback(async () => {
     const version = ++requestVersion.current;
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
     setLoading(true);
     setBackendError(null);
     try {
-      const data = await BackendAPI.getAllData();
+      const data = await BackendAPI.getAllData(controller.signal);
       if (version !== requestVersion.current) return;
-      setNews(data.news);
-      setGallery(data.gallery);
-      setArtGallery(data.artGallery || []);
-      setAppeals(data.appeals || []);
-      setApplications(data.applications || []);
-      setTeachers(data.teachers);
-      setCourses(data.courses);
-      setPersonnel(data.personnel);
-      setJournalIssues(data.journalIssues);
-      setDocuments(data.documents);
-      setPdPlans(data.pdPlans);
-      if (data.trainingPlanRecords) setTrainingPlanRecords(data.trainingPlanRecords);
-      // BUG FIX: only update stats if backend returned real data
-      if (data.stats && (data.stats.totalPedagogs > 0 || data.stats.studentsCount.length > 0)) {
+      const requested = new Set<string>(data.requestedSections || []);
+      const has = (sec: string) => requested.size === 0 || requested.has(sec);
+      if (has('news')) setNews(data.news);
+      if (has('gallery')) setGallery(data.gallery);
+      if (has('artGallery')) setArtGallery(data.artGallery || []);
+      if (has('appeals')) setAppeals(data.appeals || []);
+      if (has('applications')) setApplications(data.applications || []);
+      if (has('teachers')) setTeachers(data.teachers);
+      if (has('courses')) setCourses(data.courses);
+      if (has('personnel')) setPersonnel(data.personnel);
+      if (has('journalIssues')) setJournalIssues(data.journalIssues);
+      if (has('documents')) setDocuments(data.documents);
+      if (has('listeners')) setPdPlans(data.pdPlans);
+      if (has('trainingPlanRecords') && data.trainingPlanRecords) setTrainingPlanRecords(data.trainingPlanRecords);
+      if (has('stats') && data.stats && (data.stats.totalPedagogs > 0 || data.stats.studentsCount.length > 0)) {
         setStats(data.stats);
       }
-      setAboutContent(data.about);
-      setJournalSettings(data.journalSettings);
-      setInternationalSettings(data.internationalSettings);
-      setInternationalPartners(data.internationalPartners);
-      setInternationalProjects(data.internationalProjects);
-      setInternationalMedia(data.internationalMedia);
-      setDepartments(data.departments || []);
-      setPedagogues(data.pedagogues || []);
-      setPedagogueProjects(data.pedagogueProjects || []);
-      if (data.antiCorruption) setAntiCorruption(data.antiCorruption);
+      if (has('about')) setAboutContent(data.about);
+      if (has('journalSettings')) setJournalSettings(data.journalSettings);
+      if (has('internationalSettings')) setInternationalSettings(data.internationalSettings);
+      if (has('internationalPartners')) setInternationalPartners(data.internationalPartners);
+      if (has('internationalProjects')) setInternationalProjects(data.internationalProjects);
+      if (has('internationalMedia')) setInternationalMedia(data.internationalMedia);
+      if (has('departments')) setDepartments(data.departments || []);
+      if (has('pedagogues')) setPedagogues(data.pedagogues || []);
+      if (has('pedagogueProjects')) setPedagogueProjects(data.pedagogueProjects || []);
+      if (has('antiCorruption') && data.antiCorruption) setAntiCorruption(data.antiCorruption);
+      setHasLoadedOnce(true);
     } catch (error) {
       if (version !== requestVersion.current) return;
+      if (error instanceof DOMException && error.name === 'AbortError') return;
       const msg = error instanceof Error ? error.message : t('error.load_failed');
       console.error("Backend xatosi:", msg);
-      // BUG FIX: store error but don't crash — keep existing/default data visible
       setBackendError(msg);
+      setHasLoadedOnce(true);
     } finally {
       if (version === requestVersion.current) setLoading(false);
     }
@@ -168,12 +176,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (next !== route) { route = next; refreshData(); }
     };
     window.addEventListener('hashchange', onRoute);
-    return () => { window.removeEventListener('hashchange', onRoute); requestVersion.current++; };
+    return () => {
+      window.removeEventListener('hashchange', onRoute);
+      abortControllerRef.current?.abort();
+      requestVersion.current++;
+    };
   }, [i18n.language, refreshData]);
 
-  // BUG FIX: Don't block render waiting for backend — show skeleton only on very first load
-  // when there's literally nothing to show yet
-  if (loading && news.length === 0 && gallery.length === 0 && !backendError) {
+  // Show full-screen loader only on the very first load, never on route transitions
+  if (!hasLoadedOnce && loading && !backendError) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-900 text-white">
         <div className="text-center">

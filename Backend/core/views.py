@@ -53,9 +53,15 @@ def is_static_admin_request(request):
     return auth_header == expected
 
 
-def has_admin_access(request):
+def has_admin_access(request, model=None):
+    if is_static_admin_request(request):
+        return True
     user = getattr(request, 'user', None)
-    return bool(is_static_admin_request(request) or (user and user.is_staff))
+    if not user or not getattr(user, 'is_authenticated', False) or not getattr(user, 'is_active', False) or not getattr(user, 'is_staff', False):
+        return False
+    if model is not None and not getattr(user, 'is_superuser', False):
+        return bool(hasattr(user, 'has_perm') and user.has_perm(f'{model._meta.app_label}.view_{model._meta.model_name}'))
+    return True
 
 
 def has_model_access(request, view):
@@ -78,12 +84,15 @@ def has_model_access(request, view):
         }.get(type(view).__name__)
     if model is None:
         return False
-    if getattr(view, 'action', None) == 'bulk_import':
+    action_name = getattr(view, 'action', None)
+    if action_name == 'bulk_import':
         return all(getattr(user, 'has_perm', lambda permission: False)(
             f'{model._meta.app_label}.{operation}_{model._meta.model_name}')
             for operation in ('add', 'change'))
     operation = {'GET': 'view', 'HEAD': 'view', 'OPTIONS': 'view',
                  'POST': 'add', 'PUT': 'change', 'PATCH': 'change', 'DELETE': 'delete'}.get(request.method)
+    if action_name in ('add_images', 'toggle_active', 'toggle_important') and request.method == 'POST':
+        operation = 'change'
     if model in (Statistics, AppContent, JournalSettings, InternationalSettings, AntiCorruptionContent) and request.method == 'POST':
         operation = 'change'
     return bool(operation and hasattr(user, 'has_perm') and user.has_perm(f'{model._meta.app_label}.{operation}_{model._meta.model_name}'))
@@ -99,7 +108,7 @@ class IsAdminOnly(permissions.BasePermission):
         return has_model_access(request, view)
 
 
-from .models import Department, Pedagogue, PedagogueProject
+from .models import Department, DepartmentPost, Pedagogue, PedagogueProject
 from .serializers import DepartmentSerializer, PedagogueSerializer, PedagogueProjectSerializer
 from rest_framework.decorators import action
 
@@ -240,9 +249,14 @@ class NewsViewSet(viewsets.ModelViewSet):
 
 
 class NewsCategoryViewSet(viewsets.ModelViewSet):
-    queryset = NewsCategory.objects.all().order_by('order', 'name')
+    queryset = NewsCategory.objects.filter(is_active=True).order_by('order', 'name')
     serializer_class = NewsCategorySerializer
     permission_classes = [IsAdminOrReadOnly]
+
+    def get_queryset(self):
+        if has_admin_access(self.request, NewsCategory):
+            return NewsCategory.objects.all().order_by('order', 'name')
+        return NewsCategory.objects.filter(is_active=True).order_by('order', 'name')
 
     def perform_create(self, serializer):
         serializer.save(is_active=True)
@@ -324,6 +338,11 @@ class ListenerViewSet(viewsets.ModelViewSet):
     serializer_class = ListenerSerializer
     permission_classes = [IsAdminOnly]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def get_permissions(self):
+        if self.action == 'search':
+            return [permissions.AllowAny()]
+        return [permission() for permission in self.permission_classes]
 
     def get_queryset(self):
         queryset = Listener.objects.all()
@@ -783,10 +802,15 @@ class InternationalProjectViewSet(viewsets.ModelViewSet):
 
 
 class InternationalMediaViewSet(viewsets.ModelViewSet):
-    queryset = InternationalMedia.objects.all().order_by('order', '-created_at')
+    queryset = InternationalMedia.objects.filter(is_active=True).order_by('order', '-created_at')
     serializer_class = InternationalMediaSerializer
     permission_classes = [IsAdminOrReadOnly]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def get_queryset(self):
+        if has_admin_access(self.request, InternationalMedia):
+            return InternationalMedia.objects.all().order_by('order', '-created_at')
+        return InternationalMedia.objects.filter(is_active=True).order_by('order', '-created_at')
 
 
 class AntiCorruptionContentViewSet(viewsets.ViewSet):
@@ -1169,7 +1193,7 @@ def increment_news_view(request, pk):
     ip = get_client_ip(request)
     cache_key = f"view_news_lock_{pk}_{ip}"
     try:
-        news = News.objects.get(pk=pk)
+        news = News.objects.get(pk=pk, is_active=True)
         if not cache.get(cache_key):
             news.views_count += 1
             news.save(update_fields=['views_count'])
@@ -1186,7 +1210,7 @@ def increment_department_post_view(request, pk):
     ip = get_client_ip(request)
     cache_key = f"view_dept_lock_{pk}_{ip}"
     try:
-        post = DepartmentPost.objects.get(pk=pk)
+        post = DepartmentPost.objects.get(pk=pk, is_active=True)
         if not cache.get(cache_key):
             post.views_count += 1
             post.save(update_fields=['views_count'])

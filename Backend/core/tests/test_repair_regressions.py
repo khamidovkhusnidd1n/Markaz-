@@ -1,13 +1,15 @@
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+from django.conf import settings
 from django.core.cache import caches
 from django.test import SimpleTestCase, override_settings
-from rest_framework.test import APIRequestFactory
+from rest_framework.test import APIRequestFactory, force_authenticate
 
 from core.models import Application, News
-from core.serializers import ApplicationTrackSerializer
+from core.serializers import ApplicationSerializer, ApplicationTrackSerializer
 from core.signals import clear_cache_on_content_update
+from core.validators import MAX_UPLOAD_SIZE
 from core.views import (
     ApplicationViewSet, IsAdminOnly, IsAdminOrReadOnly,
     NewsViewSet, TrainingPlanRecordViewSet, ListenerViewSet,
@@ -26,7 +28,7 @@ class RepairRegressions(SimpleTestCase):
             caches[alias].clear()
 
     def user(self, staff=False, allowed=False):
-        return SimpleNamespace(is_authenticated=True, is_active=True,
+        return SimpleNamespace(pk=1, is_authenticated=True, is_active=True,
                                is_staff=staff, is_superuser=False,
                                has_perm=Mock(return_value=allowed))
 
@@ -107,3 +109,44 @@ class RepairRegressions(SimpleTestCase):
                 response = view(self.factory.get('/api/s/news/1/'), pk=1)
                 self.assertEqual(response.status_code, 404)
                 self.assertTrue(lookup.call_args.kwargs['is_active'])
+
+    def test_news_detail_post_actions_require_change_permission(self):
+        for action_name in ('add_images', 'toggle_active', 'toggle_important'):
+            user = self.user(staff=True)
+            user.has_perm.side_effect = lambda p: p == 'core.add_news'
+            view = NewsViewSet()
+            view.action = action_name
+            self.assertFalse(IsAdminOrReadOnly().has_permission(SimpleNamespace(method='POST', user=user), view))
+            user.has_perm.side_effect = lambda p: p == 'core.change_news'
+            self.assertTrue(IsAdminOrReadOnly().has_permission(SimpleNamespace(method='POST', user=user), view))
+
+    def test_listener_search_requires_exact_series_and_number(self):
+        view = ListenerViewSet.as_view({'get': 'search'})
+        bad_series = view(self.factory.get('/api/listeners/search/?series=XX&number=000831'))
+        self.assertEqual(bad_series.status_code, 400)
+        short_num = view(self.factory.get('/api/listeners/search/?series=MO&number=12'))
+        self.assertEqual(short_num.status_code, 400)
+        with patch('core.views.Listener.objects.filter') as query:
+            query.return_value.first.return_value = None
+            ok = view(self.factory.get('/api/listeners/search/?series=MO&number=000831'))
+            self.assertEqual(ok.status_code, 200)
+            self.assertEqual(ok.data, {'found': False})
+            query.assert_called_once_with(record_type='MO', number='000831')
+
+    def test_applicant_file_rejects_staff_without_view_permission(self):
+        req = self.factory.get('/api/application-files/test.pdf/')
+        force_authenticate(req, user=self.user(staff=True, allowed=False))
+        response = application_file(req, filename='test.pdf')
+        self.assertEqual(response.status_code, 403)
+
+    def test_tracking_blocks_get_method(self):
+        view = ApplicationViewSet.as_view({'post': 'track'})
+        response = view(self.factory.get('/api/applications/track/?q=MO-2026-0001'))
+        self.assertIn(response.status_code, (403, 405))
+
+    def test_upload_limit_unified_to_25mb(self):
+        limit = 25 * 1024 * 1024
+        self.assertEqual(MAX_UPLOAD_SIZE, limit)
+        self.assertEqual(ApplicationSerializer.MAX_FILE_SIZE, limit)
+        self.assertEqual(settings.FILE_UPLOAD_MAX_MEMORY_SIZE, limit)
+        self.assertEqual(settings.DATA_UPLOAD_MAX_MEMORY_SIZE, limit)
