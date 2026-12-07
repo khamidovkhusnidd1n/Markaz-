@@ -48,12 +48,12 @@ const DjangoAdminRedirect: React.FC = () => {
 const App: React.FC = () => {
   const { t } = useTranslation();
   return (
-    <AppProvider>
-      <HashRouter>
+    <HashRouter>
+      <AppProvider>
         <Layout>
           <React.Suspense fallback={
             <div className="flex items-center justify-center min-h-[60vh]">
-              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-900"></div>
+              <div className="animate-spin rounded-full h-10 w-10 border-2 border-blue-200 border-t-blue-900"></div>
             </div>
           }>
             <Routes>
@@ -95,8 +95,8 @@ const App: React.FC = () => {
             </Routes>
           </React.Suspense>
         </Layout>
-      </HashRouter>
-    </AppProvider>
+      </AppProvider>
+    </HashRouter>
   );
 };
 

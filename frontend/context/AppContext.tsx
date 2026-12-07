@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { TrainingPlanItem,
   AppContent,
@@ -24,7 +25,7 @@ import { TrainingPlanItem,
   PedagogueProject,
   AntiCorruptionData,
 } from '../types';
-import { BackendAPI } from '../services/backend';
+import { ALL_PUBLIC_SECTIONS, BackendAPI, getSectionsForPath } from '../services/backend';
 import { INITIAL_STATS } from '../constants';
 
 interface AppState {
@@ -88,8 +89,12 @@ const AppContext = createContext<AppState | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { t, i18n } = useTranslation();
+  const location = useLocation();
   const requestVersion = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const loadedSectionsRef = useRef<Set<string>>(new Set());
+  const loadedLangRef = useRef<string>(i18n.language);
+  const prefetchStartedRef = useRef<boolean>(false);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [loading, setLoading] = useState(true);
   const [backendError, setBackendError] = useState<string | null>(null);
@@ -118,78 +123,121 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [pedagogueProjects, setPedagogueProjects] = useState<PedagogueProject[]>([]);
   const [antiCorruption, setAntiCorruption] = useState<AntiCorruptionData | null>(null);
 
-  const refreshData = useCallback(async () => {
+  const applyFetchedData = useCallback((data: Awaited<ReturnType<typeof BackendAPI.getAllData>>) => {
+    const requested = new Set<string>(data.requestedSections || []);
+    const has = (sec: string) => requested.size === 0 || requested.has(sec);
+    if (has('news')) setNews(data.news);
+    if (has('gallery')) setGallery(data.gallery);
+    if (has('artGallery')) setArtGallery(data.artGallery || []);
+    if (has('appeals')) setAppeals(data.appeals || []);
+    if (has('applications')) setApplications(data.applications || []);
+    if (has('teachers')) setTeachers(data.teachers);
+    if (has('courses')) setCourses(data.courses);
+    if (has('personnel')) setPersonnel(data.personnel);
+    if (has('journalIssues')) setJournalIssues(data.journalIssues);
+    if (has('documents')) setDocuments(data.documents);
+    if (has('listeners')) setPdPlans(data.pdPlans);
+    if (has('trainingPlanRecords') && data.trainingPlanRecords) setTrainingPlanRecords(data.trainingPlanRecords);
+    if (has('stats') && data.stats && (data.stats.totalPedagogs > 0 || data.stats.studentsCount.length > 0)) {
+      setStats(data.stats);
+    }
+    if (has('about')) setAboutContent(data.about);
+    if (has('journalSettings')) setJournalSettings(data.journalSettings);
+    if (has('internationalSettings')) setInternationalSettings(data.internationalSettings);
+    if (has('internationalPartners')) setInternationalPartners(data.internationalPartners);
+    if (has('internationalProjects')) setInternationalProjects(data.internationalProjects);
+    if (has('internationalMedia')) setInternationalMedia(data.internationalMedia);
+    if (has('departments')) setDepartments(data.departments || []);
+    if (has('pedagogues')) setPedagogues(data.pedagogues || []);
+    if (has('pedagogueProjects')) setPedagogueProjects(data.pedagogueProjects || []);
+    if (has('antiCorruption') && data.antiCorruption) setAntiCorruption(data.antiCorruption);
+    requested.forEach((sec) => loadedSectionsRef.current.add(sec));
+  }, []);
+
+  const fetchSections = useCallback(async (sectionsToLoad: string[], silent = false) => {
+    if (sectionsToLoad.length === 0) return;
     const version = ++requestVersion.current;
-    abortControllerRef.current?.abort();
+    if (!silent) {
+      abortControllerRef.current?.abort();
+      setLoading(true);
+      setBackendError(null);
+    }
     const controller = new AbortController();
-    abortControllerRef.current = controller;
-    setLoading(true);
-    setBackendError(null);
+    if (!silent) abortControllerRef.current = controller;
     try {
-      const data = await BackendAPI.getAllData(controller.signal);
-      if (version !== requestVersion.current) return;
-      const requested = new Set<string>(data.requestedSections || []);
-      const has = (sec: string) => requested.size === 0 || requested.has(sec);
-      if (has('news')) setNews(data.news);
-      if (has('gallery')) setGallery(data.gallery);
-      if (has('artGallery')) setArtGallery(data.artGallery || []);
-      if (has('appeals')) setAppeals(data.appeals || []);
-      if (has('applications')) setApplications(data.applications || []);
-      if (has('teachers')) setTeachers(data.teachers);
-      if (has('courses')) setCourses(data.courses);
-      if (has('personnel')) setPersonnel(data.personnel);
-      if (has('journalIssues')) setJournalIssues(data.journalIssues);
-      if (has('documents')) setDocuments(data.documents);
-      if (has('listeners')) setPdPlans(data.pdPlans);
-      if (has('trainingPlanRecords') && data.trainingPlanRecords) setTrainingPlanRecords(data.trainingPlanRecords);
-      if (has('stats') && data.stats && (data.stats.totalPedagogs > 0 || data.stats.studentsCount.length > 0)) {
-        setStats(data.stats);
-      }
-      if (has('about')) setAboutContent(data.about);
-      if (has('journalSettings')) setJournalSettings(data.journalSettings);
-      if (has('internationalSettings')) setInternationalSettings(data.internationalSettings);
-      if (has('internationalPartners')) setInternationalPartners(data.internationalPartners);
-      if (has('internationalProjects')) setInternationalProjects(data.internationalProjects);
-      if (has('internationalMedia')) setInternationalMedia(data.internationalMedia);
-      if (has('departments')) setDepartments(data.departments || []);
-      if (has('pedagogues')) setPedagogues(data.pedagogues || []);
-      if (has('pedagogueProjects')) setPedagogueProjects(data.pedagogueProjects || []);
-      if (has('antiCorruption') && data.antiCorruption) setAntiCorruption(data.antiCorruption);
+      const data = await BackendAPI.getAllData(controller.signal, sectionsToLoad);
+      if (!silent && version !== requestVersion.current) return;
+      applyFetchedData(data);
       setHasLoadedOnce(true);
     } catch (error) {
-      if (version !== requestVersion.current) return;
+      if (!silent && version !== requestVersion.current) return;
       if (error instanceof DOMException && error.name === 'AbortError') return;
-      const msg = error instanceof Error ? error.message : t('error.load_failed');
-      console.error("Backend xatosi:", msg);
-      setBackendError(msg);
-      setHasLoadedOnce(true);
+      if (!silent) {
+        const msg = error instanceof Error ? error.message : t('error.load_failed');
+        console.error("Backend xatosi:", msg);
+        setBackendError(msg);
+        setHasLoadedOnce(true);
+      }
     } finally {
-      if (version === requestVersion.current) setLoading(false);
+      if (!silent && version === requestVersion.current) setLoading(false);
     }
-  }, [t]);
+  }, [applyFetchedData, t]);
+
+  const refreshData = useCallback(async () => {
+    loadedSectionsRef.current.clear();
+    prefetchStartedRef.current = false;
+    await fetchSections(getSectionsForPath(location.pathname), false);
+  }, [fetchSections, location.pathname]);
 
   useEffect(() => {
-    refreshData();
-    let route = window.location.hash.split('?')[0];
-    const onRoute = () => {
-      const next = window.location.hash.split('?')[0];
-      if (next !== route) { route = next; refreshData(); }
-    };
-    window.addEventListener('hashchange', onRoute);
+    if (loadedLangRef.current !== i18n.language) {
+      loadedLangRef.current = i18n.language;
+      loadedSectionsRef.current.clear();
+      prefetchStartedRef.current = false;
+    }
+    const needed = getSectionsForPath(location.pathname);
+    const missing = needed.filter((sec) => !loadedSectionsRef.current.has(sec));
+    if (missing.length > 0) {
+      fetchSections(missing, false);
+    } else {
+      setLoading(false);
+      setHasLoadedOnce(true);
+    }
+  }, [i18n.language, location.pathname, fetchSections]);
+
+  // Quietly warm remaining public sections after initial route paints so every menu click is instant
+  useEffect(() => {
+    if (!hasLoadedOnce || loading || prefetchStartedRef.current) return;
+    const remaining = ALL_PUBLIC_SECTIONS.filter((sec) => !loadedSectionsRef.current.has(sec));
+    if (remaining.length === 0) {
+      prefetchStartedRef.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      if (prefetchStartedRef.current) return;
+      prefetchStartedRef.current = true;
+      const stillRemaining = ALL_PUBLIC_SECTIONS.filter((sec) => !loadedSectionsRef.current.has(sec));
+      if (stillRemaining.length > 0) {
+        fetchSections(stillRemaining, true);
+      }
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [hasLoadedOnce, loading, fetchSections]);
+
+  useEffect(() => {
     return () => {
-      window.removeEventListener('hashchange', onRoute);
       abortControllerRef.current?.abort();
       requestVersion.current++;
     };
-  }, [i18n.language, refreshData]);
+  }, []);
 
-  // Show full-screen loader only on the very first load, never on route transitions
+  // Show clean light loader only on the very first load, never on route transitions
   if (!hasLoadedOnce && loading && !backendError) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-900 text-white">
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-700">
         <div className="text-center">
-          <div className="mx-auto mb-4 h-16 w-16 animate-spin rounded-full border-t-4 border-blue-500" />
-          <p className="text-xs font-bold uppercase tracking-[0.3em]">{t('error.loading')}</p>
+          <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-2 border-blue-200 border-t-blue-900" />
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-slate-500">{t('error.loading')}</p>
         </div>
       </div>
     );

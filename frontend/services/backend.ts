@@ -663,21 +663,51 @@ function toFormData(payload: Record<string, string | Blob | number | boolean | u
   return formData;
 }
 
+export const ALL_PUBLIC_SECTIONS = [
+  'about', 'news', 'gallery', 'artGallery', 'teachers', 'courses', 'personnel',
+  'journalIssues', 'journalSettings', 'documents', 'stats',
+  'internationalSettings', 'internationalPartners', 'internationalProjects', 'internationalMedia',
+  'departments', 'pedagogues', 'pedagogueProjects', 'antiCorruption',
+] as const;
+
+export function getSectionsForPath(pathname?: string): string[] {
+  const raw = pathname ?? (typeof window !== 'undefined' ? window.location.hash.replace(/^#/, '') : '/');
+  const clean = raw.split(/[?#]/)[0];
+  const route = clean.split('/').filter(Boolean)[0] || 'home';
+  const sections: Record<string, string[]> = {
+    home: ['news', 'artGallery', 'stats', 'departments', 'internationalPartners', 'internationalProjects'],
+    news: ['news'],
+    courses: ['courses'],
+    departments: ['departments'],
+    about: ['departments', 'personnel', 'internationalSettings', 'internationalPartners', 'internationalProjects', 'internationalMedia'],
+    journal: ['journalIssues', 'journalSettings'],
+    library: ['documents'],
+    opendata: ['documents', 'stats'],
+    'open-data': ['documents', 'stats'],
+    'anti-corruption': ['antiCorruption'],
+    teachers: ['teachers'],
+    'photo-gallery': ['gallery'],
+    'art-gallery': ['artGallery'],
+    portfolio: ['pedagogues', 'pedagogueProjects'],
+    'scientific-potential': ['stats', 'teachers', 'personnel'],
+    survey: ['courses'],
+    sorovnoma: ['courses'],
+    'training-plan': ['documents'],
+    students: ['courses'],
+    'virtual-qabulxona': ['courses'],
+  };
+  return Array.from(new Set([
+    'about',
+    ...(sections[route] || []),
+    ...(clean.includes('anti-corruption') ? ['antiCorruption'] : []),
+  ]));
+}
+
 export const BackendAPI = {
-  async getAllData(signal?: AbortSignal) {
-    const route = window.location.hash.replace(/^#/, '').split(/[?#]/)[0].split('/')[1] || 'home';
-    const sections: Record<string, string[]> = {
-      home: ['news', 'artGallery', 'stats', 'departments', 'internationalPartners', 'internationalProjects'],
-      news: ['news'], courses: ['courses'], departments: ['departments'],
-      about: ['departments', 'personnel', 'internationalSettings', 'internationalPartners', 'internationalProjects', 'internationalMedia'],
-      journal: ['journalIssues', 'journalSettings'], library: ['documents'],
-      opendata: ['documents', 'stats'], 'open-data': ['documents', 'stats'],
-      'anti-corruption': ['antiCorruption'], teachers: ['teachers'],
-      'photo-gallery': ['gallery'], 'art-gallery': ['artGallery'],
-      portfolio: ['pedagogues', 'pedagogueProjects'], 'scientific-potential': ['stats', 'teachers', 'personnel'],
-      survey: ['courses'], sorovnoma: ['courses'], 'training-plan': ['documents'],
-    };
-    const requested = ['about', ...(sections[route] || []), ...(window.location.hash.includes('anti-corruption') ? ['antiCorruption'] : [])];
+  async getAllData(signal?: AbortSignal, explicitSections?: string[]) {
+    const requested = explicitSections && explicitSections.length > 0
+      ? Array.from(new Set(explicitSections))
+      : getSectionsForPath();
     const data = await apiRequest<any>('/all-data/?sections=' + encodeURIComponent(requested.join(',')), { signal });
 
     // BUG FIX: Try multiple possible field names backend might use
