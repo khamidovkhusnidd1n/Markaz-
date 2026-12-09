@@ -386,11 +386,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               </h3>
             </div>
             <p className="text-slate-400 text-xs leading-relaxed">
-              {t('layout.footer_description', "Badiiy ta'lim yo'nalishlarida pedagog va mutaxassis kadrlarni qayta tayyorlash hamda ularning malakasini oshirish markazi.")}
+              {t('layout.footer_description', "Badiiy ta'lim yönalişlarida pedagog va mutaxassis kadrlarni qayta tayyorlaş hamda ularning malakasini oşiriş markazi.")}
             </p>
           </div>
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider mb-4 text-slate-200">{t('menu.contact', "Bog'lanish")}</h3>
+            <h3 className="text-sm font-bold uppercase tracking-wider mb-4 text-slate-200">{t('menu.contact', "Boğlaniş")}</h3>
             <ul className="text-slate-300 text-sm space-y-3">
               <li className="flex items-start gap-3">
                 <span className="w-8 h-8 rounded-lg bg-white/10 border border-white/10 flex items-center justify-center shrink-0 text-blue-400">
@@ -416,7 +416,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             <h3 className="text-sm font-bold uppercase tracking-wider mb-4 text-slate-200">{t('layout.useful_links', "Foydali havolalar")}</h3>
             <ul className="text-slate-300 text-sm space-y-2.5">
               <li><Link to="/journal" className="inline-flex items-center gap-1.5 hover:text-amber-400 transition-colors"><ChevronRight size={14} className="text-blue-400" />{t('menu.journal', 'Ilmiy jurnal')}</Link></li>
-              <li><Link to="/anti-corruption" className="inline-flex items-center gap-1.5 hover:text-amber-400 transition-colors"><ChevronRight size={14} className="text-blue-400" />{t('menu.anti_corruption', 'Korrupsiyaga qarshi kurash')}</Link></li>
+              <li><Link to="/anti-corruption" className="inline-flex items-center gap-1.5 hover:text-amber-400 transition-colors"><ChevronRight size={14} className="text-blue-400" />{t('menu.anti_corruption', 'Korrupsiyaga qarşi kuraş')}</Link></li>
               <li><a href="https://mt.uzbamalaka.uz" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:text-amber-400 transition-colors"><ChevronRight size={14} className="text-blue-400" />{t('menu.distance_edu', "Masofaviy ta'lim")}</a></li>
               <li><Link to="/students" className="inline-flex items-center gap-1.5 hover:text-amber-400 transition-colors"><ChevronRight size={14} className="text-blue-400" />{t('menu.registry', "Diplom va sertifikatlar yagona reestri")}</Link></li>
             </ul>
@@ -435,7 +435,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         <button
           type="button"
           onClick={scrollToTop}
-          aria-label={t('layout.scroll_top', "Tepaga o'tish")}
+          aria-label={t('layout.scroll_top', "Tepaga ötiş")}
           className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-900 text-white shadow-lg shadow-blue-900/30 transition hover:-translate-y-0.5 hover:bg-amber-500"
         >
           <ChevronUp size={22} />
@@ -443,7 +443,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         <button
           type="button"
           onClick={scrollToBottom}
-          aria-label={t('layout.scroll_bottom', "Pastga o'tish")}
+          aria-label={t('layout.scroll_bottom', "Pastga ötiş")}
           className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-500 text-white shadow-lg shadow-amber-500/30 transition hover:translate-y-0.5 hover:bg-blue-900"
         >
           <ChevronDown size={22} />

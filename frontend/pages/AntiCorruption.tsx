@@ -40,35 +40,35 @@ import DocumentViewer from '../components/DocumentViewer';
 
 const INTERNAL_DOCS_FALLBACK: Record<string, { uz: string; ru: string; en: string }> = {
   internal: {
-    uz: `O‘ZBEKISTON BADIIY AKADEMIYASI HUZURIDAGI MARKAZ XODIMLARINING KASBIY ODOB-AXLOQ QOIDALARI VA KORRUPSIYAGA QARSHI ICHKI SIYOSATI
+    uz: `ÖZBEKISTON BADIIY AKADEMIYASI HUZURIDAGI MARKAZ XODIMLARINING KASBIY ODOB-AXLOQ QOIDALARI VA KORRUPSIYAGA QARŞI IÇKI SIYOSATI
 
 1-BOB. UMUMIY QOIDALAR
-1. Mazkur Qoidalar O‘zbekiston Respublikasining «Korrupsiyaga qarshi kurashish to‘g‘risida»gi Qonuni, «Manfaatlar to‘qnashuvi to‘g‘risida»gi Qonuni hamda Vazirlar Mahkamasining tegishli normativ hujjatlari asosida ishlab chiqilgan.
-2. Qoidalarning maqsadi — Markazda korrupsiyaviy holatlarga nisbatan murosasiz munosabat («Nol toqat») muhitini shakllantirish, pedagogik va ma'muriy faoliyatning ochiqligi, shaffofligi hamda xolisligini ta'minlashdan iborat.
-3. Mazkur qoidalar Markazning barcha xodimlari, professor-o‘qituvchilari, metodistlari va taklif etilgan mutaxassislari uchun majburiydir.
+1. Mazkur Qoidalar Özbekiston Respublikasining «Korrupsiyaga qarşi kuraşiş töğrisida»gi Qonuni, «Manfaatlar töqnaşuvi töğrisida»gi Qonuni hamda Vazirlar Mahkamasining tegişli normativ hujjatlari asosida işlab çiqilgan.
+2. Qoidalarning maqsadi — Markazda korrupsiyaviy holatlarga nisbatan murosasiz munosabat («Nol toqat») muhitini şakllantiriş, pedagogik va ma'muriy faoliyatning oçiqligi, şaffofligi hamda xolisligini ta'minlaşdan iborat.
+3. Mazkur qoidalar Markazning barça xodimlari, professor-öqituvçilari, metodistlari va taklif etilgan mutaxassislari uçun majburiydir.
 
 2-BOB. XIZMAT FAOLIYATIDAGI ASOSIY TAMOYILLAR
-1. Qonuniylik: Barcha xizmat va o‘quv jarayonlari faqat O‘zbekiston Respublikasi qonunlari va normativ hujjatlari asosida amalga oshiriladi.
-2. Xolislik va adolat: Tinglovchilarni qabul qilish, ularning bilimini baholash hamda attestatsiyadan o‘tkazishda har qanday subyektivizm, tanish-bilishchilik va guruhbozlik qat'iyan taqiqlanadi.
-3. Shaffoflik: Tinglovchilarning o‘quv ko‘rsatkichlari, test natijalari va sertifikat berish jarayoni ochiq va raqamlashgan tizimda olib boriladi.
-4. Manfaatlar to‘qnashuviga yo‘l qo‘ymaslik: Xodim shaxsiy manfaatlari va xizmat burchi o‘rtasida to‘qnashuv yuzaga kelishiga yo‘l qo‘ymasligi shart.
+1. Qonuniylik: Barça xizmat va öquv jarayonlari faqat Özbekiston Respublikasi qonunlari va normativ hujjatlari asosida amalga oşiriladi.
+2. Xolislik va adolat: Tinglovçilarni qabul qiliş, ularning bilimini baholaş hamda attestatsiyadan ötkazişda har qanday subyektivizm, taniş-bilişçilik va guruhbozlik qat'iyan taqiqlanadi.
+3. Şaffoflik: Tinglovçilarning öquv körsatkiçlari, test natijalari va sertifikat beriş jarayoni oçiq va raqamlaşgan tizimda olib boriladi.
+4. Manfaatlar töqnaşuviga yöl qöymaslik: Xodim şaxsiy manfaatlari va xizmat burçi örtasida töqnaşuv yuzaga kelişiga yöl qöymasligi şart.
 
-3-BOB. KORRUPSIYAVIY HOLATLARNING OLDINI OLISH
+3-BOB. KORRUPSIYAVIY HOLATLARNING OLDINI OLIŞ
 1. Markaz xodimlariga quyidagilar qat'iyan man etiladi:
-— Tinglovchilardan, ularning vakillaridan yoki boshqa uchinchi shaxslardan xizmat vazifalarini bajarish yoki bajarmaslik evaziga har qanday moddiy qimmatliklar, pul mablag‘lari, sovg‘alar yoki bepul xizmatlarni talab qilish va qabul qilish;
-— Kurslarga ro‘yxatga olish, oraliq yoki yakuniy baholash, test sinovlarida nohaq yordam ko‘rsatish evaziga tamagirlik qilish;
-— O‘z xizmat mavqeidan shaxsiy yoki uchinchi shaxslar manfaati yo‘lida foydalanish;
-— Tinglovchilarni pullik xususiy darslarga yoki Markaz doirasidan tashqari to‘lovlarga majburlash.
-2. Har qanday sovg‘a taklif qilingan taqdirda, xodim uni rad etishi va 24 soat ichida komplayens-nazorat mas'uliga xabar berishi shart.
+— Tinglovçilardan, ularning vakillaridan yoki boşqa uçinçi şaxslardan xizmat vazifalarini bajariş yoki bajarmaslik evaziga har qanday moddiy qimmatliklar, pul mablağlari, sovğalar yoki bepul xizmatlarni talab qiliş va qabul qiliş;
+— Kurslarga röyxatga oliş, oraliq yoki yakuniy baholaş, test sinovlarida nohaq yordam körsatiş evaziga tamagirlik qiliş;
+— Öz xizmat mavqeidan şaxsiy yoki uçinçi şaxslar manfaati yölida foydalaniş;
+— Tinglovçilarni pullik xususiy darslarga yoki Markaz doirasidan taşqari tölovlarga majburlaş.
+2. Har qanday sovğa taklif qilingan taqdirda, xodim uni rad etişi va 24 soat içida komplayens-nazorat mas'uliga xabar berişi şart.
 
-4-BOB. TINGLOVCHILAR VA XODIMLAR O‘RTASIDAGI MUNOSABATLAR
-1. Xodimlar tinglovchilar bilan xushmuomala, xolis, ehtiromli va professional muloqot o‘rnatishi lozim.
-2. Tinglovchilarning sha'ni, qadr-qimmati va huquqlarini kamsituvchi harakatlarga yo‘l qo‘yilmaydi.
-3. Malaka oshirish yakunida sertifikatlar faqat o‘quv dasturini to‘liq o‘zlashtirgan va test mezonlariga javob bergan tinglovchilarga beriladi.
+4-BOB. TINGLOVÇILAR VA XODIMLAR ÖRTASIDAGI MUNOSABATLAR
+1. Xodimlar tinglovçilar bilan xuşmuomala, xolis, ehtiromli va professional muloqot örnatişi lozim.
+2. Tinglovçilarning şa'ni, qadr-qimmati va huquqlarini kamsituvçi harakatlarga yöl qöyilmaydi.
+3. Malaka oşiriş yakunida sertifikatlar faqat öquv dasturini töliq özlaştirgan va test mezonlariga javob bergan tinglovçilarga beriladi.
 
-5-BOB. JAVOBGARLIK CHORALARI
-1. Mazkur Kasbiy odob-axloq qoidalarini buzish xodimga nisbatan qat'iy intizomiy jazo (ogohlantirish, hayfsan, jarima yoki mehnat shartnomasini bekor qilish) qo‘llashga asos bo‘ladi.
-2. Korrupsiyaviy huquqbuzarlik alomatlari aniqlangan taqdirda to‘plangan hujjatlar qonunchilikda belgilangan tartibda huquqni muhofaza qiluvchi organlarga yuboriladi.`,
+5-BOB. JAVOBGARLIK ÇORALARI
+1. Mazkur Kasbiy odob-axloq qoidalarini buziş xodimga nisbatan qat'iy intizomiy jazo (ogohlantiriş, hayfsan, jarima yoki mehnat şartnomasini bekor qiliş) qöllaşga asos böladi.
+2. Korrupsiyaviy huquqbuzarlik alomatlari aniqlangan taqdirda töplangan hujjatlar qonunçilikda belgilangan tartibda huquqni muhofaza qiluvçi organlarga yuboriladi.`,
     ru: `ПРАВИЛА ПРОФЕССИОНАЛЬНОЙ ЭТИКИ И ВНУТРЕННЯЯ АНТИКОРРУПЦИОННАЯ ПОЛИТИКА СОТРУДНИКОВ ЦЕНТРА
 
 РАЗДЕЛ 1. ОБЩИЕ ПОЛОЖЕНИЯ
@@ -101,33 +101,33 @@ SECTION 3. ENFORCEMENT
 Violations result in immediate disciplinary measures up to dismissal and referral to authorized law enforcement agencies.`
   },
   memo: {
-    uz: `KORRUPSIYA HOLATLARI HAQIDA XABAR BERISH TARTIBI VA HIMOYALASH KAFOLATLARI TO‘G‘RISIDA ESLATMA
+    uz: `KORRUPSIYA HOLATLARI HAQIDA XABAR BERIŞ TARTIBI VA HIMOYALAŞ KAFOLATLARI TÖĞRISIDA ESLATMA
 
-1. KIMLAR MUROJAAT QILISHI MUMKIN?
-Markazning har bir tinglovchisi, professor-o‘qituvchisi, xodimi hamda fuqarolar Markaz faoliyatida korrupsiyaviy holatlar, noqonuniy to‘lovlar talab qilinishi yoki vakolatni suiiste'mol qilish holatlariga duch kelganda murojaat qilish huquqiga ega.
+1. KIMLAR MUROJAAT QILIŞI MUMKIN?
+Markazning har bir tinglovçisi, professor-öqituvçisi, xodimi hamda fuqarolar Markaz faoliyatida korrupsiyaviy holatlar, noqonuniy tölovlar talab qilinişi yoki vakolatni suiiste'mol qiliş holatlariga duç kelganda murojaat qiliş huquqiga ega.
 
 2. RASMIY ALOQA VA MUROJAAT KANALLARI:
-• Markazning to‘g‘ridan-to‘g‘ri ishonch telefoni: +998 77 363 38 36
+• Markazning töğridan-töğri işonç telefoni: +998 77 363 38 36
 • Rasmiy Telegram boti: https://t.me/uzbamalakamakebot
-• Rasmiy elektron pochta: uzbahuzuridagimarkaz@gmail.com
-• Korrupsiyaga qarshi kurashish agentligining Call-markazi: 1253
-• Veb-sayt orqali onlayn murojaat: Saytning «Virtual qabulxona» bo‘limi
+• Rasmiy elektron poçta: uzbahuzuridagimarkaz@gmail.com
+• Korrupsiyaga qarşi kuraşiş agentligining Call-markazi: 1253
+• Veb-sayt orqali onlayn murojaat: Saytning «Virtual qabulxona» bölimi
 
-3. MUROJAATDA QUYIDAGILARNI KO‘RSATISH TAVSIYA ETILADI:
+3. MUROJAATDA QUYIDAGILARNI KÖRSATIŞ TAVSIYA ETILADI:
 1. Qoidabuzarlik sodir etilgan sana, vaqt va joy;
-2. Huquqbuzarlikda gumon qilinayotgan xodimning F.I.Sh. va lavozimi;
-3. Noqonuniy xatti-harakatlarning aniq bayoni (pul talab qilish, imtihonda nohaqlik va h.k.);
-4. Mavjud dalillar: fotosuratlar, audio/video yozuvlar, kvitansiyalar, yozishmalar skrinshoti.
+2. Huquqbuzarlikda gumon qilinayotgan xodimning F.I.Ş. va lavozimi;
+3. Noqonuniy xatti-harakatlarning aniq bayoni (pul talab qiliş, imtihonda nohaqlik va h.k.);
+4. Mavjud dalillar: fotosuratlar, audio/video yozuvlar, kvitansiyalar, yozişmalar skrinşoti.
 
-4. MUROJAATCHINING HUQUQLARI VA DAVLAT HIMOYASI:
-1. «Korrupsiyaga qarshi kurashish to‘g‘risida»gi Qonunning 28-moddasiga asosan korrupsiya haqida xabar bergan shaxs to‘liq davlat himoyasiga olinadi.
-2. Xabar beruvchining shaxsiga doir barcha ma'lumotlar qat'iy maxfiy saqlanadi va oshkor etilmaydi.
-3. Xabar bergan tinglovchi yoki xodimga nisbatan ta'qib, tahdid yoki o‘quv jarayonida bosim o‘tkazish qonun bilan qat'iyan taqiqlanadi.
-4. Aniq faktlar ko‘rsatilgan anonim murojaatlar ham to‘liq o‘rganib chiqiladi.
+4. MUROJAATÇINING HUQUQLARI VA DAVLAT HIMOYASI:
+1. «Korrupsiyaga qarşi kuraşiş töğrisida»gi Qonunning 28-moddasiga asosan korrupsiya haqida xabar bergan şaxs töliq davlat himoyasiga olinadi.
+2. Xabar beruvçining şaxsiga doir barça ma'lumotlar qat'iy maxfiy saqlanadi va oşkor etilmaydi.
+3. Xabar bergan tinglovçi yoki xodimga nisbatan ta'qib, tahdid yoki öquv jarayonida bosim ötkaziş qonun bilan qat'iyan taqiqlanadi.
+4. Aniq faktlar körsatilgan anonim murojaatlar ham töliq örganib çiqiladi.
 
-5. KO‘RIB CHIQISH TARTIBI VA MUDDATLARI:
-• Barcha murojaatlar 15 kun ichida komplayens-nazorat mas'ul xodimi tomonidan ko‘rib chiqiladi;
-• Qo‘shimcha o‘rganish talab etilganda muddat 30 kungacha uzaytirilishi va murojaat etuvchiga rasmiy javob berilishi ta'minlanadi.`,
+5. KÖRIB ÇIQIŞ TARTIBI VA MUDDATLARI:
+• Barça murojaatlar 15 kun içida komplayens-nazorat mas'ul xodimi tomonidan körib çiqiladi;
+• Qöşimça örganiş talab etilganda muddat 30 kungaça uzaytirilişi va murojaat etuvçiga rasmiy javob berilişi ta'minlanadi.`,
     ru: `ПАМЯТКА О ПОРЯДКЕ СООБЩЕНИЯ О ФАКТАХ КОРРУПЦИИ И ГАРАНТИЯХ ЗАЩИТЫ
 
 1. КТО ВПРАВЕ ОБРАТИТЬСЯ:
@@ -143,7 +143,7 @@ Markazning har bir tinglovchisi, professor-o‘qituvchisi, xodimi hamda fuqarola
 В соответствии со статьей 28 Закона Республики Узбекистан «О противодействии коррупции», лица, сообщившие о коррупционных правонарушениях, находятся под защитой государства. Разглашение их персональных данных строго запрещено законом.`,
     en: `GUIDELINE ON REPORTING CORRUPTION INCIDENTS AND PROTECTION GUARANTEES
 
-1. REPORTING CHANNELS:
+1. REPORTING ÇANNELS:
 • Hotline: +998 77 363 38 36
 • Telegram Bot: https://t.me/uzbamalakamakebot
 • Official Email: uzbahuzuridagimarkaz@gmail.com
@@ -255,14 +255,14 @@ export const AntiCorruption: React.FC = () => {
   }, [rawDocuments, selectedCategory, searchQuery, lang]);
 
   const categories = [
-    { id: 'all', label: lang === 'ru' ? 'Все документы' : lang === 'en' ? 'All Documents' : 'Barcha hujjatlar' },
+    { id: 'all', label: lang === 'ru' ? 'Все документы' : lang === 'en' ? 'All Documents' : 'Barça hujjatlar' },
     { id: 'law', label: lang === 'ru' ? 'Законодательство' : lang === 'en' ? 'Laws & Decrees' : 'Qonun hujjatlari' },
     { id: 'internal', label: lang === 'ru' ? 'Внутренние акты' : lang === 'en' ? 'Internal Regulations' : 'Ichki nizomlar' },
     { id: 'report', label: lang === 'ru' ? 'Отчёты' : lang === 'en' ? 'Reports' : 'Hisobotlar' },
     { id: 'memo', label: lang === 'ru' ? 'Памятки' : lang === 'en' ? 'Guidelines & Memos' : 'Eslatmalar' },
   ];
 
-  const pageTitle = getLoc(content, 'title') || (lang === 'ru' ? 'Противодействие коррупции' : lang === 'en' ? 'Anti-Corruption Compliance' : 'Korrupsiyaga qarshi kurash');
+  const pageTitle = getLoc(content, 'title') || (lang === 'ru' ? 'Противодействие коррупции' : lang === 'en' ? 'Anti-Corruption Compliance' : 'Korrupsiyaga qarşi kuraş');
   
   // Official Center Contacts (guaranteed accurate, overrides any legacy placeholders)
   const OFFICIAL_PHONE = '+998 77 363 38 36';
@@ -292,7 +292,7 @@ export const AntiCorruption: React.FC = () => {
             <ArrowLeft size={16} /> {t('departments.back', 'Bosh sahifaga qaytish')}
           </Link>
           <span className="text-xs font-bold text-amber-400 uppercase tracking-widest mb-2 block">
-            {lang === 'ru' ? 'Комплаенс-контроль и прозрачность' : lang === 'en' ? 'Compliance Control & Transparency' : 'Komplayens-nazorat va ochiqlik'}
+            {lang === 'ru' ? 'Комплаенс-контроль и прозрачность' : lang === 'en' ? 'Compliance Control & Transparency' : 'Komplayens-nazorat va oçiqlik'}
           </span>
           <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">
             {pageTitle}
@@ -302,7 +302,7 @@ export const AntiCorruption: React.FC = () => {
               ? 'Система мер по предупреждению и противодействию коррупции в Центре переподготовки и повышения квалификации при Академии художеств Узбекистана.'
               : lang === 'en'
               ? 'System of comprehensive measures for the prevention and combat of corruption at the Center under the Academy of Arts of Uzbekistan.'
-              : 'O‘zbekiston Badiiy akademiyasi huzuridagi Markazda korrupsiyaviy holatlarning oldini olish va qonun ustuvorligini ta’minlash bo‘yicha ma’lumotlar.'}
+              : 'Özbekiston Badiiy akademiyasi huzuridagi Markazda korrupsiyaviy holatlarning oldini oliş va qonun ustuvorligini ta’minlaş böyiça ma’lumotlar.'}
           </p>
         </div>
       </div>
@@ -332,7 +332,7 @@ export const AntiCorruption: React.FC = () => {
               }`}
             >
               <Megaphone size={16} />
-              <span>{lang === 'ru' ? 'Мероприятия и дела' : lang === 'en' ? 'Events & Activities' : 'Tadbirlar va amaliy ishlar'}</span>
+              <span>{lang === 'ru' ? 'Мероприятия и дела' : lang === 'en' ? 'Events & Activities' : 'Tadbirlar va amaliy işlar'}</span>
               <span className={`text-xs px-2 py-0.5 rounded-full ${activeTab === 'posts' ? 'bg-blue-800 text-white' : 'bg-slate-200 text-slate-700'}`}>
                 {rawPosts.length}
               </span>
@@ -362,7 +362,7 @@ export const AntiCorruption: React.FC = () => {
               }`}
             >
               <PhoneCall size={16} />
-              <span>{lang === 'ru' ? 'Каналы связи и доверия' : lang === 'en' ? 'Reporting Channels' : 'Aloqa va ishonch kanallari'}</span>
+              <span>{lang === 'ru' ? 'Каналы связи и доверия' : lang === 'en' ? 'Reporting Channels' : 'Aloqa va işonç kanallari'}</span>
             </button>
           </div>
         </div>
@@ -376,7 +376,7 @@ export const AntiCorruption: React.FC = () => {
             {/* Left 2 Columns: Policy & Goals */}
             <div className="lg:col-span-2 bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs">
               <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-6 border-l-4 border-blue-800 pl-4">
-                {lang === 'ru' ? 'Антикоррупционная политика Центра' : lang === 'en' ? 'Center Anti-Corruption Policy' : 'Markazning korrupsiyaga qarshi siyosati'}
+                {lang === 'ru' ? 'Антикоррупционная политика Центра' : lang === 'en' ? 'Center Anti-Corruption Policy' : 'Markazning korrupsiyaga qarşi siyosati'}
               </h2>
 
               <div 
@@ -463,7 +463,7 @@ export const AntiCorruption: React.FC = () => {
                 </h3>
                 <div className="space-y-3 text-sm">
                   <div className="flex items-center justify-between py-1.5 border-b border-slate-100">
-                    <span className="text-slate-500">{lang === 'ru' ? 'Телефон Центра:' : lang === 'en' ? 'Center Hotline:' : 'Ishonch telefoni:'}</span>
+                    <span className="text-slate-500">{lang === 'ru' ? 'Телефон Центра:' : lang === 'en' ? 'Center Hotline:' : 'Işonç telefoni:'}</span>
                     <a href={`tel:${hotline.replace(/[^0-9+]/g, '')}`} className="font-bold text-slate-900 hover:text-blue-800">{hotline}</a>
                   </div>
                   <div className="flex items-center justify-between py-1.5 border-b border-slate-100">
@@ -484,7 +484,7 @@ export const AntiCorruption: React.FC = () => {
                   className="mt-2 w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm transition-colors"
                 >
                   <Send size={15} />
-                  <span>{lang === 'ru' ? 'Отправить обращение' : lang === 'en' ? 'Submit a Report' : 'Onlayn murojaat yuborish'}</span>
+                  <span>{lang === 'ru' ? 'Отправить обращение' : lang === 'en' ? 'Submit a Report' : 'Onlayn murojaat yuboriş'}</span>
                 </Link>
               </div>
             </div>
@@ -499,10 +499,10 @@ export const AntiCorruption: React.FC = () => {
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
                   <Megaphone className="text-blue-700" size={20} />
-                  <span>{lang === 'ru' ? 'Антикоррупционные мероприятия и публикации' : lang === 'en' ? 'Anti-Corruption Events and Articles' : 'Tadbirlar, seminarlar va amaliy ishlar'}</span>
+                  <span>{lang === 'ru' ? 'Антикоррупционные мероприятия и публикации' : lang === 'en' ? 'Anti-Corruption Events and Articles' : 'Tadbirlar, seminarlar va amaliy işlar'}</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  {lang === 'ru' ? `Всего публикаций: ${rawPosts.length}` : lang === 'en' ? `Total posts: ${rawPosts.length}` : `Jami e'lon qilingan ishlar: ${rawPosts.length} ta`}
+                  {lang === 'ru' ? `Всего публикаций: ${rawPosts.length}` : lang === 'en' ? `Total posts: ${rawPosts.length}` : `Jami e'lon qilingan işlar: ${rawPosts.length} ta`}
                 </p>
               </div>
 
@@ -513,7 +513,7 @@ export const AntiCorruption: React.FC = () => {
                   type="text"
                   value={postSearchQuery}
                   onChange={e => setPostSearchQuery(e.target.value)}
-                  placeholder={lang === 'ru' ? 'Поиск публикации...' : lang === 'en' ? 'Search posts...' : 'Postlarni qidirish...'}
+                  placeholder={lang === 'ru' ? 'Поиск публикации...' : lang === 'en' ? 'Search posts...' : 'Postlarni qidiriş...'}
                   className="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                 />
               </div>
@@ -527,7 +527,7 @@ export const AntiCorruption: React.FC = () => {
                   {lang === 'ru' ? 'Публикации пока не добавлены' : lang === 'en' ? 'No posts yet' : 'Hozircha e’lon qilingan postlar mavjud emas'}
                 </h4>
                 <p className="text-xs text-slate-500 mt-1">
-                  {lang === 'ru' ? 'Новые материалы появятся здесь по мере проведения мероприятий' : lang === 'en' ? 'New event reports will appear here soon' : 'Yangi tadbirlar va amaliy ishlar bu yerda e’lon qilib boriladi'}
+                  {lang === 'ru' ? 'Новые материалы появятся здесь по мере проведения мероприятий' : lang === 'en' ? 'New event reports will appear here soon' : 'Yangi tadbirlar va amaliy işlar bu yerda e’lon qilib boriladi'}
                 </p>
               </div>
             ) : (
@@ -600,7 +600,7 @@ export const AntiCorruption: React.FC = () => {
                       <div className="px-5 pb-5 pt-0">
                         <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
                           <span className="text-xs font-bold text-blue-700 group-hover:text-blue-900 flex items-center gap-1.5 transition-colors">
-                            <span>{lang === 'ru' ? 'Подробнее' : lang === 'en' ? 'Read more' : 'Batafsil o‘qish'}</span>
+                            <span>{lang === 'ru' ? 'Подробнее' : lang === 'en' ? 'Read more' : 'Batafsil öqiş'}</span>
                             <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                           </span>
                         </div>
@@ -642,7 +642,7 @@ export const AntiCorruption: React.FC = () => {
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder={lang === 'ru' ? 'Поиск документа...' : lang === 'en' ? 'Search document...' : 'Hujjatni qidirish...'}
+                  placeholder={lang === 'ru' ? 'Поиск документа...' : lang === 'en' ? 'Search document...' : 'Hujjatni qidiriş...'}
                   className="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                 />
               </div>
@@ -656,7 +656,7 @@ export const AntiCorruption: React.FC = () => {
                   {lang === 'ru' ? 'Документы не найдены' : lang === 'en' ? 'No documents found' : 'Hujjatlar topilmadi'}
                 </h4>
                 <p className="text-xs text-slate-500 mt-1">
-                  {lang === 'ru' ? 'Попробуйте изменить параметры поиска' : lang === 'en' ? 'Try adjusting your search criteria' : 'Qidiruv parametrlarini o‘zgartirib ko‘ring'}
+                  {lang === 'ru' ? 'Попробуйте изменить параметры поиска' : lang === 'en' ? 'Try adjusting your search criteria' : 'Qidiruv parametrlarini özgartirib köring'}
                 </p>
               </div>
             ) : (
@@ -727,7 +727,7 @@ export const AntiCorruption: React.FC = () => {
                               onClick={e => e.stopPropagation()}
                             >
                               <ExternalLink size={14} className="text-blue-600" />
-                              <span>{lang === 'ru' ? 'Открыть на Lex.uz' : lang === 'en' ? 'Read on Lex.uz' : 'Lex.uz da to‘liq o‘qish'}</span>
+                              <span>{lang === 'ru' ? 'Открыть на Lex.uz' : lang === 'en' ? 'Read on Lex.uz' : 'Lex.uz da töliq öqiş'}</span>
                             </a>
                           )}
 
@@ -741,7 +741,7 @@ export const AntiCorruption: React.FC = () => {
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-bold text-xs transition-colors border border-emerald-200/60 cursor-pointer"
                             >
                               <BookOpen size={14} className="text-emerald-600" />
-                              <span>{lang === 'ru' ? 'Читать текст' : lang === 'en' ? 'Read document' : 'Hujjat matnini o‘qish'}</span>
+                              <span>{lang === 'ru' ? 'Читать текст' : lang === 'en' ? 'Read document' : 'Hujjat matnini öqiş'}</span>
                             </button>
                           )}
 
@@ -755,7 +755,7 @@ export const AntiCorruption: React.FC = () => {
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors cursor-pointer"
                             >
                               <Eye size={14} className="text-blue-600" />
-                              <span>{lang === 'ru' ? 'Просмотр (PDF)' : lang === 'en' ? 'Preview (PDF)' : 'Ko‘rish (PDF)'}</span>
+                              <span>{lang === 'ru' ? 'Просмотр (PDF)' : lang === 'en' ? 'Preview (PDF)' : 'Köriş (PDF)'}</span>
                             </button>
                           )}
                         </div>
@@ -794,10 +794,10 @@ export const AntiCorruption: React.FC = () => {
                     <PhoneCall size={22} />
                   </div>
                   <h4 className="text-base font-bold text-slate-900 mb-1">
-                    {lang === 'ru' ? 'Горячая линия Центра' : lang === 'en' ? 'Center Hotline' : 'Markaz Ishonch telefoni'}
+                    {lang === 'ru' ? 'Горячая линия Центра' : lang === 'en' ? 'Center Hotline' : 'Markaz Işonç telefoni'}
                   </h4>
                   <p className="text-xs text-slate-500 mb-5">
-                    {lang === 'ru' ? 'Прямой телефон доверия' : lang === 'en' ? 'Direct reporting line' : 'To‘g‘ridan-to‘g‘ri ishonch raqami (Dushanba - Juma, 09:00 - 17:00)'}
+                    {lang === 'ru' ? 'Прямой телефон доверия' : lang === 'en' ? 'Direct reporting line' : 'Töğridan-töğri işonç raqami (Duşanba - Juma, 09:00 - 17:00)'}
                   </p>
                 </div>
                 <a
@@ -815,7 +815,7 @@ export const AntiCorruption: React.FC = () => {
                     <ShieldAlert size={22} />
                   </div>
                   <h4 className="text-base font-bold text-slate-900 mb-1">
-                    {lang === 'ru' ? 'Call-центр Агентства' : lang === 'en' ? 'Agency Call Center' : 'Korrupsiyaga qarshi kurashish agentligi'}
+                    {lang === 'ru' ? 'Call-центр Агентства' : lang === 'en' ? 'Agency Call Center' : 'Korrupsiyaga qarşi kuraşiş agentligi'}
                   </h4>
                   <p className="text-xs text-slate-500 mb-5">
                     {lang === 'ru' ? 'Республиканский колл-центр' : lang === 'en' ? 'Republican national call center' : 'Respublika yagona qisqa raqami (24/7)'}
@@ -836,7 +836,7 @@ export const AntiCorruption: React.FC = () => {
                     <MessageSquare size={22} />
                   </div>
                   <h4 className="text-base font-bold text-slate-900 mb-1">
-                    {lang === 'ru' ? 'Онлайн обращение' : lang === 'en' ? 'Online Reporting' : 'Onlayn murojaat yuborish'}
+                    {lang === 'ru' ? 'Онлайн обращение' : lang === 'en' ? 'Online Reporting' : 'Onlayn murojaat yuboriş'}
                   </h4>
                   <p className="text-xs text-slate-500 mb-5">
                     {lang === 'ru' ? 'Через виртуальную приёмную' : lang === 'en' ? 'Via Virtual Reception' : 'Virtual qabulxona orqali elektron murojaat'}
@@ -846,7 +846,7 @@ export const AntiCorruption: React.FC = () => {
                   to="/virtual-qabulxona/murojaat"
                   className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm transition-colors"
                 >
-                  <span>{lang === 'ru' ? 'Отправить обращение' : lang === 'en' ? 'Submit a Report' : 'Murojaat yuborish'}</span>
+                  <span>{lang === 'ru' ? 'Отправить обращение' : lang === 'en' ? 'Submit a Report' : 'Murojaat yuboriş'}</span>
                   <ArrowRight size={16} />
                 </Link>
               </div>
@@ -863,7 +863,7 @@ export const AntiCorruption: React.FC = () => {
                     ? 'В соответствии со статьей 28 Закона Республики Узбекистан «О противодействии коррупции», лицам, сообщившим о фактах коррупции, гарантируется правовая защита и конфиденциальность.'
                     : lang === 'en'
                     ? 'In accordance with Article 28 of the Law on Combating Corruption, individuals reporting corruption violations are guaranteed legal protection and confidentiality.'
-                    : 'O‘zbekiston Respublikasining «Korrupsiyaga qarshi kurashish to‘g‘risida»gi Qonuni 28-moddasiga muvofiq, korrupsiyaga oid huquqbuzarliklar to‘g‘risida xabar bergan shaxslar davlat himoyasida bo‘ladi va ularning shaxsiga doir ma’lumotlar sir saqlanadi.'}
+                    : 'Özbekiston Respublikasining «Korrupsiyaga qarşi kuraşiş töğrisida»gi Qonuni 28-moddasiga muvofiq, korrupsiyaga oid huquqbuzarliklar töğrisida xabar bergan şaxslar davlat himoyasida böladi va ularning şaxsiga doir ma’lumotlar sir saqlanadi.'}
                 </p>
               </div>
 
@@ -908,7 +908,7 @@ export const AntiCorruption: React.FC = () => {
               <div className="min-w-0 pr-3">
                 <div className="flex items-center gap-2 text-xs text-slate-500">
                   <span className="font-bold uppercase tracking-wider text-blue-800">
-                    {activeInternalDoc.document_number || (lang === 'ru' ? 'Внутренний документ' : lang === 'en' ? 'Internal Document' : 'Ichki hujjat')}
+                    {activeInternalDoc.document_number || (lang === 'ru' ? 'Внутренний документ' : lang === 'en' ? 'Internal Document' : 'Içki hujjat')}
                   </span>
                   <span>•</span>
                   <span>{activeInternalDoc.date || '2025'}</span>
@@ -936,7 +936,7 @@ export const AntiCorruption: React.FC = () => {
 
             {/* Footer */}
             <div className="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between shrink-0 text-xs text-slate-600">
-              <span>{lang === 'ru' ? 'Телефон доверия:' : lang === 'en' ? 'Hotline:' : 'Ishonch telefoni:'} <strong className="text-slate-900">{hotline}</strong></span>
+              <span>{lang === 'ru' ? 'Телефон доверия:' : lang === 'en' ? 'Hotline:' : 'Işonç telefoni:'} <strong className="text-slate-900">{hotline}</strong></span>
               <button
                 onClick={() => setActiveInternalDoc(null)}
                 className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-colors cursor-pointer"
@@ -969,7 +969,7 @@ export const AntiCorruption: React.FC = () => {
                   <span>•</span>
                   <span className="flex items-center gap-1">
                     <Eye size={13} />
-                    {(selectedPost.views_count || 0) + 1} {lang === 'ru' ? 'просмотров' : lang === 'en' ? 'views' : 'ko‘rildi'}
+                    {(selectedPost.views_count || 0) + 1} {lang === 'ru' ? 'просмотров' : lang === 'en' ? 'views' : 'körildi'}
                   </span>
                 </div>
                 <h3 className="font-bold text-slate-900 text-base sm:text-lg truncate mt-0.5">
@@ -1081,7 +1081,7 @@ export const AntiCorruption: React.FC = () => {
                 className="inline-flex items-center gap-2 text-xs font-bold text-blue-800 hover:underline"
               >
                 <Send size={14} />
-                <span>{lang === 'ru' ? 'Отправить обращение' : lang === 'en' ? 'Submit a Report' : 'Murojaat yuborish'}</span>
+                <span>{lang === 'ru' ? 'Отправить обращение' : lang === 'en' ? 'Submit a Report' : 'Murojaat yuboriş'}</span>
               </Link>
 
               <button

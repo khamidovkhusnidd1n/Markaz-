@@ -64,21 +64,21 @@ export const MENU_ITEMS: MenuItemType[] = [
       { label: 'Markaz tuzilmasi', path: '/about/structure', i18nKey: 'menu.structure', icon: <Network size={16} strokeWidth={1.85} /> },
       { label: 'Rahbariyat', path: '/about/leadership', i18nKey: 'menu.leadership', icon: <UserCheck size={16} strokeWidth={1.85} /> },
       { label: 'Markaziy apparat', path: '/about/staff', i18nKey: 'menu.staff', icon: <UsersRound size={16} strokeWidth={1.85} /> },
-      { label: 'Korrupsiyaga qarshi kurash', path: '/anti-corruption', i18nKey: 'menu.anti_corruption', icon: <ShieldAlert size={16} strokeWidth={1.85} /> },
+      { label: 'Korrupsiyaga qarşi kuraş', path: '/anti-corruption', i18nKey: 'menu.anti_corruption', icon: <ShieldAlert size={16} strokeWidth={1.85} /> },
       { label: 'Virtual qabulxona', path: '/virtual-qabulxona/murojaat', i18nKey: 'menu.virtual_reception', icon: <MessageSquareText size={16} strokeWidth={1.85} /> },
-      { label: 'Ariza yuborish', path: '/virtual-qabulxona/ariza', i18nKey: 'menu.submit_app', icon: <FileCheck2 size={16} strokeWidth={1.85} /> }
+      { label: 'Ariza yuboriş', path: '/virtual-qabulxona/ariza', i18nKey: 'menu.submit_app', icon: <FileCheck2 size={16} strokeWidth={1.85} /> }
     ]
   },
   {
-    label: "Bo'limlar",
+    label: "Bölimlar",
     i18nKey: 'menu.departments',
     icon: <Layers size={17} strokeWidth={1.85} />,
     path: '#',
     children: [
-      { label: 'Qayta tayyorlash va malaka oshirish monitoringi', path: '/departments/2', i18nKey: 'menu.monitoring', icon: <BarChart3 size={16} strokeWidth={1.85} /> },
-      { label: "O'quv jarayonini tashkil etish", path: '/departments/3', i18nKey: 'menu.edu_process', icon: <Workflow size={16} strokeWidth={1.85} /> },
+      { label: 'Qayta tayyorlaş va malaka oşiriş monitoringi', path: '/departments/2', i18nKey: 'menu.monitoring', icon: <BarChart3 size={16} strokeWidth={1.85} /> },
+      { label: "Öquv jarayonini taşkil etiş", path: '/departments/3', i18nKey: 'menu.edu_process', icon: <Workflow size={16} strokeWidth={1.85} /> },
       { label: 'Matbuot va axborot texnologiyalari', path: '/departments/1', i18nKey: 'menu.it', icon: <Cpu size={16} strokeWidth={1.85} /> },
-      { label: 'Xalqaro aloqalarni rivojlantirish', path: '/departments/4', i18nKey: 'menu.international', icon: <Globe2 size={16} strokeWidth={1.85} /> }
+      { label: 'Xalqaro aloqalarni rivojlantiriş', path: '/departments/4', i18nKey: 'menu.international', icon: <Globe2 size={16} strokeWidth={1.85} /> }
     ]
   },
   {
@@ -93,19 +93,19 @@ export const MENU_ITEMS: MenuItemType[] = [
   },
   { label: 'Ilmiy jurnal', path: '/journal', icon: <BookOpenCheck size={17} strokeWidth={1.85} />, i18nKey: 'menu.journal' },
   {
-    label: 'Tinglovchilar uchun',
+    label: 'Tinglovçilar uçun',
     i18nKey: 'menu.for_listeners',
     icon: <UserRoundCheck size={17} strokeWidth={1.85} />,
     children: [
-      { label: 'Malaka oshirish rejasi', path: '/training-plan', i18nKey: 'menu.training_plan', icon: <CalendarRange size={16} strokeWidth={1.85} /> },
-      { label: 'So‘rovnoma', path: '/survey', i18nKey: 'menu.survey', icon: <ClipboardCheck size={16} strokeWidth={1.85} /> },
+      { label: 'Malaka oşiriş rejasi', path: '/training-plan', i18nKey: 'menu.training_plan', icon: <CalendarRange size={16} strokeWidth={1.85} /> },
+      { label: 'Sörovnoma', path: '/survey', i18nKey: 'menu.survey', icon: <ClipboardCheck size={16} strokeWidth={1.85} /> },
       { label: 'Portfolio', path: '/portfolio', i18nKey: 'menu.portfolio', icon: <Palette size={16} strokeWidth={1.85} /> },
-      { label: 'Reyestr (Sertifikatni tekshirish)', path: '/students', i18nKey: 'menu.registry', icon: <BadgeCheck size={16} strokeWidth={1.85} /> },
+      { label: 'Reyestr (Sertifikatni tekşiriş)', path: '/students', i18nKey: 'menu.registry', icon: <BadgeCheck size={16} strokeWidth={1.85} /> },
       { label: "Masofaviy ta'lim", path: 'external', url: 'https://mt.uzbamalaka.uz', i18nKey: 'menu.distance_edu', icon: <MonitorPlay size={16} strokeWidth={1.85} /> },
       { label: "Davomat tizimi", path: 'external', url: 'https://t.me/uzbadavomatbot', i18nKey: 'menu.attendance', icon: <QrCode size={16} strokeWidth={1.85} /> }
     ]
   },
-  { label: "Ochiq ma'lumotlar", path: '/open-data', icon: <FolderKanban size={17} strokeWidth={1.85} />, i18nKey: 'menu.open_data' },
+  { label: "Oçiq ma'lumotlar", path: '/open-data', icon: <FolderKanban size={17} strokeWidth={1.85} />, i18nKey: 'menu.open_data' },
   {
     label: 'Media',
     i18nKey: 'menu.media',
@@ -115,7 +115,7 @@ export const MENU_ITEMS: MenuItemType[] = [
       { label: "E'lonlar", path: '/news?category=elonlar', i18nKey: 'menu.announcements', icon: <Megaphone size={16} strokeWidth={1.85} /> },
       { label: 'Fotogalereya', path: '/photo-gallery', i18nKey: 'menu.gallery', icon: <Images size={16} strokeWidth={1.85} /> },
       { label: 'Art Galereya', path: '/art-gallery', i18nKey: 'menu.art_gallery', icon: <Frame size={16} strokeWidth={1.85} /> },
-      { label: "Bog'lanish uchun", path: '/?section=contact', i18nKey: 'menu.contact', icon: <Headset size={16} strokeWidth={1.85} /> }
+      { label: "Boğlaniş uçun", path: '/?section=contact', i18nKey: 'menu.contact', icon: <Headset size={16} strokeWidth={1.85} /> }
     ]
   },
   {

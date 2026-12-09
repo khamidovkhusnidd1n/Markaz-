@@ -5,6 +5,7 @@ import { HashRouter, Routes, Route } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { Layout } from './components/Layout';
 import { useTranslation } from 'react-i18next';
+import { toNewUzbekAlphabet } from './utils';
 import './i18n'; // Initialize i18n to prevent useTranslation hook errors
 
 // Lazy load pages for better performance
@@ -45,11 +46,61 @@ const DjangoAdminRedirect: React.FC = () => {
   );
 };
 
+const UzbekAlphabetObserver: React.FC = () => {
+  const { i18n } = useTranslation();
+
+  React.useEffect(() => {
+    const isUz = (i18n.language || 'uz').toLowerCase().startsWith('uz');
+    if (!isUz || typeof document === 'undefined') return;
+    const root = document.getElementById('root');
+    if (!root) return;
+
+    const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE', 'TEXTAREA', 'INPUT']);
+    const convertNode = (node: Node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const parentTag = node.parentElement?.tagName;
+        if (parentTag && SKIP_TAGS.has(parentTag)) return;
+        const val = node.nodeValue;
+        if (!val || !val.trim()) return;
+        const converted = toNewUzbekAlphabet(val);
+        if (converted !== val) node.nodeValue = converted;
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        const el = node as HTMLElement;
+        if (SKIP_TAGS.has(el.tagName)) return;
+        for (const attr of ['placeholder', 'title', 'aria-label']) {
+          const av = el.getAttribute(attr);
+          if (av) {
+            const cv = toNewUzbekAlphabet(av);
+            if (cv !== av) el.setAttribute(attr, cv);
+          }
+        }
+        el.childNodes.forEach(convertNode);
+      }
+    };
+
+    convertNode(root);
+    const observer = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.type === 'characterData') {
+          convertNode(m.target);
+        } else if (m.type === 'childList') {
+          m.addedNodes.forEach(convertNode);
+        }
+      }
+    });
+    observer.observe(root, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
+  }, [i18n.language]);
+
+  return null;
+};
+
 const App: React.FC = () => {
   const { t } = useTranslation();
   return (
     <HashRouter>
       <AppProvider>
+        <UzbekAlphabetObserver />
         <Layout>
           <React.Suspense fallback={
             <div className="flex items-center justify-center min-h-[60vh]">

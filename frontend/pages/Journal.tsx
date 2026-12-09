@@ -21,13 +21,13 @@ const CHIEF_EDITORS: BoardMember[] = [
     roleUz: "Bosh muharrir",
     roleRu: "Главный редактор",
     roleEn: "Editor-in-Chief",
-    titleUz: "San'atshunoslik fanlari falsafa doktori (PhD)",
+    titleUz: "San'atşunoslik fanlari falsafa doktori (PhD)",
     titleRu: "Доктор философии (PhD) по искусствоведению",
     titleEn: "PhD in Art Studies",
   },
   {
     name: "Nodira Xasanova",
-    roleUz: "Bosh muharrir o'rinbosari",
+    roleUz: "Boş muharrir örinbosari",
     roleRu: "Заместитель главного редактора",
     roleEn: "Deputy Editor-in-Chief",
     titleUz: "",
@@ -39,19 +39,19 @@ const CHIEF_EDITORS: BoardMember[] = [
 const EDITORIAL_BOARD: BoardMember[] = [
   {
     name: "Kamola Akilova",
-    titleUz: "San'atshunoslik fanlari doktori, professor",
+    titleUz: "San'atşunoslik fanlari doktori, professor",
     titleRu: "Доктор искусствоведения, профессор",
     titleEn: "Doctor of Art Studies, Professor",
   },
   {
     name: "Surayyo Aliyeva",
-    titleUz: "San'atshunoslik fanlari doktori (DSc), professor",
+    titleUz: "San'atşunoslik fanlari doktori (DSc), professor",
     titleRu: "Доктор искусствоведения (DSc), профессор",
     titleEn: "Doctor of Art Studies (DSc), Professor",
   },
   {
     name: "Dilafruz Qodirova",
-    titleUz: "San'atshunoslik fanlari doktori, professor",
+    titleUz: "San'atşunoslik fanlari doktori, professor",
     titleRu: "Доктор искусствоведения, профессор",
     titleEn: "Doctor of Art Studies, Professor",
   },
@@ -69,25 +69,25 @@ const EDITORIAL_BOARD: BoardMember[] = [
   },
   {
     name: "Bahromjon Inatullayev",
-    titleUz: "San'atshunoslik fanlari falsafa doktori (PhD), professor",
+    titleUz: "San'atşunoslik fanlari falsafa doktori (PhD), professor",
     titleRu: "Доктор философии (PhD) по искусствоведению, профессор",
     titleEn: "PhD in Art Studies, Professor",
   },
   {
     name: "Dilzoda Alimkulova",
-    titleUz: "San'atshunoslik fanlari falsafa doktori (PhD), dotsent",
+    titleUz: "San'atşunoslik fanlari falsafa doktori (PhD), dotsent",
     titleRu: "Доктор философии (PhD) по искусствоведению, доцент",
     titleEn: "PhD in Art Studies, Associate Professor",
   },
   {
     name: "Nigora Kultasheva",
-    titleUz: "San'atshunoslik fanlari falsafa doktori (PhD)",
+    titleUz: "San'atşunoslik fanlari falsafa doktori (PhD)",
     titleRu: "Доктор философии (PhD) по искусствоведению",
     titleEn: "PhD in Art Studies",
   },
   {
     name: "Latofat Jabborova",
-    titleUz: "San'atshunoslik fanlari falsafa doktori (PhD)",
+    titleUz: "San'atşunoslik fanlari falsafa doktori (PhD)",
     titleRu: "Доктор философии (PhD) по искусствоведению",
     titleEn: "PhD in Art Studies",
   },
@@ -110,7 +110,7 @@ const EDITORIAL_BOARD: BoardMember[] = [
     titleEn: "Doctor of Pedagogical Sciences (DSc)",
   },
   {
-    name: "Muzaffarjon Jo'rayev",
+    name: "Muzaffarjon Jörayev",
     titleUz: "Pedagogika fanlari falsafa doktori (PhD)",
     titleRu: "Доктор философии (PhD) по педагогическим наукам",
     titleEn: "PhD in Pedagogical Sciences",
@@ -129,7 +129,7 @@ const EDITORIAL_BOARD: BoardMember[] = [
   },
   {
     name: "Valiyev Soxibjon",
-    titleUz: "San'atshunoslik fanlari falsafa doktori (PhD)",
+    titleUz: "San'atşunoslik fanlari falsafa doktori (PhD)",
     titleRu: "Доктор философии (PhD) по искусствоведению",
     titleEn: "PhD in Art Studies",
   },
@@ -141,13 +141,13 @@ const EDITORIAL_BOARD: BoardMember[] = [
   },
   {
     name: "Mamatqulov Bexzod",
-    titleUz: "San'atshunoslik fanlari falsafa doktori (PhD)",
+    titleUz: "San'atşunoslik fanlari falsafa doktori (PhD)",
     titleRu: "Доктор философии (PhD) по искусствоведению",
     titleEn: "PhD in Art Studies",
   },
   {
     name: "Mufti-zade Gulchehra",
-    titleUz: "San'atshunoslik fanlari falsafa doktori (PhD)",
+    titleUz: "San'atşunoslik fanlari falsafa doktori (PhD)",
     titleRu: "Доктор философии (PhD) по искусствоведению",
     titleEn: "PhD in Art Studies",
   },
@@ -156,7 +156,7 @@ const EDITORIAL_BOARD: BoardMember[] = [
 const PUBLIC_COUNCIL: BoardMember[] = [
   {
     name: "Akmal Nuridinov",
-    titleUz: "O'zbekiston Badiiy akademiyasi akademigi, professor",
+    titleUz: "Özbekiston Badiiy akademiyasi akademigi, professor",
     titleRu: "Академик Академии художеств Узбекистана, профессор",
     titleEn: "Academician of the Academy of Arts of Uzbekistan, Professor",
   },
@@ -174,7 +174,7 @@ const PUBLIC_COUNCIL: BoardMember[] = [
   },
   {
     name: "Binafsha Nodir",
-    titleUz: "San'atshunoslik fanlari falsafa doktori (PhD)",
+    titleUz: "San'atşunoslik fanlari falsafa doktori (PhD)",
     titleRu: "Доктор философии (PhD) по искусствоведению",
     titleEn: "PhD in Art Studies",
   },
@@ -186,7 +186,7 @@ const PUBLIC_COUNCIL: BoardMember[] = [
   },
   {
     name: "Qiu Qi (Xitoy)",
-    titleUz: "San'atshunoslik fanlari nomzodi",
+    titleUz: "San'atşunoslik fanlari nomzodi",
     titleRu: "Кандидат искусствоведения",
     titleEn: "Candidate of Art Studies",
   },
@@ -373,7 +373,7 @@ const Journal: React.FC = () => {
                       : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
-                  {lang === 'ru' ? 'Все' : lang === 'en' ? 'All' : 'Barchasi'}
+                  {lang === 'ru' ? 'Все' : lang === 'en' ? 'All' : 'Barçasi'}
                 </button>
                 {availableYears.map(yr => (
                   <button

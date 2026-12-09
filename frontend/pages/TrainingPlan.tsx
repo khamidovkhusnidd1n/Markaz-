@@ -9,7 +9,7 @@ import { backend } from '../services/backend';
 import { TrainingPlanItem } from '../types';
 
 const UZ_REGIONS = [
-  { value: "Barchasi", key: "all" },
+  { value: "Barçasi", key: "all" },
   { value: "Toshkent shahri", key: "tashkent_city" },
   { value: "Toshkent viloyati", key: "tashkent_region" },
   { value: "Sirdaryo viloyati", key: "sirdaryo" },
@@ -22,8 +22,8 @@ const UZ_REGIONS = [
   { value: "Xorazm viloyati", key: "khorezm" },
   { value: "Andijon viloyati", key: "andijan" },
   { value: "Namangan viloyati", key: "namangan" },
-  { value: "Farg'ona viloyati", key: "fergana" },
-  { value: "Qoraqalpog'iston Respublikasi", key: "karakalpakstan" }
+  { value: "Farğona viloyati", key: "fergana" },
+  { value: "Qoraqalpoğiston Respublikasi", key: "karakalpakstan" }
 ];
 
 const TrainingPlan: React.FC = () => {
@@ -35,7 +35,7 @@ const TrainingPlan: React.FC = () => {
 
   // PD Plans search state (UZCERT & OWASP Top 10 PII Protection)
   const [searchTerm, setSearchTerm] = useState('');
-  const [searchRegion, setSearchRegion] = useState('Barchasi');
+  const [searchRegion, setSearchRegion] = useState('Barçasi');
   const [pdSearchResults, setPdSearchResults] = useState<TrainingPlanItem[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -45,7 +45,7 @@ const TrainingPlan: React.FC = () => {
   const executeSearch = async (term: string, region: string) => {
     const trimmed = term.trim();
     if (trimmed.length < 3) {
-      setSearchError(t('training_plan.min_chars', "Qidiruv uchun kamida 3 ta belgi kiriting"));
+      setSearchError(t('training_plan.min_chars', "Qidiruv uçun kamida 3 ta belgi kiriting"));
       setPdSearchResults([]);
       setHasSearched(true);
       return;

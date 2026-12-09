@@ -794,7 +794,7 @@ const VirtualQabulxona: React.FC = () => {
                       {labels.trackTitle}
                     </h3>
                     <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                      {lang === 'en' ? 'Enter your application number and registered phone to check its status.' : lang === 'ru' ? 'Введите номер заявления и указанный в нём телефон для проверки статуса.' : 'Ariza holatini tekshirish uchun ariza raqami va unda ko‘rsatilgan telefonni kiriting.'}
+                      {lang === 'en' ? 'Enter your application number and registered phone to check its status.' : lang === 'ru' ? 'Введите номер заявления и указанный в нём телефон для проверки статуса.' : 'Ariza holatini tekşiriş uçun ariza raqami va unda körsatilgan telefonni kiriting.'}
                     </p>
                   </div>
                 </div>

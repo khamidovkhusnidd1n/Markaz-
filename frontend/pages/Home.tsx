@@ -121,7 +121,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         city: 'Florensiya',
         cityRu: 'Флоренция',
         cityEn: 'Florence',
-        description: 'Markaz direktori D.Shukurovning Florensiyaga tashrifi doirasida Palazzo Spinelli direktori Emanuele Amodei bilan imzolangan hamkorlik Memorandumi va Xalqaro loyihalar bo‘limi boshlig‘i Ketrin Burnett bilan uchrashuv. Madaniy merosni saqlash, san’at asarlarini restavratsiya qilish hamda professor-o‘qituvchilar almashinuvini ko‘zda tutadi.',
+        description: 'Markaz direktori D.Şukurovning Florensiyaga taşrifi doirasida Palazzo Spinelli direktori Emanuele Amodei bilan imzolangan hamkorlik Memorandumi va Xalqaro loyihalar bölimi boşliği Ketrin Burnett bilan uçraşuv. Madaniy merosni saqlaş, san’at asarlarini restavratsiya qiliş hamda professor-öqituvçilar almaşinuvini közda tutadi.',
         descriptionRu: 'Меморандум о взаимном сотрудничестве, подписанный директором Центра Д. Шукуровым и директором Palazzo Spinelli Эмануэле Амодеи в ходе визита во Флоренцию, а также переговоры с руководителем международных проектов Кэтрин Бёрнетт.',
         descriptionEn: 'Memorandum of mutual cooperation signed by Center Director D. Shukurov and Palazzo Spinelli Director Emanuele Amodei in Florence, along with talks with Head of International Projects Catherine Burnett.',
         pdfUrl: '/media/uploads/memorandums/MoU_Italia.pdf',
@@ -154,7 +154,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         city: 'Xebey',
         cityRu: 'Хэбэй',
         cityEn: 'Hebei',
-        description: 'Oʼzbekiston Badiiy akademiyasi huzuridagi Markaz hamda Xitoyning nufuzli Hebei tasviriy san\'at akademiyasi o\'rtasida ikki tomonlama ijodiy va ilmiy hamkorlik, qo‘shma dasturlar, ijodiy ustaxonalar va akademik almashinuv Memorandumi.',
+        description: 'Özbekiston Badiiy akademiyasi huzuridagi Markaz hamda Xitoyning nufuzli Hebei tasviriy san\'at akademiyasi örtasida ikki tomonlama ijodiy va ilmiy hamkorlik, qöşma dasturlar, ijodiy ustaxonalar va akademik almaşinuv Memorandumi.',
         descriptionRu: 'Меморандум о международном научно-творческом сотрудничестве, совместных образовательных программах и академическом обмене между Центром при Академии художеств Узбекистана и Хэбэйской академией изящных искусств.',
         descriptionEn: 'Memorandum on international creative and academic cooperation, joint educational programs, workshops, and academic exchange between the Center under the Academy of Arts of Uzbekistan and Hebei Academy of Fine Arts.',
         pdfUrl: '/media/uploads/memorandums/Memorandum_Hebei_FAA.pdf',
@@ -177,7 +177,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         city: 'Uxan, Xubey',
         cityRu: 'Ухань, Хубэй',
         cityEn: 'Wuhan, Hubei',
-        description: 'Tasviriy san\'at yo\'nalishlarida ta\'lim, ilmiy-ijodiy ko\'rgazmalar va professor-o\'qituvchilar stajirovkasini tashkil etish bo\'yicha hamkorlik Memorandumi.',
+        description: 'Tasviriy san\'at yönalişlarida ta\'lim, ilmiy-ijodiy körgazmalar va professor-öqituvçilar stajirovkasini taşkil etiş böyiça hamkorlik Memorandumi.',
         descriptionRu: 'Меморандум о сотрудничестве в области художественного образования, организации научно-творческих выставок и стажировок профессорско-преподавательского состава.',
         descriptionEn: 'Memorandum of cooperation on fine arts education, joint academic and creative exhibitions, and faculty internships.',
         pdfUrl: '/media/uploads/memorandums/Memorandum_HIFA.pdf',
@@ -193,7 +193,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
       },
       {
         id: 'cn-3',
-        name: 'Markaziy Osiyo savdo-iqtisodiyot Qo‘mitasi (CAETC)',
+        name: 'Markaziy Osiyo savdo-iqtisodiyot Qömitasi (CAETC)',
         nameRu: 'Комитет торгово-экономического сотрудничества Центральной Азии (CAETC)',
         nameEn: 'Central Asia Economic and Trade Committee (CAETC)',
         originalName: 'Central Asia Economic and Trade Committee (CAETC)',
@@ -201,7 +201,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         city: 'Pekin',
         cityRu: 'Пекин',
         cityEn: 'Beijing',
-        description: 'Madaniy-gumanitar sohalarda hamkorlik, xalqaro san\'at ko\'rgazmalari va ta\'lim forumlarini o‘tkazish bo‘yicha Memorandum.',
+        description: 'Madaniy-gumanitar sohalarda hamkorlik, xalqaro san\'at körgazmalari va ta\'lim forumlarini ötkaziş böyiça Memorandum.',
         descriptionRu: 'Меморандум о сотрудничестве в культурно-гуманитарной сфере, проведении международных художественных выставок и образовательных форумов.',
         descriptionEn: 'Memorandum on cultural and humanitarian cooperation, international art exhibitions, and educational forums.',
         pdfUrl: '/media/uploads/memorandums/China_CAETC.pdf',
@@ -221,7 +221,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         city: 'Lanchjou',
         cityRu: 'Ланьчжоу',
         cityEn: 'Lanzhou',
-        description: 'Markaz direktori D.Shukurov va San’at maktabi vakili Li Xualong tomonidan imzolangan Memorandum: o‘qituvchilar uchun qisqa muddatli amaliyotlar, qo‘shma malaka oshirish kurslari, xalqaro konferensiyalar va plenerlar tashkil etish.',
+        description: 'Markaz direktori D.Şukurov va San’at maktabi vakili Li Xualong tomonidan imzolangan Memorandum: öqituvçilar uçun qisqa muddatli amaliyotlar, qöşma malaka oşiriş kurslari, xalqaro konferensiyalar va plenerlar taşkil etiş.',
         descriptionRu: 'Меморандум, подписанный директором Центра Д. Шукуровым и представителем Школы искусств Ли Хуалуном: краткосрочные стажировки преподавателей, совместные курсы повышения квалификации, научные конференции и пленэры.',
         descriptionEn: 'Memorandum signed by Center Director D. Shukurov and Art School representative Li Hualong: short-term faculty internships, joint professional development courses, academic conferences, and plein-airs.',
         pdfUrl: '/media/uploads/memorandums/Memorandum_LANJOU_UNIVERSITETI_UELS_KOLLEJI_SANAT_MAKTABI_(XITOY).pdf',
@@ -240,7 +240,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
     projects: [
       {
         id: 'cn-p1',
-        title: '“Sharq san’ati va estetik ta’lim markazi” platformasi hamda “8+N” xalqaro oliy san’at maktablari forumi',
+        title: '“Şarq san’ati va estetik ta’lim markazi” platformasi hamda “8+N” xalqaro oliy san’at maktablari forumi',
         titleRu: 'Платформа «Центр восточного искусства и эстетического образования» и международный форум «8+N»',
         titleEn: 'Joint Platform "Oriental Art and Aesthetic Education Center" & "8+N" International Higher Art Forum',
         partner: 'Xubey tasviriy san’at instituti (Xitoy)',
@@ -248,7 +248,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         partnerEn: 'Hubei Institute of Fine Arts (China)',
         status: 'ongoing',
         statusDisplay: 'Jarayonda',
-        description: 'Delegatsiya a’zolarining Xubey tasviriy san’at institutida o‘tkazilgan “8+N” xalqaro oliy san’at maktablari asosiy ta’lim forumi hamda “2025 xalqaro talabalarning rasm ishlari ko‘rgazmasi”dagi ishtiroki va institut muzeyiga tashrifi.',
+        description: 'Delegatsiya a’zolarining Xubey tasviriy san’at institutida ötkazilgan “8+N” xalqaro oliy san’at maktablari asosiy ta’lim forumi hamda “2025 xalqaro talabalarning rasm işlari körgazmasi”dagi iştiroki va institut muzeyiga taşrifi.',
         descriptionRu: 'Участие делегации Центра в международном образовательном форуме художественных вузов «8+N» и выставке работ иностранных студентов 2025 года в Хубэйском институте изящных искусств.',
         descriptionEn: 'Participation of the Center delegation in the "8+N" International Higher Art Schools Education Forum and the "2025 International Student Art Exhibition" at Hubei Institute of Fine Arts.',
         thumbnailUrl: '/media/uploads/departmentpost/xh_image84.jpeg',
@@ -263,7 +263,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
       },
       {
         id: 'cn-p2',
-        title: 'Xubey tasviriy san’at institutida ilmiy-ijodiy stajirovka va qo‘shma malaka oshirish dasturi',
+        title: 'Xubey tasviriy san’at institutida ilmiy-ijodiy stajirovka va qöşma malaka oşiriş dasturi',
         titleRu: 'Научно-творческая стажировка и совместная программа повышения квалификации в Хубэйском институте',
         titleEn: 'Academic and Creative Internship & Joint Professional Development Program at Hubei Institute of Fine Arts',
         partner: 'Xubey tasviriy san’at instituti (Xitoy)',
@@ -271,7 +271,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         partnerEn: 'Hubei Institute of Fine Arts (China)',
         status: 'ongoing',
         statusDisplay: 'Jarayonda',
-        description: 'Markaz xodimlari hamda Respublika ixtisoslashtirilgan dizayn maktabi mutaxassislarining Xubey tasviriy san’at instituti Moda san’ati va Tasviriy san’at fakultetlaridagi stajirovkasi.',
+        description: 'Markaz xodimlari hamda Respublika ixtisoslaştirilgan dizayn maktabi mutaxassislarining Xubey tasviriy san’at instituti Moda san’ati va Tasviriy san’at fakultetlaridagi stajirovkasi.',
         descriptionRu: 'Научно-творческая стажировка сотрудников Центра и специалистов Республиканской специализированной школы дизайна на факультетах моды и изобразительного искусства HIFA.',
         descriptionEn: 'Academic and creative internship of Center staff and Republican Specialized Design School specialists at the Fashion Art and Fine Arts faculties of HIFA.',
         thumbnailUrl: '/media/uploads/departmentpost/xh_image79.jpeg',
@@ -293,7 +293,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         partnerEn: 'Hubei Institute of Fine Arts (China)',
         status: 'completed',
         statusDisplay: 'Yakunlangan',
-        description: 'Xubey tasviriy san’at institutida o‘tkazilgan “NEW SILK ROAD ART JOURNEY: International Conference on Integration and Innovation in Art Education and Cultural Tourism” xalqaro konferensiyasida O‘zbekiston delegatsiyasi a’zolarining ma’ruzalar bilan ishtiroki.',
+        description: 'Xubey tasviriy san’at institutida ötkazilgan “NEW SILK ROAD ART JOURNEY: International Conference on Integration and Innovation in Art Education and Cultural Tourism” xalqaro konferensiyasida Özbekiston delegatsiyasi a’zolarining ma’ruzalar bilan iştiroki.',
         descriptionRu: 'Выступление членов делегации Узбекистана на международной конференции «NEW SILK ROAD ART JOURNEY: International Conference on Integration and Innovation in Art Education and Cultural Tourism» в г. Ухань.',
         descriptionEn: 'Presentations by the Uzbekistan delegation at the "NEW SILK ROAD ART JOURNEY: International Conference on Integration and Innovation in Art Education and Cultural Tourism" at Hubei Institute of Fine Arts.',
         thumbnailUrl: '/media/uploads/departmentpost/xh_image90.jpeg',
@@ -308,15 +308,15 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
       },
       {
         id: 'cn-p4',
-        title: '“Bir makon, bir yo‘l: Buyuk Ipak yo‘li chorrahasida kesishgan san’at” xalqaro ko‘rgazma va seminari',
+        title: '“Bir makon, bir yöl: Buyuk Ipak yöli çorrahasida kesişgan san’at” xalqaro körgazma va seminari',
         titleRu: 'Международная выставка и семинар «Один пояс, один путь: искусство на перекрёстке Великого Шёлкового пути»',
         titleEn: 'International Exhibition and Seminar "One Belt, One Road: Art Intersecting at the Crossroads of the Great Silk Road"',
-        partner: 'O‘zBA huzuridagi Markaz, Respublika dizayn maktabi va Xitoy ijodkorlari',
+        partner: 'ÖzBA huzuridagi Markaz, Respublika dizayn maktabi va Xitoy ijodkorlari',
         partnerRu: 'Центр при АХУз, Республиканская школа дизайна и художники Китая',
         partnerEn: 'Center under the Academy of Arts, Republican Design School & Chinese Artists',
         status: 'completed',
         statusDisplay: 'Yakunlangan',
-        description: '12-oktabr kuni Respublika ixtisoslashtirilgan dizayn maktabida “Badiiy ta’limning zamonaviy tendensiyalari: O‘zbekiston va Xitoy tajribasi” mavzusidagi xalqaro ilmiy-amaliy seminar doirasida o‘tkazilgan Xitoy ijodkorlari badiiy asarlari ko‘rgazmasi.',
+        description: '12-oktabr kuni Respublika ixtisoslaştirilgan dizayn maktabida “Badiiy ta’limning zamonaviy tendensiyalari: Özbekiston va Xitoy tajribasi” mavzusidagi xalqaro ilmiy-amaliy seminar doirasida ötkazilgan Xitoy ijodkorlari badiiy asarlari körgazmasi.',
         descriptionRu: 'Выставка произведений китайских художников в Республиканской специализированной школе дизайна в рамках международного научно-практического семинара «Современные тенденции художественного образования: опыт Узбекистана и Китая».',
         descriptionEn: 'Exhibition of artworks by Chinese artists held at the Republican Specialized Design School within the international seminar "Contemporary Trends in Art Education: Experience of Uzbekistan and China".',
         thumbnailUrl: '/media/uploads/departmentpost/xh_image114.jpeg',
@@ -346,7 +346,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         city: 'Batumi',
         cityRu: 'Батуми',
         cityEn: 'Batumi',
-        description: 'Tasviriy va amaliy san’at ta’limi sohasida hamkorlik, qo‘shma plenerlar va o‘qituvchilar malakasini oshirish bo‘yicha Memorandum.',
+        description: 'Tasviriy va amaliy san’at ta’limi sohasida hamkorlik, qöşma plenerlar va öqituvçilar malakasini oşiriş böyiça Memorandum.',
         descriptionRu: 'Меморандум о сотрудничестве в сфере изобразительного и прикладного художественного образования, совместных пленэрах и повышении квалификации преподавателей.',
         descriptionEn: 'Memorandum on cooperation in fine and applied arts education, joint plein-air workshops, and faculty professional development.',
         pdfUrl: '/media/uploads/memorandums/MoU_Gruziya.pdf',
@@ -363,7 +363,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
     projects: [
       {
         id: 'ge-p1',
-        title: 'Batumi san’at universitetiga xizmat safari va “Zamonaviy O‘zbekiston tasviriy san’ati” ilmiy seminari',
+        title: 'Batumi san’at universitetiga xizmat safari va “Zamonaviy Özbekiston tasviriy san’ati” ilmiy seminari',
         titleRu: 'Визит в Батумский университет искусств и научный семинар «Современное изобразительное искусство Узбекистана»',
         titleEn: 'Official Visit to Batumi Art Teaching University and Seminar "Contemporary Fine Arts of Uzbekistan"',
         partner: 'Batumi san’at ta’limi universiteti (Gruziya)',
@@ -371,7 +371,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         partnerEn: 'Batumi Art Teaching University (Georgia)',
         status: 'completed',
         statusDisplay: 'Yakunlangan',
-        description: 'Markaz, P.Benkov nomidagi rassomlik maktabi hamda Respublika dizayn maktabi xodimlarining Batumi shahriga xizmat safari va Markaz direktori D.Shukurovning universitet professor-o‘qituvchilari va talabalari uchun o‘tkazgan seminari.',
+        description: 'Markaz, P.Benkov nomidagi rassomlik maktabi hamda Respublika dizayn maktabi xodimlarining Batumi şahriga xizmat safari va Markaz direktori D.Şukurovning universitet professor-öqituvçilari va talabalari uçun ötkazgan seminari.',
         descriptionRu: 'Рабочий визит сотрудников Центра и специализированных школ в г. Батуми и семинар директора Центра Д. Шукурова для преподавателей и студентов университета.',
         descriptionEn: 'Working visit of Center and specialized art schools staff to Batumi and seminar delivered by Center Director D. Shukurov for university faculty and students.',
         thumbnailUrl: '/media/uploads/departmentpost/xh_image58.jpeg',
@@ -401,7 +401,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         city: 'Minsk',
         cityRu: 'Минск',
         cityEn: 'Minsk',
-        description: 'Madaniy-ma’rifiy loyihalar, o‘qituvchilar malakasini oshirish, tasviriy va dizayn san’ati bo‘yicha qo‘shma ko‘rgazmalar tashkil etish Memorandumi.',
+        description: 'Madaniy-ma’rifiy loyihalar, öqituvçilar malakasini oşiriş, tasviriy va dizayn san’ati böyiça qöşma körgazmalar taşkil etiş Memorandumi.',
         descriptionRu: 'Меморандум о реализации культурно-просветительских проектов, повышении квалификации преподавателей и организации совместных выставок по изобразительному искусству и дизайну.',
         descriptionEn: 'Memorandum on cultural and educational projects, teacher professional development, and joint exhibitions in fine arts and design.',
         pdfUrl: '/media/uploads/memorandums/Memorandum_Belorus.pdf',
@@ -431,9 +431,9 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         city: 'Erzinjan',
         cityRu: 'Эрзинджан',
         cityEn: 'Erzincan',
-        description: '2024-yil 25-iyulda imzolangan o‘zaro hamkorlik Memorandumi: tasviriy san’at va pedagogika sohalarida tajriba almashish, ilmiy konferensiyalar o‘tkazish va malaka oshirish.',
+        description: '2024-yil 25-iyulda imzolangan özaro hamkorlik Memorandumi: tasviriy san’at va pedagogika sohalarida tajriba almaşiş, ilmiy konferensiyalar ötkaziş va malaka oşiriş.',
         descriptionRu: 'Меморандум о взаимном сотрудничестве от 25 июля 2024 года: обмен опытом в области изобразительного искусства и педагогики, проведение научных конференций и повышение квалификации.',
-        descriptionEn: 'Memorandum of Cooperation signed on July 25, 2024: experience exchange in fine arts and pedagogy, joint academic conferences, and professional training.',
+        descriptionEn: 'Memorandum of Cooperation signed on July 25, 2024: experience exçange in fine arts and pedagogy, joint academic conferences, and professional training.',
         pdfUrl: '/media/uploads/memorandums/MoU_Turkiya.pdf',
         thumbnailUrl: '/media/uploads/departmentpost/xh_image54.jpeg',
         galleryUrls: [
@@ -454,7 +454,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         city: 'Rize',
         cityRu: 'Ризе',
         cityEn: 'Rize',
-        description: 'Ilmiy-ijodiy aloqalarni mustahkamlash, malaka oshirish dasturlarini amalga oshirish va qo‘shma san\'at loyihalari bo\'yicha Memorandum.',
+        description: 'Ilmiy-ijodiy aloqalarni mustahkamlaş, malaka oşiriş dasturlarini amalga oşiriş va qöşma san\'at loyihalari böyiça Memorandum.',
         descriptionRu: 'Меморандум об укреплении научно-творческих связей, реализации программ повышения квалификации и совместных художественных проектов.',
         descriptionEn: 'Memorandum on strengthening academic and creative ties, professional development programs, and joint art projects.',
         pdfUrl: '/media/uploads/memorandums/Memorandum_Recep_Tayyip_Erdoğan_universiteti_Turkiya.pdf',
@@ -468,7 +468,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
     projects: [
       {
         id: 'tr-p1',
-        title: 'Markaz delegatsiyasi va rassomlar guruhining Turkiyadagi Zamonaviy san’at muzeyiga ijodiy tashrifi',
+        title: 'Markaz delegatsiyasi va rassomlar guruhining Turkiyadagi Zamonaviy san’at muzeyiga ijodiy taşrifi',
         titleRu: 'Творческий визит делегации Центра и группы художников в Музей современного искусства в Турции',
         titleEn: 'Creative Visit of the Center Delegation and Artists Group to the Museum of Modern Art in Turkey',
         partner: 'Turkiya Zamonaviy san’at muzeyi va oliy ta’lim muassasalari',
@@ -476,7 +476,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         partnerEn: 'Museum of Modern Art and Higher Education Institutions of Turkey',
         status: 'completed',
         statusDisplay: 'Yakunlangan',
-        description: 'Markaz rahbari, xodimlari hamda bir guruh rassomlarning Turkiyaga tashrifi doirasida Zamonaviy san’at muzeyiga tashrif amalga oshirilib, zamonaviy rassomlar ijodi, yangi yo‘nalishlar va badiiy yechimlar yuzasidan tajriba almashildi.',
+        description: 'Markaz rahbari, xodimlari hamda bir guruh rassomlarning Turkiyaga taşrifi doirasida Zamonaviy san’at muzeyiga taşrif amalga oşirilib, zamonaviy rassomlar ijodi, yangi yönalişlar va badiiy yeçimlar yuzasidan tajriba almaşildi.',
         descriptionRu: 'В рамках визита руководителя, сотрудников Центра и группы художников в Турцию состоялось посещение Музея современного искусства и изучение современных направлений и художественных решений.',
         descriptionEn: 'During the visit of Center leadership, staff, and artists to Turkey, the delegation visited the Museum of Modern Art to explore contemporary artistic directions and creative solutions.',
         thumbnailUrl: '/media/uploads/departmentpost/xh_image107.jpeg',
@@ -501,7 +501,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
     partners: [
       {
         id: 'ru-1',
-        name: 'A.L.Shtiglits nomidagi Sankt-Peterburg davlat san’at va sanoat akademiyasi',
+        name: 'A.L.Ştiglits nomidagi Sankt-Peterburg davlat san’at va sanoat akademiyasi',
         nameRu: 'Санкт-Петербургская государственная художественно-промышленная академия им. А.Л. Штиглица',
         nameEn: 'Saint Petersburg Stieglitz State Academy of Art and Design',
         originalName: 'Saint Petersburg Stieglitz State Academy of Art and Design',
@@ -509,7 +509,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         city: 'Sankt-Peterburg',
         cityRu: 'Санкт-Петербург',
         cityEn: 'Saint Petersburg',
-        description: '2024-yil 18-iyul kuni imzolangan o‘zaro hamkorlik Memorandumi: amaliy san’at, monumental dizayn va restavratsiya yo‘nalishlarida qo‘shma dasturlar, ko‘rgazmalar hamda stajirovka va malaka oshirish kurslarini tashkil etish.',
+        description: '2024-yil 18-iyul kuni imzolangan özaro hamkorlik Memorandumi: amaliy san’at, monumental dizayn va restavratsiya yönalişlarida qöşma dasturlar, körgazmalar hamda stajirovka va malaka oşiriş kurslarini taşkil etiş.',
         descriptionRu: 'Меморандум о взаимном сотрудничестве от 18 июля 2024 года: совместные программы, выставки, стажировки и курсы повышения квалификации в области прикладного искусства, монументального дизайна и реставрации.',
         descriptionEn: 'Memorandum of Cooperation signed on July 18, 2024: joint programs, exhibitions, internships, and professional development courses in applied arts, monumental design, and restoration.',
         pdfUrl: '/media/uploads/memorandums/MoU_Shtiglits.pdf',
@@ -532,7 +532,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         city: 'Rostov-na-Donu',
         cityRu: 'Ростов-на-Дону',
         cityEn: 'Rostov-on-Don',
-        description: 'Pedagogik kadrlarning ilmiy salohiyatini oshirish, san’atshunoslik sohasida qo‘shma ilmiy tadqiqotlar bo‘yicha Memorandum.',
+        description: 'Pedagogik kadrlarning ilmiy salohiyatini oşiriş, san’atşunoslik sohasida qöşma ilmiy tadqiqotlar böyiça Memorandum.',
         descriptionRu: 'Меморандум о повышении научного потенциала педагогических кадров и проведении совместных научных исследований в области искусствоведения.',
         descriptionEn: 'Memorandum on enhancing academic capacity of educators and conducting joint research in art studies.',
         pdfUrl: '/media/uploads/memorandums/MoU_YuFU.pdf',
@@ -562,7 +562,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         city: 'Haydarobod',
         cityRu: 'Хайдарабад',
         cityEn: 'Hyderabad',
-        description: 'Madaniyat va san’at ta’limi sohalarini rivojlantirish, xalqaro konferensiyalar, seminarlar, ko‘rgazmalar va loyihalarni amalga oshirish, pedagog va xodimlarning xalqaro akademik almashinuvini tashkil etish bo‘yicha ikki tomonlama Memorandum.',
+        description: 'Madaniyat va san’at ta’limi sohalarini rivojlantiriş, xalqaro konferensiyalar, seminarlar, körgazmalar va loyihalarni amalga oşiriş, pedagog va xodimlarning xalqaro akademik almaşinuvini taşkil etiş böyiça ikki tomonlama Memorandum.',
         descriptionRu: 'Двусторонний Меморандум о развитии культурного и художественного образования, проведении международных конференций, семинаров, выставок и организации академического обмена преподавателями.',
         descriptionEn: 'Bilateral Memorandum on advancing art and cultural education, holding international conferences, seminars, and exhibitions, and organizing international faculty exchange.',
         pdfUrl: '/media/uploads/memorandums/MoU_Hindiston.pdf',
@@ -579,7 +579,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
     projects: [
       {
         id: 'in-p1',
-        title: 'JNAFAU dotsenti Anand Rao va doktor Priti Samuktaning tashrifi hamda “Hindiston san’ati tarixi” seminari',
+        title: 'JNAFAU dotsenti Anand Rao va doktor Priti Samuktaning taşrifi hamda “Hindiston san’ati tarixi” seminari',
         titleRu: 'Визит доцента JNAFAU Ананда Рао и д-ра Прити Самукты и научный семинар «История искусства Индии»',
         titleEn: 'Visit of JNAFAU Assoc. Prof. Anand Rao & Dr. Priti Samyukta and Seminar "History of Indian Art"',
         partner: 'JNAFAU Tasviriy san’at kolleji (Hindiston)',
@@ -587,7 +587,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         partnerEn: 'College of Fine Arts, JNAFAU (India)',
         status: 'completed',
         statusDisplay: 'Yakunlangan',
-        description: 'Imzolangan Memorandum doirasida Hindistonning JNAFAU Tasviriy sanʼat kolleji dotsenti Anand Rao va doktor Priti Samuktaning Markazga tashrifi, tajriba almashish uchrashuvi hamda “Hindiston sanʼati tarixi” mavzusidagi ilmiy seminari.',
+        description: 'Imzolangan Memorandum doirasida Hindistonning JNAFAU Tasviriy sanʼat kolleji dotsenti Anand Rao va doktor Priti Samuktaning Markazga taşrifi, tajriba almaşiş uçraşuvi hamda “Hindiston sanʼati tarixi” mavzusidagi ilmiy seminari.',
         descriptionRu: 'Встреча с доцентом Анандом Рао и доктором Прити Самуктой в Центре по вопросам реализации совместных выставок и проектов, а также научный семинар на тему «История искусства Индии».',
         descriptionEn: 'Cooperation meeting at the Center with Associate Professor Anand Rao and Dr. Priti Samyukta on joint exhibitions and projects, followed by the academic seminar "History of Indian Art".',
         thumbnailUrl: '/media/uploads/departmentpost/xh_image18.jpeg',
@@ -603,22 +603,22 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
   },
   qozogiston: {
     key: 'qozogiston',
-    name: "Qozog'iston",
-    officialName: 'Qozog‘iston Respublikasi',
+    name: "Qozoğiston",
+    officialName: 'Qozoğiston Respublikasi',
     flagCode: 'kz',
     flagUrl: 'https://flagcdn.com/w80/kz.png',
     partners: [
       {
         id: 'kz-1',
-        name: 'Temirbek Jurgenov nomidagi Qozog‘iston Milliy san’at akademiyasi',
+        name: 'Temirbek Jurgenov nomidagi Qozoğiston Milliy san’at akademiyasi',
         nameRu: 'Казахская национальная академия искусств имени Темирбека Жургенова',
         nameEn: 'Kazakh National Academy of Arts named after T. Zhurgenov',
         originalName: 'Kazakh National Academy of Arts named after T. Zhurgenov',
-        country: "Qozog'iston",
+        country: "Qozoğiston",
         city: 'Almati',
         cityRu: 'Алматы',
         cityEn: 'Almaty',
-        description: '29-noyabrdan 2-dekabrgacha Markaz direktori D.Shukurov va M.Sadikovaning Qozog‘iston Respublikasiga tashrifi davomida imzolangan hamkorlik Memorandumi va Akademiyaning 35 yillik yubiley ko‘rgazmasidagi ishtiroki.',
+        description: '29-noyabrdan 2-dekabrgaça Markaz direktori D.Şukurov va M.Sadikovaning Qozoğiston Respublikasiga taşrifi davomida imzolangan hamkorlik Memorandumi va Akademiyaning 35 yillik yubiley körgazmasidagi iştiroki.',
         descriptionRu: 'Меморандум о сотрудничестве, подписанный в ходе визита директора Центра Д. Шукурова и М. Садиковой в Алматы (29 ноября – 2 декабря), и участие в юбилейной выставке к 35-летию Академии.',
         descriptionEn: 'Memorandum of Cooperation signed during the visit of Center Director D. Shukurov and M. Sadikova to Almaty (Nov 29 – Dec 2) and participation in the Academy\'s 35th anniversary exhibition.',
         pdfUrl: '/media/uploads/memorandums/MoU_Jurgenov.pdf',
@@ -639,11 +639,11 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         nameRu: 'Торайгыров университет',
         nameEn: 'Toraighyrov University',
         originalName: 'Toraighyrov University',
-        country: "Qozog'iston",
+        country: "Qozoğiston",
         city: 'Pavlodar',
         cityRu: 'Павлодар',
         cityEn: 'Pavlodar',
-        description: 'Pedagogik kadrlarni tayyorlash, akademik tajriba almashish va tasviriy san’at dasturlari bo‘yicha Memorandum.',
+        description: 'Pedagogik kadrlarni tayyorlaş, akademik tajriba almaşiş va tasviriy san’at dasturlari böyiça Memorandum.',
         descriptionRu: 'Меморандум о подготовке педагогических кадров, обмене академическим опытом и реализации программ по изобразительному искусству.',
         descriptionEn: 'Memorandum on teacher training, academic experience exchange, and fine arts educational programs.',
         pdfUrl: '/media/uploads/memorandums/MoU_Toraygirov.pdf',
@@ -657,15 +657,15 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
     projects: [
       {
         id: 'kz-p1',
-        title: 'Qozog‘iston bilan hamkorlik Memorandumi asosida “Rangtasvir” xalqaro malaka oshirish kursi',
+        title: 'Qozoğiston bilan hamkorlik Memorandumi asosida “Rangtasvir” xalqaro malaka oşiriş kursi',
         titleRu: 'Международный курс повышения квалификации «Живопись» на основе Меморандума с Казахстаном',
         titleEn: 'International Professional Development Course in Painting under the Memorandum with Kazakhstan',
-        partner: 'T.Jurgenov nomidagi Qozog‘iston Milliy san’at akademiyasi',
+        partner: 'T.Jurgenov nomidagi Qozoğiston Milliy san’at akademiyasi',
         partnerRu: 'Казахская национальная академия искусств им. Т. Жургенова',
         partnerEn: 'Kazakh National Academy of Arts named after T. Zhurgenov',
         status: 'completed',
         statusDisplay: 'Yakunlangan',
-        description: 'Markaz delegatsiyasining Qozog‘iston Respublikasi Temirbek Jurgenov nomidagi Qozoq Milliy Badiiy akademiyasiga tashrifi davomida imzolangan hamkorlik Memorandumi asosida tashkil etilgan “Rangtasvir” xalqaro malaka oshirish kursi va sertifikatlar topshirish marosimi.',
+        description: 'Markaz delegatsiyasining Qozoğiston Respublikasi Temirbek Jurgenov nomidagi Qozoq Milliy Badiiy akademiyasiga taşrifi davomida imzolangan hamkorlik Memorandumi asosida taşkil etilgan “Rangtasvir” xalqaro malaka oşiriş kursi va sertifikatlar topşiriş marosimi.',
         descriptionRu: 'Международный курс повышения квалификации по направлению «Живопись», организованный в Центре на основе Меморандума о сотрудничестве с Казахской национальной академией искусств им. Т. Жургенова, и вручение сертификатов.',
         descriptionEn: 'International professional development course in Painting organized at the Center under the Memorandum of Cooperation with the Kazakh National Academy of Arts named after T. Zhurgenov, and certificate ceremony.',
         thumbnailUrl: '/media/uploads/departmentpost/xh_image44.jpeg',
@@ -680,15 +680,15 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
       },
       {
         id: 'kz-p2',
-        title: '“An’anaviy va zamonaviy kashtachilik san’ati” xalqaro ilmiy-amaliy seminari',
+        title: '“An’anaviy va zamonaviy kaştaçilik san’ati” xalqaro ilmiy-amaliy seminari',
         titleRu: 'Международный научно-практический семинар «Искусство традиционной и современной вышивки»',
         titleEn: 'International Seminar "Traditional and Contemporary Embroidery Art"',
-        partner: 'T.Jurgenov nomidagi Qozog‘iston Milliy san’at akademiyasi',
+        partner: 'T.Jurgenov nomidagi Qozoğiston Milliy san’at akademiyasi',
         partnerRu: 'Казахская национальная академия искусств им. Т. Жургенова',
         partnerEn: 'Kazakh National Academy of Arts named after T. Zhurgenov',
         status: 'completed',
         statusDisplay: 'Yakunlangan',
-        description: 'Amaliy san’at ustalari va tadqiqotchilari ishtirokidagi mintaqaviy mahorat darsi va ilmiy seminar.',
+        description: 'Amaliy san’at ustalari va tadqiqotçilari iştirokidagi mintaqaviy mahorat darsi va ilmiy seminar.',
         descriptionRu: 'Региональный мастер-класс и научный семинар с участием мастеров прикладного искусства и исследователей.',
         descriptionEn: 'Regional masterclass and academic seminar featuring applied art masters and researchers.',
       },
@@ -711,7 +711,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         city: 'Tegu',
         cityRu: 'Тэгу',
         cityEn: 'Daegu',
-        description: 'Badiiy ta’limni xalqaro miqyosda kengaytirish va akademik harakatchanlikni rivojlantirish maqsadida imzolangan Memorandum: pedagog va xodimlarning xalqaro akademik almashinuvi, qo‘shma ta’lim dasturlari hamda xalqaro ko‘rgazmalar.',
+        description: 'Badiiy ta’limni xalqaro miqyosda kengaytiriş va akademik harakatçanlikni rivojlantiriş maqsadida imzolangan Memorandum: pedagog va xodimlarning xalqaro akademik almaşinuvi, qöşma ta’lim dasturlari hamda xalqaro körgazmalar.',
         descriptionRu: 'Меморандум о расширении художественного образования на международном уровне и развитии академической мобильности: обмен преподавателями, совместные образовательные программы и выставки.',
         descriptionEn: 'Memorandum on expanding art education internationally and fostering academic mobility: faculty exchange, joint educational programs, and international exhibitions.',
         pdfUrl: '/media/uploads/memorandums/MoU_Korea.pdf',
@@ -738,7 +738,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         partnerEn: 'College of Fine Arts, Keimyung University (South Korea)',
         status: 'completed',
         statusDisplay: 'Yakunlangan',
-        description: '2025-yil 22-aprel kuni Markazda Koreya Respublikasi Keimyung universitetining Tasviriy san’at kolleji dekani Kim Yun Hee hamda Tasviriy san’at kafedrasi mudiri Jang Tae Mook tomonidan tinglovchilar uchun o‘tkazilgan xalqaro seminar va mahorat darsi.',
+        description: '2025-yil 22-aprel kuni Markazda Koreya Respublikasi Keimyung universitetining Tasviriy san’at kolleji dekani Kim Yun Hee hamda Tasviriy san’at kafedrasi mudiri Jang Tae Mook tomonidan tinglovçilar uçun ötkazilgan xalqaro seminar va mahorat darsi.',
         descriptionRu: 'Международный семинар и мастер-класс для слушателей курсов Центра, проведённый 22 апреля 2025 года деканом Колледжа изящных искусств Ким Юн Хи и заведующим кафедрой профессором Чан Тхэ Муком.',
         descriptionEn: 'International seminar and masterclass for Center trainees conducted on April 22, 2025 by Dean Kim Yun Hee and Department Head Prof. Jang Tae Mook of Keimyung University.',
         thumbnailUrl: '/media/uploads/departmentpost/xh_image62.jpeg',
@@ -753,7 +753,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
       },
       {
         id: 'kr-p2',
-        title: 'Keimyung universiteti professorlariga Markazning “Faxriy professori” unvonini topshirish marosimi',
+        title: 'Keimyung universiteti professorlariga Markazning “Faxriy professori” unvonini topşiriş marosimi',
         titleRu: 'Церемония присвоения профессорам Университета Кемён звания «Почётный профессор» Центра',
         titleEn: 'Ceremony Conferring the Title of "Honorary Professor" of the Center to Keimyung University Professors',
         partner: 'Keimyung University Tasviriy san’at kolleji (Janubiy Koreya)',
@@ -761,7 +761,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         partnerEn: 'College of Fine Arts, Keimyung University (South Korea)',
         status: 'completed',
         statusDisplay: 'Yakunlangan',
-        description: 'Markaz Ilmiy-metodik kengashining qarori bilan O‘zbekiston va Janubiy Koreya o‘rtasidagi madaniyat-san’at va ta’lim sohasida xalqaro hamkorlikni rivojlantirishga qo‘shgan hissasi uchun dekan Kim Yun Hee va prof. Jang Tae Mookga Markazning faxriy professori unvoni berildi.',
+        description: 'Markaz Ilmiy-metodik kengaşining qarori bilan Özbekiston va Janubiy Koreya örtasidagi madaniyat-san’at va ta’lim sohasida xalqaro hamkorlikni rivojlantirişga qöşgan hissasi uçun dekan Kim Yun Hee va prof. Jang Tae Mookga Markazning faxriy professori unvoni berildi.',
         descriptionRu: 'Решением Научно-методического совета Центра за вклад в развитие международного сотрудничества между Узбекистаном и Южной Кореей декану Ким Юн Хи и профессору Чан Тхэ Муку присвоено звание почётного профессора Центра.',
         descriptionEn: 'By decision of the Scientific and Methodological Council, Dean Kim Yun Hee and Prof. Jang Tae Mook were awarded the title of Honorary Professor of the Center for their contribution to Uzbekistan–South Korea cooperation.',
         thumbnailUrl: '/media/uploads/departmentpost/xh_image68.jpeg',
@@ -794,7 +794,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         city: 'Boku',
         cityRu: 'Баку',
         cityEn: 'Baku',
-        description: 'Markaz direktori D.Shukurov va Ozarbayjon Davlat rassomlik akademiyasi rektori Natiq Aliyev (Natiq Kamal oğlu Əliyev) tomonidan imzolangan hamkorlik Memorandumi: pedagog va xodimlarning xalqaro akademik almashinuvi, qo‘shma ta’lim dasturlari va ko‘rgazmalar.',
+        description: 'Markaz direktori D.Şukurov va Ozarbayjon Davlat rassomlik akademiyasi rektori Natiq Aliyev (Natiq Kamal oğlu Əliyev) tomonidan imzolangan hamkorlik Memorandumi: pedagog va xodimlarning xalqaro akademik almaşinuvi, qöşma ta’lim dasturlari va körgazmalar.',
         descriptionRu: 'Меморандум о сотрудничестве, подписанный директором Центра Д. Шукуровым и ректором Азербайджанской государственной академии художеств Натиком Алиевым: международный академический обмен, совместные программы и выставки.',
         descriptionEn: 'Memorandum of Cooperation signed by Center Director D. Shukurov and Rector of Azerbaijan State Academy of Fine Arts Natiq Aliyev: international academic exchange, joint educational programs, and exhibitions.',
         pdfUrl: '/media/uploads/memorandums/MoU_Azerbayjan.pdf',
@@ -814,7 +814,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
     projects: [
       {
         id: 'az-p1',
-        title: 'Badiiy ta’lim pedagoglari uchun xalqaro malaka oshirish stajirovkasi (Boku)',
+        title: 'Badiiy ta’lim pedagoglari uçun xalqaro malaka oşiriş stajirovkasi (Boku)',
         titleRu: 'Международная стажировка повышения квалификации для педагогов художественного образования (Баку)',
         titleEn: 'International Professional Development Internship for Art Educators (Baku)',
         partner: 'Ozarbayjon davlat tasviriy san’at akademiyasi',
@@ -822,7 +822,7 @@ const COUNTRY_DETAILS_DATA: Record<string, CountryDetailInfo> = {
         partnerEn: 'Azerbaijan State Academy of Fine Arts',
         status: 'completed',
         statusDisplay: 'Yakunlangan',
-        description: 'O‘zbekistonlik pedagog kadrlarning Boku shahrida o‘tkazilgan nufuzli kasbiy malaka oshirish stajirovkasi.',
+        description: 'Özbekistonlik pedagog kadrlarning Boku şahrida ötkazilgan nufuzli kasbiy malaka oşiriş stajirovkasi.',
         descriptionRu: 'Профессиональная стажировка повышения квалификации педагогических кадров Узбекистана в городе Баку.',
         descriptionEn: 'Professional development internship for Uzbek art educators conducted in Baku.',
       },
@@ -927,25 +927,25 @@ const Home: React.FC = () => {
   }, [heroImages.length]);
 
   const defaultUzReportTexts: Record<string, string> = {
-    section_badge: "KO'RSATKICHLAR VA HISOBOT",
+    section_badge: "KÖRSATKIÇLAR VA HISOBOT",
     section_title: "Markaz faoliyati statistikasi",
-    card1_badge: "O'quv faoliyati",
-    card1_title: "Qayta tayyorlash va malaka oshirish faoliyati",
-    card1_summary: "Mazkur markazda faoliyat davrida O'zbekiston Respublikasi Oliy ta'lim, fan va innovatsiyalar vazirligining 284 nafar, Madaniyat vazirligining 740 nafar, Badiiy akademiya tasarrufidagi ta'lim muassasalaridan 578 nafar, kasbni rivojlantirishga yo'naltirilgan qisqa kurslarda 141 nafar, jami 1743 nafar pedagog va mutaxassis kadrlar malaka oshirishdi hamda 389 nafar pedagog kadrlar qayta tayyorlovdan o'tkazildi.",
-    mo_total_label: "Jami malaka oshirganlar",
+    card1_badge: "Öquv faoliyati",
+    card1_title: "Qayta tayyorlaş va malaka oşiriş faoliyati",
+    card1_summary: "Mazkur markazda faoliyat davrida Özbekiston Respublikasi Oliy ta'lim, fan va innovatsiyalar vazirligining 284 nafar, Madaniyat vazirligining 740 nafar, Badiiy akademiya tasarrufidagi ta'lim muassasalaridan 578 nafar, kasbni rivojlantirişga yönaltirilgan qisqa kurslarda 141 nafar, jami 1743 nafar pedagog va mutaxassis kadrlar malaka oşirişdi hamda 389 nafar pedagog kadrlar qayta tayyorlovdan ötkazildi.",
+    mo_total_label: "Jami malaka oşirganlar",
     mo_higher_edu_label: "Oliy ta'lim muassasalaridan",
-    mo_culture_ministry_label: "O'zbekiston Respublikasi Madaniyat vazirligi tasarrufidagi ta'lim muassasalaridan",
-    mo_art_academy_label: "O'zbekiston Badiiy akademiyasi tasarrufidagi ta'lim muassasalaridan",
-    mo_short_courses_label: "Qisqa malaka oshirish kurslarida",
-    qt_total_label: "Jami qayta tayyorlash kurslarida",
-    qt_painting_label: "Rangtasvir (turlari bo'yicha)",
-    qt_embroidery_label: "Badiiy kashtachilik usta-rassomi",
-    qt_gold_embroidery_label: "Badiiy zardo'zlik usta-rassomi",
+    mo_culture_ministry_label: "Özbekiston Respublikasi Madaniyat vazirligi tasarrufidagi ta'lim muassasalaridan",
+    mo_art_academy_label: "Özbekiston Badiiy akademiyasi tasarrufidagi ta'lim muassasalaridan",
+    mo_short_courses_label: "Qisqa malaka oşiriş kurslarida",
+    qt_total_label: "Jami qayta tayyorlaş kurslarida",
+    qt_painting_label: "Rangtasvir (turlari böyiça)",
+    qt_embroidery_label: "Badiiy kaştaçilik usta-rassomi",
+    qt_gold_embroidery_label: "Badiiy zardözlik usta-rassomi",
     card2_badge: "Xalqaro aloqalar",
     card2_title: "Xalqaro hamkorlik va xalqaro loyihalar",
-    card2_summary: "Bugungi kunda Markaz tomonidan 10 ta xorijiy (Italiya, Xitoy, Gruziya, Belarus, Turkiya, Rossiya, Hindiston, Qozog'iston, Koreya, Ozarbayjon) mamlakatlarning 15 ta badiiy ta'limga ixtisoslashgan muassasalari bilan memorandumlar imzolandi va hamkorlik aloqalari yo'lga qo'yildi.",
+    card2_summary: "Bugungi kunda Markaz tomonidan 10 ta xorijiy (Italiya, Xitoy, Gruziya, Belarus, Turkiya, Rossiya, Hindiston, Qozoğiston, Koreya, Ozarbayjon) mamlakatlarning 15 ta badiiy ta'limga ixtisoslaşgan muassasalari bilan memorandumlar imzolandi va hamkorlik aloqalari yölga qöyildi.",
     intl_countries_label: "Xorijiy mamlakatlar",
-    intl_organizations_label: "Hamkor xorijiy tashkilotlar",
+    intl_organizations_label: "Hamkor xorijiy taşkilotlar",
     intl_projects_label: "Xalqaro ilmiy-ijodiy loyihalar",
   };
 
@@ -969,12 +969,12 @@ const Home: React.FC = () => {
       'turkiya': { ru: 'Турция', en: 'Turkey' },
       'rossiya': { ru: 'Россия', en: 'Russia' },
       'hindiston': { ru: 'Индия', en: 'India' },
-      "qozog'iston": { ru: 'Казахстан', en: 'Kazakhstan' },
+      "qozoğiston": { ru: 'Казахстан', en: 'Kazakhstan' },
       'qozogiston': { ru: 'Казахстан', en: 'Kazakhstan' },
       'koreya': { ru: 'Корея', en: 'South Korea' },
       'janubiy koreya': { ru: 'Южная Корея', en: 'South Korea' },
       'ozarbayjon': { ru: 'Азербайджан', en: 'Azerbaijan' },
-      "o'zbekiston": { ru: 'Узбекистан', en: 'Uzbekistan' },
+      "özbekiston": { ru: 'Узбекистан', en: 'Uzbekistan' },
       'aqsh': { ru: 'США', en: 'USA' },
       'germaniya': { ru: 'Германия', en: 'Germany' },
       'fransiya': { ru: 'Франция', en: 'France' },
@@ -982,7 +982,7 @@ const Home: React.FC = () => {
       'buyuk britaniya': { ru: 'Великобритания', en: 'United Kingdom' },
       'angliya': { ru: 'Англия', en: 'England' },
       'ispaniya': { ru: 'Испания', en: 'Spain' },
-      "qirg'iziston": { ru: 'Кыргызстан', en: 'Kyrgyzstan' },
+      "qirğiziston": { ru: 'Кыргызстан', en: 'Kyrgyzstan' },
       'tojikiston': { ru: 'Таджикистан', en: 'Tajikistan' },
       'turkmaniston': { ru: 'Туркменистан', en: 'Turkmenistan' },
       'eron': { ru: 'Иран', en: 'Iran' },
@@ -1057,7 +1057,7 @@ const Home: React.FC = () => {
     card2Summary: resolveReportText(stats?.reportDetails?.card2Summary, 'card2_summary'),
     intlCountriesLabel: resolveReportText(stats?.reportDetails?.intlCountriesLabel, 'intl_countries_label'),
     intlCountriesCount: stats?.reportDetails?.intlCountriesCount ?? 10,
-    intlCountriesList: stats?.reportDetails?.intlCountriesList || "Italiya\nXitoy\nGruziya\nBelarus\nTurkiya\nRossiya\nHindiston\nQozog'iston\nKoreya\nOzarbayjon",
+    intlCountriesList: stats?.reportDetails?.intlCountriesList || "Italiya\nXitoy\nGruziya\nBelarus\nTurkiya\nRossiya\nHindiston\nQozoğiston\nKoreya\nOzarbayjon",
     intlOrganizationsLabel: resolveReportText(stats?.reportDetails?.intlOrganizationsLabel, 'intl_organizations_label'),
     intlOrganizationsCount: stats?.reportDetails?.intlOrganizationsCount ?? 0,
     intlOrganizationsSummary: stats?.reportDetails?.intlOrganizationsSummary || "",
@@ -1077,17 +1077,17 @@ const Home: React.FC = () => {
       'turkiya': 'tr', 'turkey': 'tr', 'турция': 'tr',
       'rossiya': 'ru', 'russia': 'ru', 'россия': 'ru',
       'hindiston': 'in', 'india': 'in', 'индия': 'in',
-      "qozog'iston": 'kz', 'qozogiston': 'kz', 'qozoqiston': 'kz', 'kazakhstan': 'kz', 'казахстан': 'kz',
+      "qozoğiston": 'kz', 'qozogiston': 'kz', 'qozoqiston': 'kz', 'kazakhstan': 'kz', 'казахстан': 'kz',
       'koreya': 'kr', 'janubiy koreya': 'kr', 'korea': 'kr', 'корея': 'kr',
       'ozarbayjon': 'az', 'azerbaijan': 'az', 'азербайджан': 'az',
-      "o'zbekiston": 'uz', 'uzbekistan': 'uz',
+      "özbekiston": 'uz', 'uzbekistan': 'uz',
       'aqsh': 'us', 'usa': 'us',
       'germaniya': 'de', 'germany': 'de',
       'fransiya': 'fr', 'france': 'fr',
       'yaponiya': 'jp', 'japan': 'jp',
       'buyuk britaniya': 'gb', 'angliya': 'gb', 'uk': 'gb',
       'ispaniya': 'es', 'spain': 'es',
-      "qirg'iziston": 'kg', 'kyrgyzstan': 'kg',
+      "qirğiziston": 'kg', 'kyrgyzstan': 'kg',
       'tojikiston': 'tj', 'tajikistan': 'tj',
       'turkmaniston': 'tm', 'turkmenistan': 'tm',
       'eron': 'ir', 'iran': 'ir',
@@ -1744,7 +1744,7 @@ const Home: React.FC = () => {
                                 ? `${translateCountryName(country)}: посмотреть сотрудничество и меморандумы`
                                 : isEnLang
                                   ? `${translateCountryName(country)}: view cooperation and memorandums`
-                                  : `${translateCountryName(country)}: hamkorlik va memorandumlarini ko'rish`
+                                  : `${translateCountryName(country)}: hamkorlik va memorandumlarini köriş`
                             }
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
@@ -1776,7 +1776,7 @@ const Home: React.FC = () => {
                         ? 'Нажмите на страну, чтобы посмотреть меморандумы и проекты'
                         : i18n.language?.startsWith('en')
                         ? 'Click on a country to view signed memorandums and projects'
-                        : "Davlat ustiga bosing — tegishli memorandum va loyihalarni ko'ring"}
+                        : "Davlat ustiga bosing — tegişli memorandum va loyihalarni köring"}
                     </p>
                   </div>
                 </div>
@@ -1976,7 +1976,7 @@ const Home: React.FC = () => {
                   onClick={() => setActiveStatsModal(null)}
                   className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition-colors"
                 >
-                  <span>{isRuLang ? 'Страница отдела' : isEnLang ? 'Department Page' : "Bo'lim sahifasi"}</span>
+                  <span>{isRuLang ? 'Страница отдела' : isEnLang ? 'Department Page' : "Bölim sahifasi"}</span>
                   <ArrowUpRight size={14} />
                 </Link>
                 <button
@@ -2020,7 +2020,7 @@ const Home: React.FC = () => {
                   }`}
                 >
                   <Globe size={13} />
-                  <span>{isRuLang ? 'Все' : isEnLang ? 'All' : 'Barchasi'}</span>
+                  <span>{isRuLang ? 'Все' : isEnLang ? 'All' : 'Barçasi'}</span>
                 </button>
                 {countriesArray.map((c, i) => {
                   const flagUrl = getCountryFlagUrl(c);
@@ -2060,14 +2060,14 @@ const Home: React.FC = () => {
                   return (
                     <div className="text-center py-12 text-slate-500">
                       <p>
-                        {isRuLang ? 'Информация по данной стране не найдена.' : isEnLang ? 'No information found for this country.' : "Ushbu davlat bo'yicha ma'lumot topilmadi."}
+                        {isRuLang ? 'Информация по данной стране не найдена.' : isEnLang ? 'No information found for this country.' : "Uşbu davlat böyiça ma'lumot topilmadi."}
                       </p>
                       <button
                         type="button"
                         onClick={() => setSelectedCountry(null)}
                         className="mt-3 text-xs font-bold text-blue-600 underline"
                       >
-                        {isRuLang ? 'Вернуться ко всем странам' : isEnLang ? 'Return to all countries' : 'Barcha davlatlarga qaytish'}
+                        {isRuLang ? 'Вернуться ко всем странам' : isEnLang ? 'Return to all countries' : 'Barça davlatlarga qaytiş'}
                       </button>
                     </div>
                   );
@@ -2128,7 +2128,7 @@ const Home: React.FC = () => {
                               ? `Партнёрские вузы и организации (${cDetail.partners.length})`
                               : isEnLang
                                 ? `Partner Universities & Organizations (${cDetail.partners.length})`
-                                : `Hamkor oliygoh va tashkilotlar (${cDetail.partners.length} ta)`}
+                                : `Hamkor oliygoh va taşkilotlar (${cDetail.partners.length} ta)`}
                           </h5>
                         </div>
                         <span className="text-xs font-semibold text-slate-500 hidden sm:inline">
@@ -2327,7 +2327,7 @@ const Home: React.FC = () => {
                                     >
                                       <FileText size={14} />
                                       <span>
-                                        {isRuLang ? 'Открыть меморандум (PDF)' : isEnLang ? 'View Memorandum (PDF)' : "Memorandumni ko'rish (PDF)"}
+                                        {isRuLang ? 'Открыть меморандум (PDF)' : isEnLang ? 'View Memorandum (PDF)' : "Memorandumni köriş (PDF)"}
                                       </span>
                                       <ArrowUpRight size={13} />
                                     </a>
@@ -2339,7 +2339,7 @@ const Home: React.FC = () => {
                                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
                                   >
                                     <span>
-                                      {isRuLang ? 'Смотреть на странице отдела' : isEnLang ? 'View on International Department page' : "Xalqaro bo'lim sahifasida ko'rish"}
+                                      {isRuLang ? 'Смотреть на странице отдела' : isEnLang ? 'View on International Department page' : "Xalqaro bölim sahifasida köriş"}
                                     </span>
                                     <ChevronRight size={13} />
                                   </Link>
@@ -2541,7 +2541,7 @@ const Home: React.FC = () => {
                             ? 'В рамках подписанного официального Меморандума с данной страной осуществляется постоянное академическое сотрудничество.'
                             : isEnLang
                               ? 'Ongoing academic cooperation and joint activities are carried out under the official Memorandum signed with this country.'
-                              : 'Ushbu davlat bilan imzolangan rasmiy Memorandum doirasida doimiy akademik aloqalar va hamkorlik ishlari amalga oshirilmoqda.'}
+                              : 'Uşbu davlat bilan imzolangan rasmiy Memorandum doirasida doimiy akademik aloqalar va hamkorlik işlari amalga oşirilmoqda.'}
                         </div>
                       )}
                     </div>
@@ -2615,7 +2615,7 @@ const Home: React.FC = () => {
                           {reportDetails.intlCountriesLabel} ({isRuLang ? `${displayedCountriesCount} стран` : isEnLang ? `${displayedCountriesCount} countries` : `${displayedCountriesCount} ta davlat`}):
                         </h4>
                         <span className="text-xs text-slate-500">
-                          {isRuLang ? 'Выберите для просмотра подробностей' : isEnLang ? 'Select to view details' : "Tafsilotlarni ko'rish uchun tanlang"}
+                          {isRuLang ? 'Выберите для просмотра подробностей' : isEnLang ? 'Select to view details' : "Tafsilotlarni köriş uçun tanlang"}
                         </span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -2654,7 +2654,7 @@ const Home: React.FC = () => {
                               </div>
                               <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-600 shrink-0">
                                 <span className="hidden sm:inline">
-                                  {isRuLang ? 'Открыть' : isEnLang ? 'View' : "Ko'rish"}
+                                  {isRuLang ? 'Открыть' : isEnLang ? 'View' : "Köriş"}
                                 </span>
                                 <ChevronRight size={16} className="group-hover:translate-x-1 transition-transform" />
                               </div>
@@ -2818,7 +2818,7 @@ const Home: React.FC = () => {
                     ? 'Полная информация отдела развития международных связей'
                     : isEnLang
                       ? 'Full details of the International Relations Department'
-                      : "Xalqaro aloqalarni rivojlantirish bo'limi to'liq ma'lumotlari"}
+                      : "Xalqaro aloqalarni rivojlantiriş bölimi töliq ma'lumotlari"}
                 </span>
                 <ChevronRight size={14} />
               </Link>
