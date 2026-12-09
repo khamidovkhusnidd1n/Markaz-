@@ -1006,7 +1006,7 @@ const Home: React.FC = () => {
       'turkiya': { uz: 'Turkiya Respublikasi', ru: 'Турецкая Республика', en: 'Republic of Turkey' },
       'rossiya': { uz: 'Rossiya Federatsiyasi', ru: 'Российская Федерация', en: 'Russian Federation' },
       'hindiston': { uz: 'Hindiston Respublikasi', ru: 'Республика Индия', en: 'Republic of India' },
-      'qozogiston': { uz: "Qozog'iston Respublikasi", ru: 'Республика Казахстан', en: 'Republic of Kazakhstan' },
+      'qozogiston': { uz: "Qozoğiston Respublikasi", ru: 'Республика Казахстан', en: 'Republic of Kazakhstan' },
       'koreya': { uz: 'Koreya Respublikasi', ru: 'Республика Корея', en: 'Republic of Korea' },
       'ozarbayjon': { uz: 'Ozarbayjon Respublikasi', ru: 'Азербайджанская Республика', en: 'Republic of Azerbaijan' },
       'malayziya': { uz: 'Malayziya', ru: 'Малайзия', en: 'Malaysia' },

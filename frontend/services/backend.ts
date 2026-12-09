@@ -1,4 +1,5 @@
 import i18n from '../i18n';
+import { convertObjectToNewUzbek } from '../utils';
 import {
   AppContent,
   Appeal,
@@ -206,7 +207,8 @@ async function apiRequest<T>(endpoint: string, options: RequestInit = {}, retrie
   }
 
   const text = await response.text();
-  return (text ? JSON.parse(text) : {}) as T;
+  const parsed = (text ? JSON.parse(text) : {}) as T;
+  return lang === 'uz' ? convertObjectToNewUzbek(parsed) : parsed;
 }
 
 const toDate = (value?: string) => {

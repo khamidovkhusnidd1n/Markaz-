@@ -150,3 +150,15 @@ class RepairRegressions(SimpleTestCase):
         self.assertEqual(ApplicationSerializer.MAX_FILE_SIZE, limit)
         self.assertEqual(settings.FILE_UPLOAD_MAX_MEMORY_SIZE, limit)
         self.assertEqual(settings.DATA_UPLOAD_MAX_MEMORY_SIZE, limit)
+
+    def test_uzbek_new_alphabet_converter_preserves_html_urls_and_tutuq(self):
+        from core.uzbek_alphabet import to_new_uzbek_alphabet
+        src = (
+            "O‘zbekiston bo‘limlari: G‘oya, oshirish, OCHIQ, ta'lim, "
+            '<a class="shadow-md" href="https://lex.uz/sh/ch">WhatsApp</a> '
+            "uzbahuzuridagimarkaz@gmail.com {{count}}"
+        )
+        out = to_new_uzbek_alphabet(src)
+        self.assertIn("Özbekiston bölimlari: Ğoya, oşiriş, OÇIQ, ta'lim,", out)
+        self.assertIn('<a class="shadow-md" href="https://lex.uz/sh/ch">WhatsApp</a>', out)
+        self.assertIn("uzbahuzuridagimarkaz@gmail.com {{count}}", out)

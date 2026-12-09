@@ -126,17 +126,17 @@ const VirtualQabulxona: React.FC = () => {
 
   const labels = {
     tabTrack: {
-      uz: "Ariza holatini tekshirish",
+      uz: "Ariza holatini tekşiriş",
       ru: "Проверить статус заявки",
       en: "Check Application Status",
     }[lang],
     diplomaPlaceholder: {
-      uz: "Diplom bo'yicha ma'lumotingiz va mutaxassisligingiz (masalan: 60210500 - Rangtasvir)",
+      uz: "Diplom böyiça ma'lumotingiz va mutaxassisligingiz (masalan: 60210500 - Rangtasvir)",
       ru: "Образование и специальность по диплому (например: 60210500 - Живопись)",
       en: "Education & specialty according to diploma (e.g., 60210500 - Painting)",
     }[lang],
     docsSectionTitle: {
-      uz: "Hujjatlarni biriktirish (I-116-sonli buyruq bo'yicha)",
+      uz: "Hujjatlarni biriktiriş (I-116-sonli buyruq böyiça)",
       ru: "Прикрепление документов (согласно приказу № I-116)",
       en: "Attach Documents (pursuant to Order No. I-116)",
     }[lang],
@@ -146,22 +146,22 @@ const VirtualQabulxona: React.FC = () => {
       en: "1. Copy of Diploma (PDF or image)",
     }[lang],
     supplementFileLabel: {
-      uz: "2. Diplom ilovasi — o'quv rejasidagi fanlar va soatlar (PDF yoki rasm)",
+      uz: "2. Diplom ilovasi — öquv rejasidagi fanlar va soatlar (PDF yoki rasm)",
       ru: "2. Приложение к диплому — дисциплины и часы (PDF или фото)",
       en: "2. Diploma Supplement / Transcript — subjects & hours (PDF or image)",
     }[lang],
     portfolioFileLabel: {
-      uz: "3. Ijodiy portfolio — 5–10 ta mualliflik ijodiy ishi (PDF, ZIP yoki rasm — turdosh/qisman turdosh yo'nalishlar uchun)",
+      uz: "3. Ijodiy portfolio — 5–10 ta mualliflik ijodiy işi (PDF, ZIP yoki rasm — turdoş/qisman turdoş yönalişlar uçun)",
       ru: "3. Творческое портфолио — 5–10 авторских работ (PDF, ZIP или фото — для смежных направлений)",
       en: "3. Creative Portfolio — 5–10 original works (PDF, ZIP or image — for related fields)",
     }[lang],
     chooseFile: {
-      uz: "Fayl tanlash",
+      uz: "Fayl tanlaş",
       ru: "Выбрать файл",
       en: "Choose file",
     }[lang],
     replaceFile: {
-      uz: "Almashtirish",
+      uz: "Almaştiriş",
       ru: "Заменить",
       en: "Replace",
     }[lang],
@@ -176,7 +176,7 @@ const VirtualQabulxona: React.FC = () => {
       en: "Submitting application...",
     }[lang],
     emptyFileWarning: {
-      uz: "Tanlangan fayl bo'sh (0 KB). Iltimos, boshqa fayl tanlang.",
+      uz: "Tanlangan fayl böş (0 KB). Iltimos, boşqa fayl tanlang.",
       ru: "Выбранный файл пуст (0 KB). Пожалуйста, выберите другой файл.",
       en: "Selected file is empty (0 KB). Please choose another file.",
     }[lang],
@@ -201,12 +201,12 @@ const VirtualQabulxona: React.FC = () => {
       en: "Creative portfolio",
     }[lang],
     trackTitle: {
-      uz: "Ariza holati va baholash natijalarini tekshirish",
+      uz: "Ariza holati va baholaş natijalarini tekşiriş",
       ru: "Проверка статуса заявки и результатов оценивания",
       en: "Check Application Status & Evaluation Progress",
     }[lang],
     trackSubtitle: {
-      uz: "O'zbekiston Badiiy akademiyasi raisining 2026-yil 23-sentabrdagi I-116-sonli buyrug'i asosida arizangiz qaysi bosqichda ekanligini va Ekspert komissiyasi baholash varaqasi natijalarini ariza raqami (masalan: QT-2026-0001) yoki telefon raqamingiz orqali tekshirishingiz mumkin.",
+      uz: "Özbekiston Badiiy akademiyasi raisining 2026-yil 23-sentabrdagi I-116-sonli buyruği asosida arizangiz qaysi bosqiçda ekanligini va Ekspert komissiyasi baholaş varaqasi natijalarini ariza raqami (masalan: QT-2026-0001) yoki telefon raqamingiz orqali tekşirişingiz mumkin.",
       ru: "Проверьте текущий этап рассмотрения вашей заявки и результаты оценочного листа Экспертной комиссии (согласно приказу № I-116 от 23 сентября 2026 г.) по номеру заявки (например: QT-2026-0001) или номеру телефона.",
       en: "Check your application stage and Expert Commission evaluation sheet results (pursuant to Order No. I-116 of September 23, 2026) using your application number (e.g., QT-2026-0001) or phone number.",
     }[lang],
@@ -216,12 +216,12 @@ const VirtualQabulxona: React.FC = () => {
       en: "Application number (QT-2026-0001) or phone number (+998 90 123 45 67)",
     }[lang],
     trackButton: {
-      uz: "Tekshirish",
+      uz: "Tekşiriş",
       ru: "Проверить",
       en: "Check",
     }[lang],
     notFound: {
-      uz: "Kiritilgan ariza raqami va telefon raqami bo'yicha ariza topilmadi. Ma'lumotlarni tekshirib qaytadan urinib ko'ring.",
+      uz: "Kiritilgan ariza raqami va telefon raqami böyiça ariza topilmadi. Ma'lumotlarni tekşirib qaytadan urinib köring.",
       ru: "По указанным номеру заявки и телефону ничего не найдено. Проверьте данные и попробуйте снова.",
       en: "No application found matching the provided application number and phone number.",
     }[lang],
@@ -231,32 +231,32 @@ const VirtualQabulxona: React.FC = () => {
       en: "Your Application Number",
     }[lang],
     saveAppNumberNote: {
-      uz: "Ushbu ariza raqami va telefon raqamingiz orqali arizangiz ko'rib chiqilish holatini kuzatib borishingiz mumkin.",
+      uz: "Uşbu ariza raqami va telefon raqamingiz orqali arizangiz körib çiqiliş holatini kuzatib borişingiz mumkin.",
       ru: "С помощью этого номера заявки и вашего телефона вы можете отслеживать статус рассмотрения заявки.",
       en: "You can track the review status of your application using this application number and your phone number.",
     }[lang],
     checkNowBtn: {
-      uz: "Ariza holatini ko'rish",
+      uz: "Ariza holatini köriş",
       ru: "Посмотреть статус заявки",
       en: "View Application Status",
     }[lang],
     stageTitle: {
-      uz: "Ko'rib chiqish bosqichlari (Progress)",
+      uz: "Körib çiqiş bosqiçlari (Progress)",
       ru: "Этапы рассмотрения (Прогресс)",
       en: "Review Stages (Progress)",
     }[lang],
     scoreSheetTitle: {
-      uz: "Ekspert komissiyasining baholash varaqasi (100 ballik tizim — 4-ilova)",
+      uz: "Ekspert komissiyasining baholaş varaqasi (100 ballik tizim — 4-ilova)",
       ru: "Оценочный лист Экспертной комиссии (100-балльная система — Приложение 4)",
       en: "Expert Commission Evaluation Sheet (100-point scale — Annex 4)",
     }[lang],
     decisionScaleNote: {
-      uz: "80–100 ball: Mos/Turdosh (to'g'ridan-to'g'ri qabul) • 60–79 ball: Shartli mos (suhbat/ijodiy sinov sharti bilan) • 0–59 ball: Mos emas (rad etiladi)",
+      uz: "80–100 ball: Mos/Turdoş (töğridan-töğri qabul) • 60–79 ball: Şartli mos (suhbat/ijodiy sinov şarti bilan) • 0–59 ball: Mos emas (rad etiladi)",
       ru: "80–100 баллов: Соответствует (прямой приём) • 60–79 баллов: Условно соответствует (собеседование/творческий экзамен) • 0–59 баллов: Не соответствует",
       en: "80–100 pts: Compatible (direct admission) • 60–79 pts: Conditionally compatible (interview/creative test) • 0–59 pts: Incompatible",
     }[lang],
     appealRightNote: {
-      uz: "Eslatma (6-bob): Ekspert komissiyasi xulosasidan norozi bo'lgan talabgor xulosa bilan tanishgan kundan boshlab 5 ish kuni ichida Apellyatsiya komissiyasiga ariza berish huquqiga ega.",
+      uz: "Eslatma (6-bob): Ekspert komissiyasi xulosasidan norozi bölgan talabgor xulosa bilan tanişgan kundan boşlab 5 iş kuni içida Apellyatsiya komissiyasiga ariza beriş huquqiga ega.",
       ru: "Примечание (Глава 6): Кандидат, не согласный с заключением Экспертной комиссии, имеет право подать апелляцию в течение 5 рабочих дней.",
       en: "Note (Chapter 6): Applicants who disagree with the Expert Commission's conclusion have the right to file an appeal within 5 working days.",
     }[lang],
@@ -371,7 +371,7 @@ const VirtualQabulxona: React.FC = () => {
     const step4Title = st === 'rejected'
       ? ({ uz: "4. Yakuniy qaror: Rad etildi", ru: "4. Итоговое решение: Отклонено", en: "4. Final Decision: Rejected" }[lang])
       : st === 'conditional_accepted'
-      ? ({ uz: "4. Yakuniy qaror: Shartli qabul qilindi", ru: "4. Итоговое решение: Условно принят", en: "4. Final Decision: Conditionally Accepted" }[lang])
+      ? ({ uz: "4. Yakuniy qaror: Şartli qabul qilindi", ru: "4. Итоговое решение: Условно принят", en: "4. Final Decision: Conditionally Accepted" }[lang])
       : st === 'resolved'
       ? ({ uz: "4. Yakuniy qaror: Qabul qilindi", ru: "4. Итоговое решение: Принят", en: "4. Final Decision: Accepted" }[lang])
       : ({ uz: "4. Ekspert komissiyasi yakuniy qarori", ru: "4. Итоговое решение комиссии", en: "4. Final Commission Decision" }[lang]);
@@ -389,37 +389,37 @@ const VirtualQabulxona: React.FC = () => {
             en: "1. Application & Documents Received",
           }[lang],
           desc: {
-            uz: "Talabgorning arizasi va biriktirilgan hujjatlari ro'yxatga olindi",
+            uz: "Talabgorning arizasi va biriktirilgan hujjatlari röyxatga olindi",
             ru: "Заявка и прикреплённые документы зарегистрированы",
             en: "Applicant's submission and attached documents are registered",
           }[lang],
         },
         {
           title: {
-            uz: "2. Dastlabki tekshiruv (Muvofiqlik jadvali)",
+            uz: "2. Dastlabki tekşiruv (Muvofiqlik jadvali)",
             ru: "2. Первичная проверка (Таблица соответствия)",
             en: "2. Initial Verification (Compatibility Table)",
           }[lang],
           desc: {
-            uz: "Diplom yo'nalishining 2 va 3-ilova muvofiqlik jadvaliga mosligi o'rganilmoqda",
+            uz: "Diplom yönalişining 2 va 3-ilova muvofiqlik jadvaliga mosligi örganilmoqda",
             ru: "Проверка соответствия диплома таблицам Приложений 2 и 3",
             en: "Checking diploma alignment with Annex 2 & 3 tables",
           }[lang],
         },
         {
           title: {
-            uz: "3. Ekspert komissiyasi baholashi (100 ballik tizim)",
+            uz: "3. Ekspert komissiyasi baholaşi (100 ballik tizim)",
             ru: "3. Оценка Экспертной комиссии (100-балльная система)",
             en: "3. Expert Commission Evaluation (100-point scale)",
           }[lang],
           desc: st === 'creative_exam'
             ? ({
-                uz: "Qo'shimcha suhbat / amaliy ijodiy sinov jarayonida (5-bob)",
+                uz: "Qöşimça suhbat / amaliy ijodiy sinov jarayonida (5-bob)",
                 ru: "Дополнительное собеседование / творческое испытание (Глава 5)",
                 en: "Additional interview / practical creative test in progress (Chapter 5)",
               }[lang])
             : ({
-                uz: "7 ta mezon va ijodiy portfolio bo'yicha baholash (4-ilova)",
+                uz: "7 ta mezon va ijodiy portfolio böyiça baholaş (4-ilova)",
                 ru: "Оценка по 7 критериям и творческому портфолио (Приложение 4)",
                 en: "Assessment across 7 criteria and creative portfolio (Annex 4)",
               }[lang]),
@@ -427,7 +427,7 @@ const VirtualQabulxona: React.FC = () => {
         {
           title: step4Title,
           desc: {
-            uz: "5-ilovaga muvofiq komissiya xulosasi rasmiylashtiriladi",
+            uz: "5-ilovaga muvofiq komissiya xulosasi rasmiylaştiriladi",
             ru: "Оформление заключения комиссии согласно Приложению 5",
             en: "Formalizing commission conclusion pursuant to Annex 5",
           }[lang],
@@ -440,7 +440,7 @@ const VirtualQabulxona: React.FC = () => {
     {
       num: 1,
       name: {
-        uz: "O'quv rejasidagi fanlarning yaqinligi va mosligi (diplom ilovasi asosida)",
+        uz: "Öquv rejasidagi fanlarning yaqinligi va mosligi (diplom ilovasi asosida)",
         ru: "Близость и соответствие дисциплин учебного плана (по приложению к диплому)",
         en: "Similarity and alignment of curriculum subjects (based on diploma transcript)",
       }[lang],
@@ -460,7 +460,7 @@ const VirtualQabulxona: React.FC = () => {
     {
       num: 3,
       name: {
-        uz: "Ijodiy kompetensiyalar va mahorat darajasi (baholanadigan yo'nalish bo'yicha)",
+        uz: "Ijodiy kompetensiyalar va mahorat darajasi (baholanadigan yönaliş böyiça)",
         ru: "Творческие компетенции и уровень мастерства (по направлению)",
         en: "Creative competencies and skill level (in the evaluated field)",
       }[lang],
@@ -470,7 +470,7 @@ const VirtualQabulxona: React.FC = () => {
     {
       num: 4,
       name: {
-        uz: "Diplomda ko'rsatilgan kvalifikatsiya nomi",
+        uz: "Diplomda körsatilgan kvalifikatsiya nomi",
         ru: "Наименование квалификации, указанное в дипломе",
         en: "Qualification title stated on the diploma",
       }[lang],
@@ -480,7 +480,7 @@ const VirtualQabulxona: React.FC = () => {
     {
       num: 5,
       name: {
-        uz: "O'zlashtirilgan kreditlar (o'quv soatlari) hajmi",
+        uz: "Özlaştirilgan kreditlar (öquv soatlari) hajmi",
         ru: "Объём освоенных кредитов (учебных часов)",
         en: "Volume of completed credits (academic hours)",
       }[lang],
@@ -490,7 +490,7 @@ const VirtualQabulxona: React.FC = () => {
     {
       num: 6,
       name: {
-        uz: "Tegishli soha bo'yicha kasbiy ish staji (3 yilgacha — 3 ball, 3 yildan ortiq — 5 ball)",
+        uz: "Tegişli soha böyiça kasbiy iş staji (3 yilgaça — 3 ball, 3 yildan ortiq — 5 ball)",
         ru: "Профессиональный стаж работы в сфере (до 3 лет — 3 балла, свыше 3 лет — 5 баллов)",
         en: "Relevant professional work experience (up to 3 yrs — 3 pts, over 3 yrs — 5 pts)",
       }[lang],
@@ -500,7 +500,7 @@ const VirtualQabulxona: React.FC = () => {
     {
       num: 7,
       name: {
-        uz: "Ijodiy portfolio sifati (badiiy-amaliy yo'nalishlar uchun)",
+        uz: "Ijodiy portfolio sifati (badiiy-amaliy yönalişlar uçun)",
         ru: "Качество творческого портфолио (для художественно-прикладных направлений)",
         en: "Quality of creative portfolio (for applied art directions)",
       }[lang],
@@ -518,8 +518,8 @@ const VirtualQabulxona: React.FC = () => {
         color: 'bg-emerald-50 text-emerald-800 border-emerald-200',
         icon: <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />,
         text: decision === 'direct_match'
-          ? ({ uz: "To'g'ridan-to'g'ri mos — Qabul qilindi", ru: "Прямое соответствие — Принят", en: "Direct Match — Accepted" }[lang])
-          : ({ uz: "MOS / TURDOSH (80–100 ball) — Qabul qilindi", ru: "СООТВЕТСТВУЕТ (80–100 баллов) — Принят", en: "COMPATIBLE (80–100 pts) — Accepted" }[lang]),
+          ? ({ uz: "Töğridan-töğri mos — Qabul qilindi", ru: "Прямое соответствие — Принят", en: "Direct Match — Accepted" }[lang])
+          : ({ uz: "MOS / TURDOŞ (80–100 ball) — Qabul qilindi", ru: "СООТВЕТСТВУЕТ (80–100 баллов) — Принят", en: "COMPATIBLE (80–100 pts) — Accepted" }[lang]),
       };
     }
     if (decision === 'conditional' || status === 'conditional_accepted' || status === 'creative_exam') {
@@ -527,7 +527,7 @@ const VirtualQabulxona: React.FC = () => {
         color: 'bg-amber-50 text-amber-900 border-amber-200',
         icon: <AlertCircle size={18} className="text-amber-600 shrink-0" />,
         text: {
-          uz: "SHARTLI MOS / QISMAN TURDOSH (60–79 ball) — Qo'shimcha suhbat yoki ijodiy sinov sharti bilan",
+          uz: "ŞARTLI MOS / QISMAN TURDOŞ (60–79 ball) — Qöşimça suhbat yoki ijodiy sinov şarti bilan",
           ru: "УСЛОВНО СООТВЕТСТВУЕТ (60–79 баллов) — С условием собеседования или творческого испытания",
           en: "CONDITIONALLY COMPATIBLE (60–79 pts) — Subject to interview or creative test",
         }[lang],
@@ -538,22 +538,22 @@ const VirtualQabulxona: React.FC = () => {
         color: 'bg-rose-50 text-rose-800 border-rose-200',
         icon: <XCircle size={18} className="text-rose-600 shrink-0" />,
         text: {
-          uz: "MOS EMAS (0–59 ball) — Qabul qilish rad etildi",
+          uz: "MOS EMAS (0–59 ball) — Qabul qiliş rad etildi",
           ru: "НЕ СООТВЕТСТВУЕТ (0–59 баллов) — Отклонено",
           en: "INCOMPATIBLE (0–59 pts) — Rejected",
         }[lang],
       };
     }
     const statusTextMap: Record<string, Record<string, string>> = {
-      pending: { uz: "Ko'rib chiqilmoqda", ru: "На рассмотрении", en: "Under Review" },
-      in_progress: { uz: "Dastlabki tekshiruvda", ru: "На первичной проверке", en: "Initial Verification" },
-      commission_review: { uz: "Ekspert komissiyasi baholashida", ru: "На оценке Экспертной комиссии", en: "Expert Commission Evaluation" },
-      appeal: { uz: "Apellyatsiya ko'rib chiqilmoqda", ru: "Рассмотрение апелляции", en: "Appeal Under Review" },
+      pending: { uz: "Körib çiqilmoqda", ru: "На рассмотрении", en: "Under Review" },
+      in_progress: { uz: "Dastlabki tekşiruvda", ru: "На первичной проверке", en: "Initial Verification" },
+      commission_review: { uz: "Ekspert komissiyasi baholaşida", ru: "На оценке Экспертной комиссии", en: "Expert Commission Evaluation" },
+      appeal: { uz: "Apellyatsiya körib çiqilmoqda", ru: "Рассмотрение апелляции", en: "Appeal Under Review" },
     };
     return {
       color: 'bg-blue-50 text-blue-900 border-blue-200',
       icon: <Clock size={18} className="text-blue-700 shrink-0" />,
-      text: statusTextMap[status]?.[lang] || (lang === 'uz' && app.statusDisplay ? app.statusDisplay : ({ uz: "Ko'rib chiqilmoqda", ru: "На рассмотрении", en: "Under Review" }[lang])),
+      text: statusTextMap[status]?.[lang] || (lang === 'uz' && app.statusDisplay ? app.statusDisplay : ({ uz: "Körib çiqilmoqda", ru: "На рассмотрении", en: "Under Review" }[lang])),
     };
   };
 
