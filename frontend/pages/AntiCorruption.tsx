@@ -38,122 +38,6 @@ import { BackendAPI } from '../services/backend';
 import { ImageModal } from '../components/ImageModal';
 import DocumentViewer from '../components/DocumentViewer';
 
-const INTERNAL_DOCS_FALLBACK: Record<string, { uz: string; ru: string; en: string }> = {
-  internal: {
-    uz: `ÖZBEKISTON BADIIY AKADEMIYASI HUZURIDAGI MARKAZ XODIMLARINING KASBIY ODOB-AXLOQ QOIDALARI VA KORRUPSIYAGA QARŞI IÇKI SIYOSATI
-
-1-BOB. UMUMIY QOIDALAR
-1. Mazkur Qoidalar Özbekiston Respublikasining «Korrupsiyaga qarşi kuraşiş töğrisida»gi Qonuni, «Manfaatlar töqnaşuvi töğrisida»gi Qonuni hamda Vazirlar Mahkamasining tegişli normativ hujjatlari asosida işlab çiqilgan.
-2. Qoidalarning maqsadi — Markazda korrupsiyaviy holatlarga nisbatan murosasiz munosabat («Nol toqat») muhitini şakllantiriş, pedagogik va ma'muriy faoliyatning oçiqligi, şaffofligi hamda xolisligini ta'minlaşdan iborat.
-3. Mazkur qoidalar Markazning barça xodimlari, professor-öqituvçilari, metodistlari va taklif etilgan mutaxassislari uçun majburiydir.
-
-2-BOB. XIZMAT FAOLIYATIDAGI ASOSIY TAMOYILLAR
-1. Qonuniylik: Barça xizmat va öquv jarayonlari faqat Özbekiston Respublikasi qonunlari va normativ hujjatlari asosida amalga oşiriladi.
-2. Xolislik va adolat: Tinglovçilarni qabul qiliş, ularning bilimini baholaş hamda attestatsiyadan ötkazişda har qanday subyektivizm, taniş-bilişçilik va guruhbozlik qat'iyan taqiqlanadi.
-3. Şaffoflik: Tinglovçilarning öquv körsatkiçlari, test natijalari va sertifikat beriş jarayoni oçiq va raqamlaşgan tizimda olib boriladi.
-4. Manfaatlar töqnaşuviga yöl qöymaslik: Xodim şaxsiy manfaatlari va xizmat burçi örtasida töqnaşuv yuzaga kelişiga yöl qöymasligi şart.
-
-3-BOB. KORRUPSIYAVIY HOLATLARNING OLDINI OLIŞ
-1. Markaz xodimlariga quyidagilar qat'iyan man etiladi:
-— Tinglovçilardan, ularning vakillaridan yoki boşqa uçinçi şaxslardan xizmat vazifalarini bajariş yoki bajarmaslik evaziga har qanday moddiy qimmatliklar, pul mablağlari, sovğalar yoki bepul xizmatlarni talab qiliş va qabul qiliş;
-— Kurslarga röyxatga oliş, oraliq yoki yakuniy baholaş, test sinovlarida nohaq yordam körsatiş evaziga tamagirlik qiliş;
-— Öz xizmat mavqeidan şaxsiy yoki uçinçi şaxslar manfaati yölida foydalaniş;
-— Tinglovçilarni pullik xususiy darslarga yoki Markaz doirasidan taşqari tölovlarga majburlaş.
-2. Har qanday sovğa taklif qilingan taqdirda, xodim uni rad etişi va 24 soat içida komplayens-nazorat mas'uliga xabar berişi şart.
-
-4-BOB. TINGLOVÇILAR VA XODIMLAR ÖRTASIDAGI MUNOSABATLAR
-1. Xodimlar tinglovçilar bilan xuşmuomala, xolis, ehtiromli va professional muloqot örnatişi lozim.
-2. Tinglovçilarning şa'ni, qadr-qimmati va huquqlarini kamsituvçi harakatlarga yöl qöyilmaydi.
-3. Malaka oşiriş yakunida sertifikatlar faqat öquv dasturini töliq özlaştirgan va test mezonlariga javob bergan tinglovçilarga beriladi.
-
-5-BOB. JAVOBGARLIK ÇORALARI
-1. Mazkur Kasbiy odob-axloq qoidalarini buziş xodimga nisbatan qat'iy intizomiy jazo (ogohlantiriş, hayfsan, jarima yoki mehnat şartnomasini bekor qiliş) qöllaşga asos böladi.
-2. Korrupsiyaviy huquqbuzarlik alomatlari aniqlangan taqdirda töplangan hujjatlar qonunçilikda belgilangan tartibda huquqni muhofaza qiluvçi organlarga yuboriladi.`,
-    ru: `ПРАВИЛА ПРОФЕССИОНАЛЬНОЙ ЭТИКИ И ВНУТРЕННЯЯ АНТИКОРРУПЦИОННАЯ ПОЛИТИКА СОТРУДНИКОВ ЦЕНТРА
-
-РАЗДЕЛ 1. ОБЩИЕ ПОЛОЖЕНИЯ
-1. Настоящие Правила разработаны в соответствии с Законами Республики Узбекистан «О противодействии коррупции», «О конфликте интересов» и государственными стандартами этики служащих.
-2. Цель Правил — формирование атмосферы абсолютной нетерпимости к коррупционным проявлениям («Нулевая терпимость»), обеспечение прозрачности, честности и объективности во всех учебных и аттестационных процессах Центра.
-3. Соблюдение настоящих правил обязательно для каждого преподавателя, методиста и сотрудника Центра.
-
-РАЗДЕЛ 2. КЛЮЧЕВЫЕ ПРИНЦИПЫ И ЗАПРЕТЫ
-— Законность, открытость и профессиональная честность;
-— Категорический запрет на требование или получение любых денежных средств, ценностей, подарков и услуг от слушателей;
-— Недопущение фаворитизма, кумовства и субъективизма при тестировании и выдаче сертификатов;
-— Обязательное декларирование и урегулирование любого потенциального конфликта интересов.
-
-РАЗДЕЛ 3. ОТВЕТСТВЕННОСТЬ
-Нарушение настоящих норм влечет дисциплинарные взыскания вплоть до прекращения трудового договора и передачи материалов в правоохранительные органы.`,
-    en: `CODE OF PROFESSIONAL ETHICS AND INTERNAL ANTI-CORRUPTION POLICY OF THE CENTER
-
-SECTION 1. GENERAL PROVISIONS
-1. This Code establishes fundamental ethical standards and anti-corruption requirements for all faculty and administrative staff of the Center.
-2. The Center enforces a strict Zero Tolerance policy against bribery, extortion, conflicts of interest, and biased evaluation.
-3. All training and certification processes are conducted strictly according to objective, merit-based standards.
-
-SECTION 2. CODE OF CONDUCT
-— Rule of law and institutional integrity;
-— Complete prohibition against accepting gifts, payments, or favors from students;
-— Zero tolerance for favoritism, nepotism, and tampering with examination results;
-— Mandatory reporting of any corruption attempts to the compliance officer.
-
-SECTION 3. ENFORCEMENT
-Violations result in immediate disciplinary measures up to dismissal and referral to authorized law enforcement agencies.`
-  },
-  memo: {
-    uz: `KORRUPSIYA HOLATLARI HAQIDA XABAR BERIŞ TARTIBI VA HIMOYALAŞ KAFOLATLARI TÖĞRISIDA ESLATMA
-
-1. KIMLAR MUROJAAT QILIŞI MUMKIN?
-Markazning har bir tinglovçisi, professor-öqituvçisi, xodimi hamda fuqarolar Markaz faoliyatida korrupsiyaviy holatlar, noqonuniy tölovlar talab qilinişi yoki vakolatni suiiste'mol qiliş holatlariga duç kelganda murojaat qiliş huquqiga ega.
-
-2. RASMIY ALOQA VA MUROJAAT KANALLARI:
-• Markazning töğridan-töğri işonç telefoni: +998 77 363 38 36
-• Rasmiy Telegram boti: https://t.me/uzbamalakamakebot
-• Rasmiy elektron poçta: uzbahuzuridagimarkaz@gmail.com
-• Korrupsiyaga qarşi kuraşiş agentligining Call-markazi: 1253
-• Veb-sayt orqali onlayn murojaat: Saytning «Virtual qabulxona» bölimi
-
-3. MUROJAATDA QUYIDAGILARNI KÖRSATIŞ TAVSIYA ETILADI:
-1. Qoidabuzarlik sodir etilgan sana, vaqt va joy;
-2. Huquqbuzarlikda gumon qilinayotgan xodimning F.I.Ş. va lavozimi;
-3. Noqonuniy xatti-harakatlarning aniq bayoni (pul talab qiliş, imtihonda nohaqlik va h.k.);
-4. Mavjud dalillar: fotosuratlar, audio/video yozuvlar, kvitansiyalar, yozişmalar skrinşoti.
-
-4. MUROJAATÇINING HUQUQLARI VA DAVLAT HIMOYASI:
-1. «Korrupsiyaga qarşi kuraşiş töğrisida»gi Qonunning 28-moddasiga asosan korrupsiya haqida xabar bergan şaxs töliq davlat himoyasiga olinadi.
-2. Xabar beruvçining şaxsiga doir barça ma'lumotlar qat'iy maxfiy saqlanadi va oşkor etilmaydi.
-3. Xabar bergan tinglovçi yoki xodimga nisbatan ta'qib, tahdid yoki öquv jarayonida bosim ötkaziş qonun bilan qat'iyan taqiqlanadi.
-4. Aniq faktlar körsatilgan anonim murojaatlar ham töliq örganib çiqiladi.
-
-5. KÖRIB ÇIQIŞ TARTIBI VA MUDDATLARI:
-• Barça murojaatlar 15 kun içida komplayens-nazorat mas'ul xodimi tomonidan körib çiqiladi;
-• Qöşimça örganiş talab etilganda muddat 30 kungaça uzaytirilişi va murojaat etuvçiga rasmiy javob berilişi ta'minlanadi.`,
-    ru: `ПАМЯТКА О ПОРЯДКЕ СООБЩЕНИЯ О ФАКТАХ КОРРУПЦИИ И ГАРАНТИЯХ ЗАЩИТЫ
-
-1. КТО ВПРАВЕ ОБРАТИТЬСЯ:
-Каждый слушатель курсов, педагог, сотрудник Центра и гражданин при обнаружении фактов вымогательства, взяточничества или злоупотребления служебным положением.
-
-2. КАНАЛЫ СВЯЗИ:
-• Горячая линия Центра: +998 77 363 38 36
-• Официальный Telegram-бот: https://t.me/uzbamalakamakebot
-• Официальный Email: uzbahuzuridagimarkaz@gmail.com
-• Единый Call-центр Агентства по противодействию коррупции: 1253
-
-3. ГОСУДАРСТВЕННЫЕ ГАРАНТИИ ЗАЩИТЫ:
-В соответствии со статьей 28 Закона Республики Узбекистан «О противодействии коррупции», лица, сообщившие о коррупционных правонарушениях, находятся под защитой государства. Разглашение их персональных данных строго запрещено законом.`,
-    en: `GUIDELINE ON REPORTING CORRUPTION INCIDENTS AND PROTECTION GUARANTEES
-
-1. REPORTING ÇANNELS:
-• Hotline: +998 77 363 38 36
-• Telegram Bot: https://t.me/uzbamalakamakebot
-• Official Email: uzbahuzuridagimarkaz@gmail.com
-• Anti-Corruption Agency Call Center: 1253
-
-2. LEGAL PROTECTION GUARANTEES:
-Pursuant to Article 28 of the Law 'On Combating Corruption', persons reporting corruption offenses are under full state protection. Whistleblower identity is kept strictly confidential.`
-  }
-};
-
 export const AntiCorruption: React.FC = () => {
   const { t, i18n } = useTranslation();
   const { antiCorruption } = useApp();
@@ -181,12 +65,85 @@ export const AntiCorruption: React.FC = () => {
     if (!doc) return '';
     const directContent = getLoc(doc, 'content') || doc.content;
     if (directContent && directContent.trim()) return directContent;
-
-    const cat = doc.category || '';
-    if (INTERNAL_DOCS_FALLBACK[cat]) {
-      return (INTERNAL_DOCS_FALLBACK[cat] as any)[lang] || INTERNAL_DOCS_FALLBACK[cat].uz;
-    }
     return getLoc(doc, 'description') || doc.description || '';
+  };
+
+  const downloadInternalDocAsWord = (doc: any) => {
+    const title = getLoc(doc, 'title') || doc.title || 'Hujjat';
+    const body = getDocTextContent(doc);
+    if (!body) return;
+    const escapedHtml = body
+      .split(/\r?\n/)
+      .map((line) => {
+        const trimmed = line.trim();
+        if (!trimmed) return '<p style="margin:6pt 0;">&nbsp;</p>';
+        const isAllCaps = trimmed.length > 6 && trimmed === trimmed.toUpperCase() && /[A-ZÖĞŞÇА-Я]/.test(trimmed);
+        const isHeading =
+          !trimmed.startsWith('•') &&
+          !/^\d+\.\s+[a-zöğşçа-я]/.test(trimmed) &&
+          trimmed.length < 95 &&
+          !/[.;]$/.test(trimmed);
+        if (isAllCaps) {
+          return `<p style="text-align:center;font-weight:bold;font-size:13pt;margin:10pt 0 6pt;">${trimmed}</p>`;
+        }
+        if (isHeading) {
+          return `<p style="font-weight:bold;font-size:12pt;color:#1e3a8a;margin:12pt 0 4pt;">${trimmed}</p>`;
+        }
+        return `<p style="text-align:justify;font-size:12pt;line-height:1.35;margin:4pt 0;">${trimmed}</p>`;
+      })
+      .join('');
+    const htmlDoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title></head><body style="font-family:'Times New Roman',serif;padding:24pt;">${escapedHtml}</body></html>`;
+    const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/msword;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${title.replace(/[^\w\u0400-\u04FFÖöĞğŞşÇç\s-]/g, '').trim().replace(/\s+/g, '_') || 'Hujjat'}.doc`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const renderFormattedDocText = (rawText: string) => {
+    const lines = rawText.split(/\r?\n/);
+    return lines.map((line, idx) => {
+      const trimmed = line.trim();
+      if (!trimmed) return <div key={idx} className="h-2.5" />;
+      const isAllCaps = trimmed.length > 6 && trimmed === trimmed.toUpperCase() && /[A-ZÖĞŞÇА-Я]/.test(trimmed);
+      const isSectionTitle =
+        !isAllCaps &&
+        !trimmed.startsWith('•') &&
+        !/^\d+\.\s+[A-ZÖĞŞÇА-Яa-zöğşçа-я]{15,}/.test(trimmed) &&
+        trimmed.length < 95 &&
+        !/[.;]$/.test(trimmed);
+      if (isAllCaps) {
+        return (
+          <h4 key={idx} className="text-center font-extrabold text-slate-900 text-sm sm:text-base tracking-wide uppercase py-1">
+            {trimmed}
+          </h4>
+        );
+      }
+      if (isSectionTitle) {
+        return (
+          <h5 key={idx} className="font-bold text-blue-950 text-base sm:text-lg pt-4 pb-1 border-b border-slate-100">
+            {trimmed}
+          </h5>
+        );
+      }
+      if (trimmed.startsWith('•')) {
+        return (
+          <div key={idx} className="flex items-start gap-2.5 pl-2 py-0.5 text-slate-700">
+            <span className="text-blue-800 font-bold mt-0.5">•</span>
+            <span>{trimmed.replace(/^•\s*/, '')}</span>
+          </div>
+        );
+      }
+      return (
+        <p key={idx} className="text-slate-700 leading-relaxed py-1 text-justify">
+          {trimmed}
+        </p>
+      );
+    });
   };
 
   const content = antiCorruption?.content;
@@ -401,6 +358,76 @@ export const AntiCorruption: React.FC = () => {
                         <span className="leading-relaxed">{goal.replace(/^•\s*/, '')}</span>
                       </div>
                     ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Featured Official Center Documents on Overview */}
+              {rawDocuments.length > 0 && (
+                <div className="mt-8 pt-6 border-t border-slate-100">
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <h3 className="text-lg font-bold text-slate-900">
+                      {lang === 'ru' ? 'Основные документы Центра' : lang === 'en' ? 'Core Documents of the Center' : 'Markazning asosiy me’yoriy hujjatlari'}
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('documents')}
+                      className="text-xs font-bold text-blue-800 hover:underline flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>{lang === 'ru' ? 'Все документы' : lang === 'en' ? 'All documents' : 'Barça hujjatlar'}</span>
+                      <ArrowRight size={14} />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3">
+                    {rawDocuments.map((doc) => {
+                      const docTitle = getLoc(doc, 'title') || doc.title;
+                      const docDesc = getLoc(doc, 'description') || doc.description;
+                      return (
+                        <div
+                          key={doc.id}
+                          onClick={() => setActiveInternalDoc(doc)}
+                          className="p-4 rounded-xl bg-slate-50 hover:bg-blue-50/50 border border-slate-200/90 hover:border-blue-300 transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
+                        >
+                          <div className="space-y-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <FileText size={16} className="text-blue-800 shrink-0" />
+                              <h4 className="font-bold text-slate-900 group-hover:text-blue-800 text-sm sm:text-base leading-snug">
+                                {docTitle}
+                              </h4>
+                            </div>
+                            {docDesc && (
+                              <p className="text-xs text-slate-600 line-clamp-2 pl-6 leading-relaxed">
+                                {docDesc}
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0 pl-6 sm:pl-0">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setActiveInternalDoc(doc);
+                              }}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs transition-colors cursor-pointer"
+                            >
+                              <BookOpen size={13} />
+                              <span>{lang === 'ru' ? 'Читать' : lang === 'en' ? 'Read' : 'Öqiş'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                downloadInternalDocAsWord(doc);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs transition-colors cursor-pointer"
+                              title={t('common.download')}
+                            >
+                              <Download size={13} />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -760,7 +787,7 @@ export const AntiCorruption: React.FC = () => {
                           )}
                         </div>
 
-                        {isActualFile && (
+                        {isActualFile ? (
                           <a
                             href={fileUrl}
                             download
@@ -772,7 +799,19 @@ export const AntiCorruption: React.FC = () => {
                             <Download size={14} />
                             <span>{t('common.download')}</span>
                           </a>
-                        )}
+                        ) : textContent ? (
+                          <button
+                            type="button"
+                            onClick={e => {
+                              e.stopPropagation();
+                              downloadInternalDocAsWord(doc);
+                            }}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-blue-900 transition-colors ml-auto cursor-pointer"
+                          >
+                            <Download size={14} />
+                            <span>{t('common.download')}</span>
+                          </button>
+                        ) : null}
                       </div>
                     </div>
                   );
@@ -929,20 +968,30 @@ export const AntiCorruption: React.FC = () => {
 
             {/* Modal Content - Scrollable Text */}
             <div className="flex-1 overflow-y-auto p-5 sm:p-8 bg-white text-slate-800">
-              <div className="prose prose-slate max-w-none text-sm sm:text-base leading-relaxed whitespace-pre-line text-slate-700 font-normal">
-                {getDocTextContent(activeInternalDoc)}
+              <div className="max-w-none text-sm sm:text-base space-y-0.5">
+                {renderFormattedDocText(getDocTextContent(activeInternalDoc))}
               </div>
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between shrink-0 text-xs text-slate-600">
+            <div className="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3 shrink-0 text-xs text-slate-600">
               <span>{lang === 'ru' ? 'Телефон доверия:' : lang === 'en' ? 'Hotline:' : 'Işonç telefoni:'} <strong className="text-slate-900">{hotline}</strong></span>
-              <button
-                onClick={() => setActiveInternalDoc(null)}
-                className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-colors cursor-pointer"
-              >
-                {t('common.close')}
-              </button>
+              <div className="flex items-center gap-2 ml-auto">
+                <button
+                  type="button"
+                  onClick={() => downloadInternalDocAsWord(activeInternalDoc)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm transition-colors cursor-pointer"
+                >
+                  <Download size={15} />
+                  <span>{t('common.download')}</span>
+                </button>
+                <button
+                  onClick={() => setActiveInternalDoc(null)}
+                  className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-colors cursor-pointer"
+                >
+                  {t('common.close')}
+                </button>
+              </div>
             </div>
           </div>
         </div>
