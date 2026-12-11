@@ -151,10 +151,14 @@ const MobileMenuItem = ({ item, level = 0, closeMenu }: { item: MenuItemType, le
         <a href={item.url} target="_blank" rel="noopener noreferrer" className={linkClasses} onClick={() => closeMenu()}>
           {content} <ExternalLink size={16} />
         </a>
-      ) : (
-        <Link to={item.path || '#'} onClick={handleToggle} className={linkClasses}>
+      ) : hasChildren ? (
+        <button type="button" onClick={handleToggle} className={`${linkClasses} cursor-pointer bg-transparent border-0`}>
           {content}
-          {hasChildren && (isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />)}
+          {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+        </button>
+      ) : (
+        <Link to={item.path || '/'} onClick={handleToggle} className={linkClasses}>
+          {content}
         </Link>
       )}
       

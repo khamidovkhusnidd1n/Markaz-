@@ -92,6 +92,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const location = useLocation();
   const requestVersion = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const prefetchAbortRef = useRef<AbortController | null>(null);
   const loadedSectionsRef = useRef<Set<string>>(new Set());
   const loadedLangRef = useRef<string>(i18n.language);
   const prefetchStartedRef = useRef<boolean>(false);
@@ -156,34 +157,47 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const fetchSections = useCallback(async (sectionsToLoad: string[], silent = false) => {
     if (sectionsToLoad.length === 0) return;
-    const version = ++requestVersion.current;
-    if (!silent) {
-      abortControllerRef.current?.abort();
-      setLoading(true);
-      setBackendError(null);
+    const langAtStart = i18n.language;
+
+    if (silent) {
+      prefetchAbortRef.current?.abort();
+      const bgController = new AbortController();
+      prefetchAbortRef.current = bgController;
+      try {
+        const data = await BackendAPI.getAllData(bgController.signal, sectionsToLoad);
+        if (bgController.signal.aborted || loadedLangRef.current !== langAtStart) return;
+        applyFetchedData(data);
+      } catch {
+        // Silent background prefetch failure is harmless; foreground route navigation fetches on demand
+      }
+      return;
     }
+
+    const version = ++requestVersion.current;
+    abortControllerRef.current?.abort();
     const controller = new AbortController();
-    if (!silent) abortControllerRef.current = controller;
+    abortControllerRef.current = controller;
+    setLoading(true);
+    setBackendError(null);
     try {
       const data = await BackendAPI.getAllData(controller.signal, sectionsToLoad);
-      if (!silent && version !== requestVersion.current) return;
+      if (version !== requestVersion.current) return;
       applyFetchedData(data);
       setHasLoadedOnce(true);
     } catch (error) {
-      if (!silent && version !== requestVersion.current) return;
+      if (version !== requestVersion.current) return;
       if (error instanceof DOMException && error.name === 'AbortError') return;
-      if (!silent) {
-        const msg = error instanceof Error ? error.message : t('error.load_failed');
-        console.error("Backend xatosi:", msg);
-        setBackendError(msg);
-        setHasLoadedOnce(true);
-      }
+      const msg = error instanceof Error ? error.message : t('error.load_failed');
+      console.error("Backend xatosi:", msg);
+      setBackendError(msg);
+      setHasLoadedOnce(true);
     } finally {
-      if (!silent && version === requestVersion.current) setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
-  }, [applyFetchedData, t]);
+  }, [applyFetchedData, i18n.language, t]);
 
   const refreshData = useCallback(async () => {
+    prefetchAbortRef.current?.abort();
     loadedSectionsRef.current.clear();
     prefetchStartedRef.current = false;
     await fetchSections(getSectionsForPath(location.pathname), false);
@@ -191,6 +205,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     if (loadedLangRef.current !== i18n.language) {
+      prefetchAbortRef.current?.abort();
       loadedLangRef.current = i18n.language;
       loadedSectionsRef.current.clear();
       prefetchStartedRef.current = false;
@@ -220,13 +235,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (stillRemaining.length > 0) {
         fetchSections(stillRemaining, true);
       }
-    }, 450);
+    }, 900);
     return () => window.clearTimeout(timer);
   }, [hasLoadedOnce, loading, fetchSections]);
 
   useEffect(() => {
     return () => {
       abortControllerRef.current?.abort();
+      prefetchAbortRef.current?.abort();
       requestVersion.current++;
     };
   }, []);

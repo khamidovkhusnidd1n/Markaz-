@@ -19,12 +19,20 @@
     RewriteRule ^(\.git|\.env|\.local|package\.json|package-lock\.json|tsconfig\.json|\.gitignore|\.htaccess) - [F,L,NC]
     RewriteRule \.(bak|config|sql|fla|psd|ini|log|sh|inc|swp|dist)$ - [F,L,NC]
 
-    # SPA (React) marshrutizatsiyasi
+    # SPA (React) marshrutizatsiyasi (/assets/ hech qachon index.html ga qayta yozilmasin)
     RewriteRule ^index\.html$ - [L]
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} !^/(api|media|static|admin)/
+    RewriteCond %{REQUEST_URI} !^/(api|media|static|admin|assets)/
     RewriteRule . /index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "^index\.html$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
 </IfModule>
 
 # --------------------------------------------------------
