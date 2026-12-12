@@ -287,25 +287,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
   return (
     <div className="min-h-screen flex flex-col overflow-x-clip">
-      <style>{`
-        @keyframes seamless-marquee {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        .animate-seamless {
-          display: flex;
-          width: max-content;
-          animation: seamless-marquee 25s linear infinite;
-        }
-      `}</style>
       <header className="bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200/80 sticky top-0 z-50 flex flex-col w-full">
-        <div className="bg-gradient-to-r from-blue-800 via-blue-600 to-blue-800 text-white py-1.5 border-b border-blue-700/80 flex items-center w-full overflow-hidden">
-          <div className="animate-seamless text-[10px] md:text-xs font-bold tracking-wider uppercase">
-            {[...Array(20)].map((_, i) => (
-              <span key={i} className="mx-16 whitespace-nowrap">{t('layout.test_mode')}</span>
-            ))}
-          </div>
-        </div>
         <div className="w-full max-w-[1920px] mx-auto px-3 lg:px-5 min-[1950px]:px-8 py-3 flex justify-between items-center gap-2 min-[1850px]:gap-3">
           <Link to="/" className="group flex items-center gap-2.5 shrink-0 min-w-0">
             <div className="w-10 h-10 sm:w-12 sm:h-12 2xl:w-11 2xl:h-11 min-[1850px]:w-12 min-[1850px]:h-12 rounded-full flex items-center justify-center overflow-hidden shrink-0 ring-2 ring-blue-100 group-hover:ring-blue-300 transition-all">
