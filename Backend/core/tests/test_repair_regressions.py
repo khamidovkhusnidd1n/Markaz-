@@ -162,3 +162,47 @@ class RepairRegressions(SimpleTestCase):
         self.assertIn("Özbekiston bölimlari: Ğoya, oşiriş, OÇIQ, ta'lim,", out)
         self.assertIn('<a class="shadow-md" href="https://lex.uz/sh/ch">WhatsApp</a>', out)
         self.assertIn("uzbahuzuridagimarkaz@gmail.com {{count}}", out)
+
+    def test_application_uploads_use_private_storage_outside_media_root(self):
+        from pathlib import Path
+        from core.storage import PrivateApplicationStorage
+        for field_name in ('diploma_file', 'diploma_supplement_file', 'portfolio_file'):
+            field = Application._meta.get_field(field_name)
+            self.assertIsInstance(field.storage, PrivateApplicationStorage)
+        private_loc = Path(PrivateApplicationStorage().location).resolve()
+        public_loc = Path(settings.MEDIA_ROOT).resolve()
+        self.assertNotEqual(private_loc, public_loc)
+
+    def test_certificate_verify_excludes_internal_fields_and_sets_no_store(self):
+        from core.models import Listener
+        from core.serializers import PublicCertificateVerifySerializer
+        fields = set(PublicCertificateVerifySerializer().fields)
+        self.assertNotIn('id', fields)
+        self.assertNotIn('workplace', fields)
+        self.assertNotIn('created_at', fields)
+        self.assertNotIn('updated_at', fields)
+        listener = Listener(pk=7, record_type='MO', full_name='Test Tinglovchi',
+                            workplace='Private School', course_type='Rangtasvir',
+                            series='MO', number='000831', duration='144 soat', is_verified=True)
+        view = ListenerViewSet.as_view({'get': 'search'})
+        with patch('core.views.Listener.objects.filter') as query:
+            query.return_value.first.return_value = listener
+            resp = view(self.factory.get('/api/listeners/search/?series=MO&number=000831'))
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(resp['Cache-Control'], 'no-store')
+            self.assertNotIn('id', resp.data['data'])
+            self.assertNotIn('workplace', resp.data['data'])
+
+    def test_jwt_token_endpoint_enforces_brute_force_lockout(self):
+        from rest_framework.exceptions import AuthenticationFailed
+        from core.views import LockedTokenObtainPairView
+        view = LockedTokenObtainPairView.as_view()
+        with patch.object(LockedTokenObtainPairView.__bases__[0], 'post',
+                          side_effect=AuthenticationFailed('Invalid credentials')):
+            for _ in range(4):
+                r = view(self.factory.post('/api/token/', {'username': 'admin_target', 'password': 'bad'}, format='json'))
+                self.assertEqual(r.status_code, 401)
+            locked = view(self.factory.post('/api/token/', {'username': 'admin_target', 'password': 'bad'}, format='json'))
+            self.assertEqual(locked.status_code, 429)
+            after_lock = view(self.factory.post('/api/token/', {'username': 'admin_target', 'password': 'bad'}, format='json'))
+            self.assertEqual(after_lock.status_code, 429)

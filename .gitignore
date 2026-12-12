@@ -8,6 +8,8 @@ __pycache__/
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
+private_media/
+Backend/private_media/
 media
 !Backend/media/
 Backend/media/*

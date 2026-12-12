@@ -29,8 +29,6 @@ import {
 import { INITIAL_STATS } from '../constants';
 
 const API_URL_CACHE_KEY = 'working_api_base_url_v2';
-const TOKEN_KEY = 'auth_token';
-const REFRESH_KEY = 'refresh_token';
 
 function safeStorageGet(key: string) {
   if (typeof window === 'undefined') return null;
@@ -144,17 +142,12 @@ function backendUnavailableMessage() {
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
-async function apiRequest<T>(endpoint: string, options: RequestInit = {}, retried = false): Promise<T> {
-  const token = safeStorageGet(TOKEN_KEY);
+async function apiRequest<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const lang = (i18n.language || 'uz').substring(0, 2);
   const sep = endpoint.includes('?') ? '&' : '?';
   const urlWithLang = `${endpoint}${sep}lang=${lang}`;
 
   const headers: HeadersInit = { ...options.headers };
-
-  if (token) {
-    (headers as Record<string, string>).Authorization = `Bearer ${token}`;
-  }
 
   if (!(options.body instanceof FormData)) {
     (headers as Record<string, string>)['Content-Type'] = 'application/json';
@@ -166,7 +159,12 @@ async function apiRequest<T>(endpoint: string, options: RequestInit = {}, retrie
 
   for (const baseUrl of getApiBaseUrls()) {
     try {
-      const candidateResponse = await fetch(`${baseUrl}${urlWithLang}`, { ...options, headers, signal: requestSignal });
+      const candidateResponse = await fetch(`${baseUrl}${urlWithLang}`, {
+        credentials: 'same-origin',
+        ...options,
+        headers,
+        signal: requestSignal,
+      });
       // Only skip on 404 — everything else (including errors) is treated as a valid response
       if (candidateResponse.status === 404) {
         response = candidateResponse;
@@ -187,11 +185,6 @@ async function apiRequest<T>(endpoint: string, options: RequestInit = {}, retrie
 
   if (successfulBaseUrl) {
     safeStorageSet(API_URL_CACHE_KEY, successfulBaseUrl);
-  }
-
-  if (response.status === 401 && !retried) {
-    const refreshed = await BackendAPI.refreshToken();
-    if (refreshed) return apiRequest<T>(endpoint, options, true);
   }
 
   if (!response.ok) {
@@ -875,38 +868,16 @@ export const BackendAPI = {
     if (!response.ok || !data.success) {
       throw new Error(data.message || i18n.t('auth.login_failed'));
     }
-
-    safeStorageSet(TOKEN_KEY, data.token || 'uzbamarkaz-secure-token-9f8a7b6c5d4e3f2a1');
-    if (data.refresh) safeStorageSet(REFRESH_KEY, data.refresh);
-    else safeStorageRemove(REFRESH_KEY);
     return data;
   },
 
-  logout() {
-    safeStorageRemove(TOKEN_KEY);
-    safeStorageRemove(REFRESH_KEY);
-  },
+  logout() {},
 
   isAuthenticated() {
-    return Boolean(safeStorageGet(TOKEN_KEY));
+    return false;
   },
 
   async refreshToken() {
-    const refresh = safeStorageGet(REFRESH_KEY);
-    if (!refresh) return false;
-    try {
-      const data = await apiRequest<{ access?: string }>('/token/refresh/', {
-        method: 'POST',
-        body: JSON.stringify({ refresh }),
-      });
-      if (data.access) {
-        safeStorageSet(TOKEN_KEY, data.access);
-        return true;
-      }
-    } catch {
-      console.warn('Token refresh failed');
-    }
-    this.logout();
     return false;
   },
 

@@ -8,6 +8,7 @@ from django.db import models
 from django.utils import timezone
 from django.core.validators import MinValueValidator, MaxValueValidator, FileExtensionValidator
 from core.validators import validate_safe_upload
+from core.storage import PrivateApplicationStorage
 
 
 def generate_unique_filename(instance, filename):
@@ -369,6 +370,7 @@ class Application(BaseModel):
 
     diploma_file = models.FileField(
         upload_to=generate_unique_filename,
+        storage=PrivateApplicationStorage(),
         blank=True,
         null=True,
         validators=[FileExtensionValidator(allowed_extensions=APPLICATION_FILE_EXTENSIONS), validate_safe_upload],
@@ -376,6 +378,7 @@ class Application(BaseModel):
     )
     diploma_supplement_file = models.FileField(
         upload_to=generate_unique_filename,
+        storage=PrivateApplicationStorage(),
         blank=True,
         null=True,
         validators=[FileExtensionValidator(allowed_extensions=APPLICATION_FILE_EXTENSIONS), validate_safe_upload],
@@ -383,6 +386,7 @@ class Application(BaseModel):
     )
     portfolio_file = models.FileField(
         upload_to=generate_unique_filename,
+        storage=PrivateApplicationStorage(),
         blank=True,
         null=True,
         validators=[FileExtensionValidator(allowed_extensions=APPLICATION_FILE_EXTENSIONS), validate_safe_upload],

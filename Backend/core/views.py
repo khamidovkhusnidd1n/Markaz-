@@ -8,6 +8,7 @@ except ImportError:  # pragma: no cover - optional in lightweight setups
     pd = None
 from io import BytesIO
 import logging
+import os
 from django.db import transaction
 from django.http import JsonResponse
 from rest_framework import viewsets, status, permissions
@@ -29,7 +30,7 @@ from .models import (
 )
 from .serializers import (
     NewsSerializer, NewsCreateSerializer, NewsImageSerializer, NewsCategorySerializer,
-    GalleryItemSerializer, ArtGalleryItemSerializer, AppealSerializer, ApplicationSerializer, ApplicationTrackSerializer, ListenerSerializer, ListenerBulkImportSerializer,
+    GalleryItemSerializer, ArtGalleryItemSerializer, AppealSerializer, ApplicationSerializer, ApplicationTrackSerializer, ListenerSerializer, PublicCertificateVerifySerializer, ListenerBulkImportSerializer,
     TrainingPlanRecordSerializer,
     TeacherSerializer, PersonnelSerializer, CourseSerializer,
     JournalIssueSerializer, DocumentSerializer, StatisticsSerializer,
@@ -332,6 +333,10 @@ class GalleryItemViewSet(viewsets.ModelViewSet):
         }, status=status.HTTP_201_CREATED)
 
 
+class CertificateSearchThrottle(AnonRateThrottle):
+    scope = 'certificate_search'
+
+
 class ListenerViewSet(viewsets.ModelViewSet):
     """ViewSet for Listener CRUD operations with MO/QT types."""
     queryset = Listener.objects.all()
@@ -375,18 +380,32 @@ class ListenerViewSet(viewsets.ModelViewSet):
         headers = self.get_success_headers(serializer.data)
         return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
-    @action(detail=False, methods=['get'], permission_classes=[permissions.AllowAny])
+    @action(
+        detail=False,
+        methods=['get'],
+        permission_classes=[permissions.AllowAny],
+        throttle_classes=[CertificateSearchThrottle],
+    )
     def search(self, request):
-        """Verify only a complete certificate identifier; never return a list."""
+        """Verify only a complete certificate identifier; never return a list or internal fields."""
         import re
         series = request.query_params.get('series', '').upper().strip()
         number = request.query_params.get('number', '').strip()
         if series not in ('MO', 'QT') or not re.fullmatch(r'\d{4,20}', number):
-            return Response({"detail": "Sertifikat turi va toliq raqamini kiriting."}, status=400)
+            resp = Response({"detail": "Sertifikat turi va toliq raqamini kiriting."}, status=400)
+            resp['Cache-Control'] = 'no-store'
+            return resp
         listener = Listener.objects.filter(record_type=series, number=number).first()
         if not listener:
-            return Response({'found': False})
-        return Response({'found': True, 'data': ListenerSerializer(listener, context={'request': request}).data})
+            resp = Response({'found': False})
+            resp['Cache-Control'] = 'no-store'
+            return resp
+        resp = Response({
+            'found': True,
+            'data': PublicCertificateVerifySerializer(listener, context={'request': request}).data,
+        })
+        resp['Cache-Control'] = 'no-store'
+        return resp
 
     @action(detail=False, methods=['post'], parser_classes=[MultiPartParser])
     def bulk_import(self, request):
@@ -950,17 +969,34 @@ from django.views.decorators.cache import cache_page
 @permission_classes([permissions.IsAdminUser])
 def application_file(request, filename):
     """Serve applicant documents only to staff with application view permission."""
-    from django.http import FileResponse
+    from pathlib import Path
+    from django.http import FileResponse, Http404
     from django.shortcuts import get_object_or_404
     if not getattr(request.user, 'has_perm', lambda permission: False)('core.view_application'):
         return Response(status=403)
-    name = f'uploads/application/{filename}'
-    application = get_object_or_404(Application, Q(diploma_file=name) |
-                                   Q(diploma_supplement_file=name) | Q(portfolio_file=name))
-    field = next(field for field in (application.diploma_file,
-                 application.diploma_supplement_file, application.portfolio_file)
-                 if field and field.name == name)
-    response = FileResponse(field.open('rb'), as_attachment=True, filename=filename)
+    safe_name = os.path.basename(str(filename or ''))
+    if not safe_name or safe_name != filename:
+        raise Http404("Invalid filename")
+    name = f'uploads/application/{safe_name}'
+    win_name = name.replace('/', '\\')
+    application = get_object_or_404(
+        Application,
+        Q(diploma_file=name) | Q(diploma_supplement_file=name) | Q(portfolio_file=name) |
+        Q(diploma_file=win_name) | Q(diploma_supplement_file=win_name) | Q(portfolio_file=win_name)
+    )
+    field = next(
+        field for field in (application.diploma_file, application.diploma_supplement_file, application.portfolio_file)
+        if field and field.name.replace('\\', '/') == name
+    )
+    private_root = Path(getattr(settings, 'PRIVATE_MEDIA_ROOT', settings.BASE_DIR / 'private_media'))
+    public_root = Path(settings.MEDIA_ROOT)
+    candidate_paths = [private_root / name, public_root / name]
+    for candidate in candidate_paths:
+        if candidate.is_file():
+            response = FileResponse(open(candidate, 'rb'), as_attachment=True, filename=safe_name)
+            response['Cache-Control'] = 'private, no-store'
+            return response
+    response = FileResponse(field.open('rb'), as_attachment=True, filename=safe_name)
     response['Cache-Control'] = 'private, no-store'
     return response
 
@@ -1092,6 +1128,93 @@ def get_all_data(request):
         )
 
 
+def _login_lock_keys(ip, username):
+    norm_user = str(username or '').strip().lower()[:64]
+    ip_fail = f"login_failed_count_{ip}"
+    ip_lock = f"login_lockout_{ip}"
+    user_fail = f"login_failed_user_{norm_user}" if norm_user else None
+    user_lock = f"login_lockout_user_{norm_user}" if norm_user else None
+    return ip_fail, ip_lock, user_fail, user_lock
+
+
+def _is_login_locked(cache_obj, ip, username):
+    _, ip_lock, _, user_lock = _login_lock_keys(ip, username)
+    if cache_obj.get(ip_lock):
+        return True
+    if user_lock and cache_obj.get(user_lock):
+        return True
+    return False
+
+
+def _clear_login_failures(cache_obj, ip, username):
+    ip_fail, ip_lock, user_fail, user_lock = _login_lock_keys(ip, username)
+    cache_obj.delete(ip_fail)
+    cache_obj.delete(ip_lock)
+    if user_fail:
+        cache_obj.delete(user_fail)
+    if user_lock:
+        cache_obj.delete(user_lock)
+
+
+def _record_login_failure(cache_obj, ip, username):
+    ip_fail, ip_lock, user_fail, user_lock = _login_lock_keys(ip, username)
+    ip_count = (cache_obj.get(ip_fail) or 0) + 1
+    user_count = ((cache_obj.get(user_fail) or 0) + 1) if user_fail else 0
+    locked = False
+    if ip_count >= 5:
+        cache_obj.set(ip_lock, True, timeout=900)
+        cache_obj.delete(ip_fail)
+        locked = True
+    else:
+        cache_obj.set(ip_fail, ip_count, timeout=900)
+    if user_fail:
+        if user_count >= 5:
+            cache_obj.set(user_lock, True, timeout=900)
+            cache_obj.delete(user_fail)
+            locked = True
+        else:
+            cache_obj.set(user_fail, user_count, timeout=900)
+    return locked, max(ip_count, user_count)
+
+
+class LockedTokenObtainPairView(TokenObtainPairView):
+    """JWT token endpoint protected by the same IP + account brute-force lockout as custom_login."""
+
+    def post(self, request, *args, **kwargs):
+        from django.core.cache import cache
+        from rest_framework.exceptions import APIException
+        ip = get_client_ip(request)
+        username = request.data.get('username')
+        if _is_login_locked(cache, ip, username):
+            return Response(
+                {'detail': "Ko'p marotaba xato login kiritildi. Xavfsizlik yuzasidan tizim 15 daqiqaga bloklandi."},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        try:
+            response = super().post(request, *args, **kwargs)
+        except APIException as exc:
+            if getattr(exc, 'status_code', 500) in (400, 401, 403):
+                locked, _ = _record_login_failure(cache, ip, username)
+                if locked:
+                    logger.warning("IP %s / user %s locked out on /api/token/", ip, username)
+                    return Response(
+                        {'detail': "Ko'p marotaba xato login kiritildi. Tizim 15 daqiqaga bloklandi."},
+                        status=status.HTTP_429_TOO_MANY_REQUESTS,
+                    )
+            raise
+        if response.status_code == status.HTTP_200_OK:
+            _clear_login_failures(cache, ip, username)
+            return response
+        locked, _ = _record_login_failure(cache, ip, username)
+        if locked:
+            logger.warning("IP %s / user %s locked out on /api/token/", ip, username)
+            return Response(
+                {'detail': "Ko'p marotaba xato login kiritildi. Tizim 15 daqiqaga bloklandi."},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        return response
+
+
 @api_view(['POST'])
 @permission_classes([permissions.AllowAny])
 def custom_login(request):
@@ -1101,17 +1224,14 @@ def custom_login(request):
     from django.core.cache import cache
 
     ip = get_client_ip(request)
-    failed_attempts_key = f"login_failed_count_{ip}"
-    lockout_key = f"login_lockout_{ip}"
+    username = request.data.get('username')
+    password = request.data.get('password')
 
-    if cache.get(lockout_key):
+    if _is_login_locked(cache, ip, username):
         return Response(
             {'success': False, 'message': "Ko'p marotaba xato login kiritildi. Xavfsizlik yuzasidan tizim 15 daqiqaga bloklandi."},
             status=status.HTTP_429_TOO_MANY_REQUESTS
         )
-
-    username = request.data.get('username')
-    password = request.data.get('password')
 
     logger.info("Login attempt for username=%s from ip=%s", username, ip)
 
@@ -1125,8 +1245,7 @@ def custom_login(request):
     )
     if allow_static and username == settings.STATIC_ADMIN_USERNAME and password == settings.STATIC_ADMIN_PASSWORD:
         logger.info("Static admin login succeeded for username=%s", username)
-        cache.delete(failed_attempts_key)
-        cache.delete(lockout_key)
+        _clear_login_failures(cache, ip, username)
         return Response({
             'success': True,
             'token': settings.STATIC_ADMIN_TOKEN,
@@ -1140,25 +1259,20 @@ def custom_login(request):
         from rest_framework_simplejwt.tokens import RefreshToken
         refresh = RefreshToken.for_user(user)
         logger.info("Django admin login succeeded for username=%s", username)
-        cache.delete(failed_attempts_key)
-        cache.delete(lockout_key)
+        _clear_login_failures(cache, ip, username)
         return Response({
             'success': True,
             'token': str(refresh.access_token),
             'refresh': str(refresh),
         })
 
-    failed_count = (cache.get(failed_attempts_key) or 0) + 1
-    if failed_count >= 5:
-        cache.set(lockout_key, True, timeout=900)
-        cache.delete(failed_attempts_key)
+    locked, failed_count = _record_login_failure(cache, ip, username)
+    if locked:
         logger.warning("IP %s locked out due to multiple failed login attempts", ip)
         return Response(
             {'success': False, 'message': "Ko'p marotaba xato login kiritildi. Tizim 15 daqiqaga bloklandi."},
             status=status.HTTP_429_TOO_MANY_REQUESTS
         )
-    else:
-        cache.set(failed_attempts_key, failed_count, timeout=900)
 
     logger.warning("Login failed for username=%s (attempt %d/5)", username, failed_count)
 

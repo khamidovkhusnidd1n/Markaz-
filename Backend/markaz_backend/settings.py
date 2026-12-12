@@ -368,6 +368,8 @@ if importlib.util.find_spec("whitenoise"):
 
 # Media files (User uploads)
 MEDIA_URL = '/media/'
+# Private storage outside public_html for sensitive applicant documents (diplomas, portfolios)
+PRIVATE_MEDIA_ROOT = BASE_DIR / 'private_media'
 
 
 # Default primary key field type
@@ -404,6 +406,8 @@ REST_FRAMEWORK = {
         'anon': '120/minute',
         'user': '600/minute',
         'training_plan_search': '30/minute',
+        'certificate_search': '15/minute',
+        'login_attempt': '10/minute',
     },
     'NUM_PROXIES': int(env('NUM_TRUSTED_PROXIES', 1)),
 }
@@ -412,9 +416,9 @@ NUM_TRUSTED_PROXIES = int(env('NUM_TRUSTED_PROXIES', 1))
 
 # JWT Settings
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(hours=1),
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
-    'ROTATE_REFRESH_TOKENS': True,
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=30),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
+    'ROTATE_REFRESH_TOKENS': False,
     'BLACKLIST_AFTER_ROTATION': False,
     'UPDATE_LAST_LOGIN': True,
 }

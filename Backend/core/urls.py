@@ -53,9 +53,9 @@ urlpatterns = [
     # All data endpoint (for initial load)
     path('all-data/', views.get_all_data, name='all-data'),
 
-    # Authentication endpoints
+    # Authentication endpoints (both protected by IP + account brute-force lockout)
     path('login/', views.custom_login, name='custom-login'),
-    path('token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('token/', views.LockedTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
     # Legacy pdPlans endpoint (alias for listeners)

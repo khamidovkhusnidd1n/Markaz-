@@ -204,6 +204,19 @@ class ListenerSerializer(serializers.ModelSerializer):
         }
 
 
+class PublicCertificateVerifySerializer(serializers.ModelSerializer):
+    """Minimal public serializer for certificate verification (no internal IDs, workplace, or timestamps)."""
+    record_type_display = serializers.CharField(source='get_record_type_display', read_only=True)
+
+    class Meta:
+        model = Listener
+        fields = [
+            'record_type', 'record_type_display', 'full_name',
+            'course_type', 'series', 'number', 'duration', 'is_verified',
+        ]
+        read_only_fields = fields
+
+
 class ListenerBulkImportSerializer(serializers.Serializer):
     """Serializer for bulk importing listeners from Excel."""
     file = serializers.FileField()
