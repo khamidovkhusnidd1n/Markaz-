@@ -1,0 +1,84 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls %}
+
+{% block content %}
+<div style="padding: 20px; max-width: 920px;">
+    <h1 style="color: #1e293b; margin-bottom: 24px;">📅 {{ title }}</h1>
+
+    <div style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: white; padding: 24px; border-radius: 12px; margin-bottom: 24px;">
+        <h3 style="margin-top: 0; color: white;">📋 Excel orqali yillik rejani yuklash tartibi:</h3>
+        <ul style="margin-bottom: 0; line-height: 1.7;">
+            <li><strong>Reja yili</strong> ni kiriting (masalan: <strong>2028</strong>, <strong>2029</strong> yoki <strong>2027</strong>).</li>
+            <li>Oddiy shablon (<code>Yil | Oy | Yo'nalish | F.I.SH | Viloyat | Ish joyi</code>) hamda rasmiy buyruq Excel fayllari (<code>JAMI (2-Ilova buyruqqa)</code> varag'i) avtomatik qo'llab-quvvatlanadi.</li>
+            <li>Yuklangan ma'lumotlar avtomatik tozalanadi va saytdagi <strong>Malaka oshirish rejasi (yillar va oylar kesimida)</strong> hamda <strong>Qidiruv</strong> bo'limlarida darhol ko'rinadi.</li>
+            <li>Pasport, JSHSHIR, telefon raqami kabi shaxsiy ma'lumotlar saqlanmaydi.</li>
+        </ul>
+    </div>
+
+    {% if messages %}
+    <div style="margin-bottom: 20px;">
+        {% for message in messages %}
+        <div style="padding: 14px 16px; border-radius: 8px; margin-bottom: 10px;
+            background: {% if message.tags == 'error' %}#fee2e2{% else %}#d1fae5{% endif %};
+            color: {% if message.tags == 'error' %}#991b1b{% else %}#065f46{% endif %};
+            border: 1px solid {% if message.tags == 'error' %}#fca5a5{% else %}#6ee7b7{% endif %};">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if form.errors %}
+    <div style="padding: 14px 16px; border-radius: 8px; margin-bottom: 20px; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;">
+        {{ form.errors }}
+    </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" style="background: white; padding: 30px; border-radius: 14px; box-shadow: 0 4px 18px rgba(0,0,0,0.08);">
+        {% csrf_token %}
+
+        <div style="margin-bottom: 20px;">
+            <label for="id_plan_year" style="display: block; font-weight: 600; margin-bottom: 8px; color: #334155;">{{ form.plan_year.label }}:</label>
+            {{ form.plan_year }}
+            {% if form.plan_year.help_text %}
+            <p style="color: #64748b; font-size: 13px; margin-top: 6px;">{{ form.plan_year.help_text }}</p>
+            {% endif %}
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label for="id_import_mode" style="display: block; font-weight: 600; margin-bottom: 8px; color: #334155;">{{ form.import_mode.label }}:</label>
+            {{ form.import_mode }}
+        </div>
+
+        <div style="margin-bottom: 22px; display: flex; align-items: flex-start; gap: 10px; background: #f8fafc; padding: 12px 14px; border-radius: 10px; border: 1px solid #e2e8f0;">
+            {{ form.force_year }}
+            <div>
+                <label for="id_force_year" style="font-weight: 600; color: #334155; cursor: pointer;">{{ form.force_year.label }}</label>
+                {% if form.force_year.help_text %}
+                <p style="color: #64748b; font-size: 12px; margin: 4px 0 0 0;">{{ form.force_year.help_text }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div style="margin-bottom: 24px;">
+            <label for="id_excel_file" style="display: block; font-weight: 600; margin-bottom: 8px; color: #334155;">{{ form.excel_file.label }}:</label>
+            <div style="border: 2px dashed #cbd5e1; border-radius: 10px; padding: 24px; text-align: center; background: #f8fafc;">
+                {{ form.excel_file }}
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <button type="submit" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 12px 28px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;">
+                📥 Yuklash va saqlash
+            </button>
+            <a href="{% url 'admin:trainingplan_download_template' %}"
+               style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; padding: 12px 22px; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; font-weight: 600;">
+                📄 Shablon yuklash (.xlsx)
+            </a>
+            <a href=".." style="background: #64748b; color: white; padding: 12px 22px; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; font-weight: 600;">
+                ← Orqaga
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

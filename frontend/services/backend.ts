@@ -27,7 +27,7 @@ import {
   Teacher,
 } from '../types';
 import { INITIAL_STATS } from '../constants';
-import { searchLocalTrainingPlan } from '../data/trainingPlanSchedule';
+import { TRAINING_PLAN_SCHEDULE, TrainingPlanScheduleYear, searchLocalTrainingPlan } from '../data/trainingPlanSchedule';
 
 const API_URL_CACHE_KEY = 'working_api_base_url_v2';
 
@@ -1095,6 +1095,15 @@ export const BackendAPI = {
       }));
     } catch {
       return searchLocalTrainingPlan(query, region);
+    }
+  },
+
+  async getTrainingPlanSchedule(): Promise<TrainingPlanScheduleYear[]> {
+    try {
+      const res = await apiRequest<TrainingPlanScheduleYear[]>('/training-plan/schedule/');
+      return Array.isArray(res) && res.length > 0 ? res : TRAINING_PLAN_SCHEDULE;
+    } catch {
+      return TRAINING_PLAN_SCHEDULE;
     }
   },
 

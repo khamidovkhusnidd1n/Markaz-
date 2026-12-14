@@ -1,0 +1,150 @@
+from io import BytesIO
+import openpyxl
+from django.contrib.auth import get_user_model
+from django.core.cache import caches
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import Client, TestCase, override_settings
+from django.urls import reverse
+
+from core.models import TrainingPlanRecord
+
+
+def _build_xlsx_bytes(rows, sheet_name='Sheet1') -> bytes:
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = sheet_name
+    for row in rows:
+        ws.append(row)
+    buf = BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    return buf.read()
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class TrainingPlanMultiYearAdminTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        for alias in ('default', 'content'):
+            caches[alias].clear()
+        User = get_user_model()
+        self.superuser = User.objects.create_superuser(
+            username='plan_admin',
+            email='plan_admin@example.com',
+            password='StrongTestPassword123!',
+        )
+
+    def test_2027_migration_backfill_and_public_schedule_api(self):
+        count_2027 = TrainingPlanRecord.objects.filter(plan_year=2027, is_active=True).count()
+        self.assertEqual(count_2027, 398)
+
+        resp = self.client.get('/api/training-plan/schedule/')
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertGreaterEqual(len(data), 1)
+
+        year_2027 = next((y for y in data if y['year'] == '2027'), None)
+        self.assertIsNotNone(year_2027)
+        self.assertEqual(year_2027['totalCount'], 398)
+        self.assertEqual(len(year_2027['months']), 9)
+        self.assertEqual([m['key'] for m in year_2027['months']], [
+            'yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'sentabr', 'oktabr', 'noyabr'
+        ])
+
+    def test_create_2028_record_invalidates_cache_and_updates_schedule_and_search(self):
+        # Warm cache first
+        warm = self.client.get('/api/training-plan/schedule/')
+        self.assertEqual(warm.status_code, 200)
+
+        rec = TrainingPlanRecord.objects.create(
+            plan_year=2028,
+            plan_month='mart',
+            order=1,
+            full_name='Toshmatov Alisher O‘ktam o‘g‘li',
+            region='Toshkent shahar',
+            workplace='Benkov rassomlik maktabi',
+            course_name='Zamonaviy kulolchilik',
+            status='Rejalashtirilgan',
+        )
+        self.assertEqual(rec.last_training_date, '2028-yil Mart')
+        self.assertEqual(rec.region, 'Toşkent şahri')
+        self.assertEqual(rec.full_name, 'Toşmatov Alişer Öktam öğli')
+
+        resp = self.client.get('/api/training-plan/schedule/')
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertEqual([y['year'] for y in data][:2], ['2028', '2027'])
+        year_2028 = data[0]
+        self.assertEqual(year_2028['totalCount'], 1)
+        self.assertEqual(year_2028['months'][0]['key'], 'mart')
+        trainee = year_2028['months'][0]['trainees'][0]
+        self.assertEqual(trainee['regionKey'], 'tashkent_city')
+        self.assertTrue(trainee['directionKey'].startswith('custom:'))
+        self.assertEqual(trainee['courseNameUz'], 'Zamonaviy kulolçilik')
+
+        # Verify search also finds the new 2028 trainee (classic and new alphabet)
+        search_resp = self.client.get('/api/training-plan/search/?q=kulolchilik')
+        self.assertEqual(search_resp.status_code, 200)
+        results = search_resp.json()
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]['full_name'], 'Toşmatov Alişer Öktam öğli')
+
+    def test_admin_excel_import_for_2028_and_replace_year(self):
+        self.client.force_login(self.superuser)
+        import_url = reverse('admin:trainingplan_import_excel')
+
+        xlsx_initial = _build_xlsx_bytes([
+            ['Yil', 'Oy', "Yo'nalish", 'F.I.SH', 'Viloyat', 'Ish joyi'],
+            [2027, 'Aprel', 'Dizayn', 'Rustamova Dilnoza', 'Samarqand', 'Samarqand 1-son BMSM'],
+            [2027, 'May', 'Grafika', 'Karimov Bekzod', 'Andijon', 'Andijon 2-son BMSM'],
+        ])
+        upload_1 = SimpleUploadedFile(
+            'plan_2028.xlsx',
+            xlsx_initial,
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
+        resp_1 = self.client.post(import_url, {
+            'plan_year': '2028',
+            'import_mode': 'append',
+            'force_year': 'on',
+            'excel_file': upload_1,
+        })
+        self.assertEqual(resp_1.status_code, 302)
+        self.assertEqual(TrainingPlanRecord.objects.filter(plan_year=2028).count(), 2)
+        self.assertEqual(TrainingPlanRecord.objects.filter(plan_year=2027).count(), 398)
+
+        # Verify schedule endpoint refreshed immediately
+        sched_1 = self.client.get('/api/training-plan/schedule/').json()
+        self.assertEqual(sched_1[0]['year'], '2028')
+        self.assertEqual(sched_1[0]['totalCount'], 2)
+
+        # Now replace_year for 2028 and ensure 2027 remains 398 untouched
+        xlsx_replace = _build_xlsx_bytes([
+            ['№', 'F.I.Ş', 'Hududi', 'Iş joyi, taşkilot nomi', 'Yönaliş', 'Muddat'],
+            ['2028-yil SENTABR'],
+            ["Haykaltaroşlik (turlari böyiça) yönalişi"],
+            [1, 'Рахмонова Наргиза', 'Buxoro', 'Buxoro 5-son BMSM', '', ''],
+        ], sheet_name='JAMI (2-Ilova)')
+        upload_2 = SimpleUploadedFile(
+            'plan_2028_v2.xlsx',
+            xlsx_replace,
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
+        resp_2 = self.client.post(import_url, {
+            'plan_year': '2028',
+            'import_mode': 'replace_year',
+            'force_year': 'on',
+            'excel_file': upload_2,
+        })
+        self.assertEqual(resp_2.status_code, 302)
+        self.assertEqual(TrainingPlanRecord.objects.filter(plan_year=2027).count(), 398)
+        recs_2028 = list(TrainingPlanRecord.objects.filter(plan_year=2028))
+        self.assertEqual(len(recs_2028), 1)
+        self.assertEqual(recs_2028[0].plan_month, 'sentabr')
+        self.assertEqual(recs_2028[0].full_name, 'Raxmonova Nargiza')
+        self.assertEqual(recs_2028[0].course_name, 'Haykaltaroşlik (turlari böyiça)')
+
+        sched_2 = self.client.get('/api/training-plan/schedule/').json()
+        self.assertEqual(sched_2[0]['year'], '2028')
+        self.assertEqual(sched_2[0]['totalCount'], 1)
+        self.assertEqual(sched_2[0]['months'][0]['key'], 'sentabr')

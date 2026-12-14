@@ -103,7 +103,7 @@ const UZ_SKIP_KEYS = new Set([
   'question_type', 'questionType', 'file_type', 'fileType', 'mime_type', 'mimeType',
   'ext', 'extension', 'language', 'lang',
   'key', 'token', 'access', 'refresh', 'username', 'password',
-  'requestedSections',
+  'requestedSections', 'regionKey', 'directionKey', 'year',
 ]);
 
 export function convertObjectToNewUzbek<T>(value: T): T {

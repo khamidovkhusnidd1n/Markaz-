@@ -19,8 +19,14 @@ from rest_framework.response import Response
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+from django.core.cache import caches
 from .client_ip import get_client_ip
 from .uzbek_alphabet import to_new_uzbek_alphabet
+from .training_plan_utils import (
+    MONTH_CHOICES,
+    normalize_direction,
+    normalize_region,
+)
 
 from .models import (
     News, NewsImage, NewsCategory, GalleryItem, GalleryImage, ArtGalleryItem, Appeal, Application, Listener, TrainingPlanRecord, Teacher, Personnel,
@@ -1481,7 +1487,7 @@ def search_training_plan(request):
             status=status.HTTP_400_BAD_REQUEST
         )
 
-    qs = TrainingPlanRecord.objects.all()
+    qs = TrainingPlanRecord.objects.filter(is_active=True)
     q_filter = Q()
     for variant in _uzbek_query_variants(query):
         q_filter |= (
@@ -1498,9 +1504,77 @@ def search_training_plan(request):
             reg_filter |= Q(region__icontains=reg_variant)
         qs = qs.filter(reg_filter)
 
-    results = qs.order_by('-created_at')[:20]
+    results = qs.order_by('-plan_year', 'order', 'id')[:20]
     serializer = TrainingPlanRecordSerializer(results, many=True, context={'request': request})
     return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+@authentication_classes([])
+@permission_classes([permissions.AllowAny])
+def get_training_plan_schedule(request):
+    """
+    Yillar va oylar kesimida malaka oshirish rejasi ro'yxatini qaytaradi (faqat ommaviy reja maydonlari).
+    """
+    cache_key = 'training_plan_schedule_v1'
+    content_cache = caches['content']
+    cached = content_cache.get(cache_key)
+    if cached is not None:
+        return Response(cached, status=status.HTTP_200_OK)
+
+    records = (
+        TrainingPlanRecord.objects
+        .filter(is_active=True, plan_year__isnull=False)
+        .exclude(plan_month='')
+        .order_by('-plan_year', 'order', 'id')
+    )
+
+    years_map = {}
+    for rec in records:
+        year_key = str(rec.plan_year)
+        if year_key not in years_map:
+            years_map[year_key] = {}
+        months_map = years_map[year_key]
+
+        month_key = rec.plan_month
+        if month_key not in months_map:
+            months_map[month_key] = []
+
+        reg_key, reg_uz = normalize_region(rec.region)
+        dir_key, dir_uz = normalize_direction(rec.course_name)
+        months_map[month_key].append({
+            'id': str(rec.id),
+            'fullName': rec.full_name,
+            'regionKey': reg_key,
+            'regionUz': reg_uz,
+            'workplace': rec.workplace,
+            'directionKey': dir_key,
+            'courseNameUz': dir_uz,
+        })
+
+    payload = []
+    for year_key in sorted(years_map.keys(), key=lambda y: int(y), reverse=True):
+        months_map = years_map[year_key]
+        months_list = []
+        total_count = 0
+        for m_key, m_label in MONTH_CHOICES:
+            trainees = months_map.get(m_key)
+            if trainees:
+                total_count += len(trainees)
+                months_list.append({
+                    'key': m_key,
+                    'labelUz': m_label,
+                    'trainees': trainees,
+                })
+        if months_list:
+            payload.append({
+                'year': year_key,
+                'totalCount': total_count,
+                'months': months_list,
+            })
+
+    content_cache.set(cache_key, payload, timeout=3600)
+    return Response(payload, status=status.HTTP_200_OK)
 
 
 class TrainingPlanRecordViewSet(viewsets.ModelViewSet):
@@ -1508,7 +1582,7 @@ class TrainingPlanRecordViewSet(viewsets.ModelViewSet):
     Malaka oshirish rejasini boshqarish.
     Faqat autentifikatsiyadan o'tgan administratorlar uchun to'liq ro'yxat ruxsat etiladi.
     """
-    queryset = TrainingPlanRecord.objects.all().order_by('-created_at')
+    queryset = TrainingPlanRecord.objects.all().order_by('-plan_year', 'order', 'id')
     serializer_class = TrainingPlanRecordSerializer
     permission_classes = [IsAdminOnly]
 

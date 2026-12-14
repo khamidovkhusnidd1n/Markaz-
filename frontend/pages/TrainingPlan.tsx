@@ -8,7 +8,7 @@ import { formatDate } from '../services/dateUtils';
 import { backend } from '../services/backend';
 import { TrainingPlanItem } from '../types';
 import { toNewUzbekAlphabet } from '../utils';
-import { TRAINING_PLAN_SCHEDULE, TrainingPlanScheduleTrainee } from '../data/trainingPlanSchedule';
+import { TRAINING_PLAN_SCHEDULE, TrainingPlanScheduleTrainee, TrainingPlanScheduleYear } from '../data/trainingPlanSchedule';
 
 interface DirectionGroup {
   directionKey: string;
@@ -72,6 +72,19 @@ const TrainingPlan: React.FC = () => {
   const [viewDoc, setViewDoc] = useState<string | null>(null);
   const [expandedYear, setExpandedYear] = useState<string | null>(null);
   const [expandedMonth, setExpandedMonth] = useState<string | null>(null);
+  const [scheduleData, setScheduleData] = useState<TrainingPlanScheduleYear[]>(TRAINING_PLAN_SCHEDULE);
+
+  useEffect(() => {
+    let active = true;
+    backend.getTrainingPlanSchedule().then((data) => {
+      if (active && Array.isArray(data) && data.length > 0) {
+        setScheduleData(data);
+      }
+    }).catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const executeSearch = async (term: string, region: string) => {
     const trimmed = term.trim();
@@ -205,7 +218,7 @@ const TrainingPlan: React.FC = () => {
                 <Calendar className="text-blue-700" size={22} /> {t('training_plan.schedule_title')}
               </h2>
               <div className="space-y-4">
-                {TRAINING_PLAN_SCHEDULE.map((yearItem) => {
+                {scheduleData.map((yearItem) => {
                   const isYearOpen = expandedYear === yearItem.year;
                   return (
                     <div
@@ -299,7 +312,9 @@ const TrainingPlan: React.FC = () => {
                                       <div key={group.directionKey}>
                                         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
                                           <h4 className="text-sm sm:text-base font-bold text-blue-900">
-                                            {t(`training_plan.directions.${group.directionKey}`, group.courseNameUz)}
+                                            {group.directionKey.startsWith('custom:')
+                                              ? group.courseNameUz
+                                              : t(`training_plan.directions.${group.directionKey}`, group.courseNameUz)}
                                           </h4>
                                           <span className="rounded-md border border-blue-200/80 bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-800">
                                             {t('training_plan.trainees_count', { count: group.items.length })}
@@ -326,7 +341,9 @@ const TrainingPlan: React.FC = () => {
                                               </div>
                                               <div className="shrink-0 pl-10 sm:pl-0">
                                                 <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700">
-                                                  {t(`training_plan.regions.${trainee.regionKey}`, trainee.regionUz)}
+                                                  {trainee.regionKey
+                                                    ? t(`training_plan.regions.${trainee.regionKey}`, trainee.regionUz)
+                                                    : (trainee.regionUz || '-')}
                                                 </span>
                                               </div>
                                             </div>

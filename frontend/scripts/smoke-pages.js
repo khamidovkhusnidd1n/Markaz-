@@ -22,7 +22,7 @@ console.log('Departments, courses, certificate and training plan page render che
   b.onResolve({filter: /services\/backend$/}, () => ({path: 'backend', namespace: 'fixtures'}));
   b.onLoad({filter: /.*/, namespace: 'fixtures'}, ({path}) => ({contents:
     path === 'context' ? 'export const useApp = () => (' + JSON.stringify(context) + ');' :
-    path === 'backend' ? 'export const BackendAPI = { searchTrainingPlan: async () => [] }; export const backend = BackendAPI;' :
+    path === 'backend' ? 'export const BackendAPI = { searchTrainingPlan: async () => [], getTrainingPlanSchedule: async () => [] }; export const backend = BackendAPI;' :
     'export const useTranslation = () => ({t: key => key, i18n: {language: "uz"}});'
   }));
 }}]});

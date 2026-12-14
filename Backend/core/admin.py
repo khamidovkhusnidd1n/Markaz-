@@ -477,18 +477,104 @@ class ListenerAdmin(admin.ModelAdmin):
         return response
 
 
+from django.core.cache import caches
+from django.utils.safestring import mark_safe
+
 from .models import TrainingPlanRecord
+from .training_plan_utils import (
+    MONTH_CHOICES,
+    MONTH_LABEL_MAP,
+    REGION_CHOICES,
+    STANDARD_DIRECTIONS,
+    parse_training_plan_excel,
+)
+
+
+class TrainingPlanRecordAdminForm(forms.ModelForm):
+    plan_year = forms.IntegerField(
+        initial=2028,
+        min_value=2020,
+        max_value=2100,
+        label="Reja yili",
+        help_text="Masalan: 2027, 2028, 2029",
+    )
+    plan_month = forms.ChoiceField(
+        choices=[('', '--- Oyni tanlang ---')] + list(MONTH_CHOICES),
+        required=True,
+        label="Oy",
+    )
+
+    class Meta:
+        model = TrainingPlanRecord
+        fields = [
+            'plan_year', 'plan_month', 'order', 'is_active',
+            'full_name', 'region', 'workplace', 'course_name', 'status',
+        ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['region'].widget.attrs['list'] = 'id_tp_region_list'
+        region_opts = ''.join(f'<option value="{label}">' for _, label in REGION_CHOICES)
+        self.fields['region'].help_text = mark_safe(
+            f'Ro\'yxatdan tanlang yoki yozing.<datalist id="id_tp_region_list">{region_opts}</datalist>'
+        )
+        self.fields['course_name'].widget.attrs['list'] = 'id_tp_course_list'
+        course_opts = ''.join(f'<option value="{label}">' for _, label in STANDARD_DIRECTIONS)
+        self.fields['course_name'].help_text = mark_safe(
+            f'Ro\'yxatdan tanlang yoki yangi yo\'nalish kiriting.<datalist id="id_tp_course_list">{course_opts}</datalist>'
+        )
+
+
+class TrainingPlanExcelImportForm(forms.Form):
+    plan_year = forms.IntegerField(
+        initial=2028,
+        min_value=2020,
+        max_value=2100,
+        label="Reja yili",
+        help_text="Masalan: 2028",
+        widget=forms.NumberInput(attrs={'style': 'width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;'}),
+    )
+    import_mode = forms.ChoiceField(
+        choices=[
+            ('append', "Mavjud ro'yxatga qo'shish"),
+            ('replace_year', "Shu yilgi ro'yxatni to'liq yangilash (eskisini o'chirib yozish)"),
+        ],
+        initial='append',
+        label="Yuklash tartibi",
+        widget=forms.Select(attrs={'style': 'width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;'}),
+    )
+    force_year = forms.BooleanField(
+        required=False,
+        initial=True,
+        label="Barcha qatorlarga yuqoridagi yilni qo'llash",
+        help_text="Belgilansa, Excel fayl ichida boshqa yil ko'rsatilgan bo'lsa ham tanlangan yil saqlanadi.",
+    )
+    excel_file = forms.FileField(label="Excel fayl (.xlsx)")
+
 
 @admin.register(TrainingPlanRecord)
 class TrainingPlanRecordAdmin(admin.ModelAdmin):
-    """Admin configuration for TrainingPlanRecord with bulk import."""
-    list_display = ['full_name', 'region', 'workplace', 'course_name', 'last_training_date', 'status']
-    search_fields = ['full_name', 'region', 'workplace', 'course_name']
-    ordering = ['-created_at']
+    """Admin configuration for TrainingPlanRecord with multi-year Excel import/export."""
+    form = TrainingPlanRecordAdminForm
+    list_display = ['full_name', 'plan_year', 'plan_month', 'course_name', 'region', 'workplace', 'order', 'is_active']
+    list_filter = ['plan_year', 'plan_month', 'is_active', 'region', 'course_name']
+    list_editable = ['order', 'is_active']
+    search_fields = ['full_name', 'region', 'workplace', 'course_name', 'last_training_date']
+    ordering = ['-plan_year', 'order', 'id']
+    fieldsets = (
+        ("Reja davri (Yil va oy)", {
+            'fields': ('plan_year', 'plan_month', 'order', 'is_active'),
+        }),
+        ("Tinglovchi ma'lumotlari", {
+            'fields': ('full_name', 'region', 'workplace', 'course_name', 'status'),
+        }),
+    )
 
-    # We reuse the listener_change_list template for import/export buttons
-    # You might want to create a specific template if labels differ, but it uses the same excel import logic.
     change_list_template = "admin/trainingplan_change_list.html"
+
+    def delete_queryset(self, request, queryset):
+        super().delete_queryset(request, queryset)
+        caches['content'].clear()
 
     def get_urls(self):
         urls = super().get_urls()
@@ -501,87 +587,76 @@ class TrainingPlanRecordAdmin(admin.ModelAdmin):
 
     def import_excel(self, request):
         if request.method == 'POST':
-            form = ExcelImportForm(request.POST, request.FILES)
+            form = TrainingPlanExcelImportForm(request.POST, request.FILES)
             if form.is_valid():
-                excel_file = request.FILES['excel_file']
+                plan_year = form.cleaned_data['plan_year']
+                import_mode = form.cleaned_data['import_mode']
+                force_year = form.cleaned_data['force_year']
+                excel_file = form.cleaned_data['excel_file']
                 try:
-                    df = pd.read_excel(BytesIO(excel_file.read()), dtype=str)
-                    
-                    # Columns to look for
-                    mapping = {
-                        'f.i.sh': 'full_name',
-                        'fish': 'full_name',
-                        'f.i.sh.': 'full_name',
-                        'ism familiya': 'full_name',
-                        'viloyat': 'region',
-                        'hudud': 'region',
-                        'ish joyi': 'workplace',
-                        'yo\'nalish': 'course_name',
-                        'kurs': 'course_name',
-                        'muddat': 'last_training_date',
-                        'o\'qish muddati': 'last_training_date',
-                        'holati': 'status'
-                    }
-                    
-                    actual_mapping = {}
-                    unmapped = []
-                    for col in df.columns:
-                        normalized_col = str(col).lower().strip()
-                        matched = False
-                        for key, field in mapping.items():
-                            if key in normalized_col:
-                                actual_mapping[col] = field
-                                matched = True
-                                break
-                        if not matched:
-                            unmapped.append(col)
-                    
-                    if not actual_mapping or 'full_name' not in actual_mapping.values():
-                        messages.error(request, f"Xato: Ustunlar topilmadi. 'F.I.SH' ustuni bo'lishi shart. Topilgan ustunlar: {list(df.columns)}")
+                    parsed_records = parse_training_plan_excel(
+                        excel_file.read(),
+                        target_year=plan_year,
+                        force_year=force_year,
+                    )
+                    if not parsed_records:
+                        messages.error(request, "Excel fayldan birorta ham tinglovchi qatori topilmadi.")
                         return redirect('..')
-                        
-                    created_count = 0
-                    skipped_count = 0
-                    
-                    for idx, row in df.iterrows():
-                        record_data = {}
-                        for excel_col, model_field in actual_mapping.items():
-                            value = row[excel_col]
-                            if pd.notna(value) and str(value).strip().lower() != 'nan':
-                                record_data[model_field] = str(value).strip()
-                        
-                        if not record_data.get('full_name'):
-                            skipped_count += 1
-                            continue
-                            
-                        TrainingPlanRecord.objects.create(**record_data)
-                        created_count += 1
-                        
-                    msg = f"Muvaffaqiyat! {created_count} ta reja kiritildi."
-                    if skipped_count > 0:
-                        msg += f" {skipped_count} ta qator o'tkazib yuborildi."
-                    messages.success(request, msg)
-                    
+
+                    with transaction.atomic():
+                        if import_mode == 'replace_year':
+                            TrainingPlanRecord.objects.filter(plan_year=plan_year).delete()
+
+                        objs = [
+                            TrainingPlanRecord(
+                                plan_year=rec['plan_year'],
+                                plan_month=rec['plan_month'],
+                                order=rec['order'],
+                                is_active=True,
+                                full_name=rec['full_name'],
+                                region=rec['region'],
+                                workplace=rec['workplace'],
+                                course_name=rec['course_name'],
+                                last_training_date=f"{rec['plan_year']}-yil {MONTH_LABEL_MAP.get(rec['plan_month'], rec['plan_month'].capitalize())}",
+                                status=rec['status'],
+                            )
+                            for rec in parsed_records
+                        ]
+                        TrainingPlanRecord.objects.bulk_create(objs)
+
+                    caches['content'].clear()
+                    years_summary = ', '.join(str(y) for y in sorted({r['plan_year'] for r in parsed_records}))
+                    messages.success(
+                        request,
+                        f"Muvaffaqiyat! {len(parsed_records)} ta tinglovchi ({years_summary}-yil) malaka oshirish rejasiga yuklandi."
+                    )
+                    return redirect('..')
                 except Exception as e:
                     messages.error(request, f"Xatolik yuz berdi: {str(e)}")
-                    
-            return redirect('..')
-            
-        return render(request, "admin/excel_import.html", {
-            "form": ExcelImportForm(),
+        else:
+            form = TrainingPlanExcelImportForm()
+
+        return render(request, "admin/trainingplan_excel_import.html", {
+            "form": form,
             "opts": self.model._meta,
-            "title": "Excel fayl orqali malaka oshirish rejasini yuklash"
+            "title": "Malaka oshirish rejasini Excel orqali yuklash",
         })
 
     def export_excel(self, request):
         queryset = TrainingPlanRecord.objects.all()
+        year_param = (request.GET.get('plan_year') or '').strip()
+        if year_param.isdigit():
+            queryset = queryset.filter(plan_year=int(year_param))
+
         data = []
         for record in queryset:
             data.append({
+                'Yil': record.plan_year or '',
+                'Oy': MONTH_LABEL_MAP.get(record.plan_month, record.plan_month),
+                "Yo'nalish": record.course_name,
                 'F.I.SH': record.full_name,
                 'Viloyat': record.region,
                 'Ish joyi': record.workplace,
-                'Kurs nomi': record.course_name,
                 'Muddat': record.last_training_date,
                 'Holati': record.status,
             })
@@ -593,12 +668,13 @@ class TrainingPlanRecordAdmin(admin.ModelAdmin):
 
     def download_template(self, request):
         df = pd.DataFrame({
-            'F.I.SH': ['Eshmatov Toshmat'],
-            'Viloyat': ['Toshkent shahri'],
-            'Ish joyi': ['Toshkent shahar 1-maktab'],
-            'Kurs nomi (Yo\'nalish)': ['Amaliy san\'at'],
-            'Muddat': ['2026-03-31'],
-            'Holati': ['Rejalashtirilgan']
+            'Yil': [2028, 2028],
+            'Oy': ['Yanvar', 'Fevral'],
+            "Yo'nalish": ["Tasviriy san'at (turlari bo'yicha)", "Dizayn (turlari bo'yicha)"],
+            'F.I.SH': ['Eshmatov Toshmat', 'Karimova Malika'],
+            'Viloyat': ['Toshkent shahri', 'Samarqand viloyati'],
+            'Ish joyi': ['Toshkent shahar 1-son BMSM', "Samarqand ixtisoslashtirilgan san'at maktabi"],
+            'Holati': ['Rejalashtirilgan', 'Rejalashtirilgan'],
         })
         response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
         response['Content-Disposition'] = 'attachment; filename="malaka_oshirish_rejasi_shablon.xlsx"'

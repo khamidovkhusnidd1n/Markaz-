@@ -4,17 +4,17 @@
 {% block object-tools-items %}
 <li>
     <a href="{% url 'admin:trainingplan_import_excel' %}" class="addlink" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 8px; padding: 8px 16px;">
-        Excel Import
+        Excel orqali yuklash (Yillar bo'yicha)
     </a>
 </li>
 <li>
     <a href="{% url 'admin:trainingplan_export_excel' %}" class="addlink" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); border-radius: 8px; padding: 8px 16px;">
-        Excel Export
+        Excel yuklab olish
     </a>
 </li>
 <li>
     <a href="{% url 'admin:trainingplan_download_template' %}" class="addlink" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); border-radius: 8px; padding: 8px 16px;">
-        Shablon yuklash
+        Shablon yuklash (.xlsx)
     </a>
 </li>
 {{ block.super }}

@@ -9,6 +9,16 @@ from django.utils import timezone
 from django.core.validators import MinValueValidator, MaxValueValidator, FileExtensionValidator
 from core.validators import validate_safe_upload
 from core.storage import PrivateApplicationStorage
+from .training_plan_utils import (
+    MONTH_CHOICES,
+    MONTH_LABEL_MAP,
+    clean_person_name,
+    clean_workplace_text,
+    normalize_direction,
+    normalize_region,
+    parse_year_and_month,
+)
+from .uzbek_alphabet import to_new_uzbek_alphabet
 
 
 def generate_unique_filename(instance, filename):
@@ -530,6 +540,17 @@ class Listener(BaseModel):
 
 class TrainingPlanRecord(BaseModel):
     """Malaka oshirish rejasi (yillik reja) modeli"""
+    plan_year = models.PositiveIntegerField(null=True, blank=True, db_index=True, verbose_name="Reja yili")
+    plan_month = models.CharField(
+        max_length=20,
+        choices=MONTH_CHOICES,
+        blank=True,
+        default='',
+        db_index=True,
+        verbose_name="Oy",
+    )
+    order = models.PositiveIntegerField(default=0, verbose_name="Tartib")
+    is_active = models.BooleanField(default=True, verbose_name="Faol (Saytda ko'rsatish)")
     full_name = models.CharField(max_length=300, verbose_name="F.I.SH")
     region = models.CharField(max_length=200, blank=True, default='', verbose_name="Viloyat")
     workplace = models.CharField(max_length=500, blank=True, default='', verbose_name="Ish joyi")
@@ -540,10 +561,44 @@ class TrainingPlanRecord(BaseModel):
     class Meta:
         verbose_name = "Malaka oshirish rejasi (Tinglovchi)"
         verbose_name_plural = "Malaka oshirish rejasi"
-        ordering = ['-created_at']
+        ordering = ['-plan_year', 'order', 'id']
+
+    def save(self, *args, **kwargs):
+        self.full_name = clean_person_name(self.full_name)
+        self.workplace = clean_workplace_text(self.workplace)
+        if self.region:
+            self.region = normalize_region(self.region)[1]
+        if self.course_name:
+            self.course_name = normalize_direction(self.course_name)[1]
+        self.status = (
+            to_new_uzbek_alphabet(self.status.strip())
+            if self.status and self.status.strip()
+            else 'Rejalaştirilgan'
+        )
+
+        if (not self.plan_year or not self.plan_month) and self.last_training_date:
+            parsed_year, parsed_month = parse_year_and_month(
+                self.last_training_date,
+                default_year=self.plan_year,
+            )
+            if not self.plan_year and parsed_year:
+                self.plan_year = parsed_year
+            if not self.plan_month and parsed_month:
+                self.plan_month = parsed_month
+
+        if self.plan_year and self.plan_month:
+            month_label = MONTH_LABEL_MAP.get(self.plan_month, self.plan_month.capitalize())
+            self.last_training_date = f"{self.plan_year}-yil {month_label}"
+
+        super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.full_name} - {self.course_name}"
+        period = (
+            f"{self.plan_year}-yil {MONTH_LABEL_MAP.get(self.plan_month, self.plan_month)}"
+            if self.plan_year and self.plan_month
+            else (self.last_training_date or '')
+        )
+        return f"{self.full_name} - {self.course_name} ({period})" if period else f"{self.full_name} - {self.course_name}"
 
 
 class Teacher(BaseModel):

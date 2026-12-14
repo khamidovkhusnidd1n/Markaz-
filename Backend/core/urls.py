@@ -47,6 +47,7 @@ urlpatterns = [
     path('department-posts/<int:pk>/view/', views.increment_department_post_view, name='views.increment_department_post_view'),
     path('projects/<int:pk>/vote/', views.increment_project_vote, name='views.increment_project_vote'),
     path('training-plan/search/', views.search_training_plan, name='training-plan-search'),
+    path('training-plan/schedule/', views.get_training_plan_schedule, name='training-plan-schedule'),
     # Router URLs
     path('', include(router.urls)),
 
