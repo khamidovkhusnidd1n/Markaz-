@@ -27,6 +27,7 @@ import {
   Teacher,
 } from '../types';
 import { INITIAL_STATS } from '../constants';
+import { searchLocalTrainingPlan } from '../data/trainingPlanSchedule';
 
 const API_URL_CACHE_KEY = 'working_api_base_url_v2';
 
@@ -1078,19 +1079,23 @@ export const BackendAPI = {
   },
 
   async searchTrainingPlan(query: string, region?: string): Promise<TrainingPlanItem[]> {
-    const params = new URLSearchParams();
-    if (query) params.set('q', query.trim());
-    if (region && region !== 'Barçasi') params.set('region', region.trim());
-    const res = await apiRequest<any[]>(`/training-plan/search/?${params.toString()}`);
-    return (Array.isArray(res) ? res : []).map((item: any) => ({
-      id: String(item.id),
-      fullName: item.full_name || '',
-    region: item.region || '',
-      workplace: item.workplace || '',
-      courseName: item.course_name || '',
-      lastTrainingDate: item.last_training_date || '',
-      status: item.status || '',
-    }));
+    try {
+      const params = new URLSearchParams();
+      if (query) params.set('q', query.trim());
+      if (region && region !== 'Barçasi') params.set('region', region.trim());
+      const res = await apiRequest<any[]>(`/training-plan/search/?${params.toString()}`);
+      return (Array.isArray(res) ? res : []).map((item: any) => ({
+        id: String(item.id),
+        fullName: item.full_name || '',
+        region: item.region || '',
+        workplace: item.workplace || '',
+        courseName: item.course_name || '',
+        lastTrainingDate: item.last_training_date || '',
+        status: item.status || '',
+      }));
+    } catch {
+      return searchLocalTrainingPlan(query, region);
+    }
   },
 
   async createTeacher(payload: { full_name: string; position: string; degree: string; title: string; awards?: string; order: number; photo?: File | null }) {

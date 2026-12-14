@@ -455,7 +455,36 @@
       "fergana": "Fergana region",
       "karakalpakstan": "Republic of Karakalpakstan"
     },
-    "min_chars": "Please enter at least 3 characters to search"
+    "min_chars": "Please enter at least 3 characters to search",
+    "schedule_title": "Skills upgrade plan (by years and months)",
+    "year_item": "{{year}} skills upgrade plan",
+    "months_count": "{{count}} months",
+    "trainees_count": "{{count}} trainees",
+    "col_number": "#",
+    "col_direction": "Direction",
+    "months": {
+      "yanvar": "January",
+      "fevral": "February",
+      "mart": "March",
+      "aprel": "April",
+      "may": "May",
+      "iyun": "June",
+      "iyul": "July",
+      "avgust": "August",
+      "sentabr": "September",
+      "oktabr": "October",
+      "noyabr": "November",
+      "dekabr": "December"
+    },
+    "directions": {
+      "fine_arts": "Fine Arts (by types)",
+      "design": "Design (by types)",
+      "applied_arts": "Applied Arts (by types)",
+      "graphics": "Graphics (by types)",
+      "art_history": "Art Studies (by types)",
+      "sculpture": "Sculpture (by types)",
+      "museology": "Museology (by types)"
+    }
   },
   "virtual_reception": {
     "badge": "Reception",

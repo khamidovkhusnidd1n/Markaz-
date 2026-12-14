@@ -455,7 +455,36 @@
       "fergana": "Farğona viloyati",
       "karakalpakstan": "Qoraqalpoğiston Respublikasi"
     },
-    "min_chars": "Qidiruv uçun kamida 3 ta belgi kiriting"
+    "min_chars": "Qidiruv uçun kamida 3 ta belgi kiriting",
+    "schedule_title": "Malaka oşiriş rejasi (yillar va oylar kesimida)",
+    "year_item": "{{year}}-yil malaka oşiriş rejasi",
+    "months_count": "{{count}} oy",
+    "trainees_count": "{{count}} nafar",
+    "col_number": "№",
+    "col_direction": "Yönaliş",
+    "months": {
+      "yanvar": "Yanvar",
+      "fevral": "Fevral",
+      "mart": "Mart",
+      "aprel": "Aprel",
+      "may": "May",
+      "iyun": "Iyun",
+      "iyul": "Iyul",
+      "avgust": "Avgust",
+      "sentabr": "Sentabr",
+      "oktabr": "Oktabr",
+      "noyabr": "Noyabr",
+      "dekabr": "Dekabr"
+    },
+    "directions": {
+      "fine_arts": "Tasviriy san'at (turlari böyiça)",
+      "design": "Dizayn (turlari böyiça)",
+      "applied_arts": "Amaliy san'at (turlari böyiça)",
+      "graphics": "Grafika (turlari böyiça)",
+      "art_history": "San'atşunoslik (turlari böyiça)",
+      "sculpture": "Haykaltaroşlik (turlari böyiça)",
+      "museology": "Muzeyşunoslik (turlari böyiça)"
+    }
   },
   "virtual_reception": {
     "badge": "Qabul",

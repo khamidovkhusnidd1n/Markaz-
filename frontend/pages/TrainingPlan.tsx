@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
-import { ArrowLeft, Download, Info, Search, Eye, FileText } from 'lucide-react';
+import { ArrowLeft, Info, Search, Eye, FileText, ChevronDown, ChevronRight, Calendar } from 'lucide-react';
 import DocumentViewer from '../components/DocumentViewer';
 import { useApp } from '../context/AppContext';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../services/dateUtils';
 import { backend } from '../services/backend';
 import { TrainingPlanItem } from '../types';
+import { toNewUzbekAlphabet } from '../utils';
+import { TRAINING_PLAN_SCHEDULE } from '../data/trainingPlanSchedule';
 
 const UZ_REGIONS = [
   { value: "Barçasi", key: "all" },
@@ -41,6 +43,8 @@ const TrainingPlan: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [viewDoc, setViewDoc] = useState<string | null>(null);
+  const [expandedYear, setExpandedYear] = useState<string | null>(null);
+  const [expandedMonth, setExpandedMonth] = useState<string | null>(null);
 
   const executeSearch = async (term: string, region: string) => {
     const trimmed = term.trim();
@@ -147,7 +151,7 @@ const TrainingPlan: React.FC = () => {
                             <td className="px-4 py-4 font-medium text-gray-900">{item.fullName}</td>
                             <td className="px-4 py-4 text-gray-600">
                               {(() => {
-                                const foundReg = UZ_REGIONS.find(r => r.value === item.region);
+                                const foundReg = UZ_REGIONS.find(r => toNewUzbekAlphabet(r.value) === toNewUzbekAlphabet(item.region));
                                 return foundReg ? t(`training_plan.regions.${foundReg.key}`, item.region) : (item.region || '-');
                               })()}
                             </td>
@@ -167,6 +171,108 @@ const TrainingPlan: React.FC = () => {
                   )}
                 </div>
               )}
+            </section>
+
+            <section className="rounded-2xl bg-white p-6 sm:p-8 shadow-xs border border-slate-200">
+              <h2 className="mb-5 flex items-center gap-2.5 text-xl sm:text-2xl font-bold text-blue-900">
+                <Calendar className="text-blue-700" size={22} /> {t('training_plan.schedule_title')}
+              </h2>
+              <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 overflow-hidden">
+                {TRAINING_PLAN_SCHEDULE.map((yearItem) => {
+                  const isYearOpen = expandedYear === yearItem.year;
+                  return (
+                    <div key={yearItem.year}>
+                      <button
+                        type="button"
+                        aria-expanded={isYearOpen}
+                        onClick={() => {
+                          setExpandedYear(isYearOpen ? null : yearItem.year);
+                          setExpandedMonth(null);
+                        }}
+                        className="flex w-full items-center justify-between px-5 py-4 text-left transition-colors hover:bg-slate-50"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          {isYearOpen ? (
+                            <ChevronDown className="text-blue-800 shrink-0" size={18} />
+                          ) : (
+                            <ChevronRight className="text-blue-800 shrink-0" size={18} />
+                          )}
+                          <span className="text-base sm:text-lg font-bold text-slate-900">
+                            {t('training_plan.year_item', { year: yearItem.year })}
+                          </span>
+                        </span>
+                        <span className="text-xs sm:text-sm font-medium text-slate-500 whitespace-nowrap ml-4">
+                          {t('training_plan.months_count', { count: yearItem.months.length })} · {t('training_plan.trainees_count', { count: yearItem.totalCount })}
+                        </span>
+                      </button>
+
+                      {isYearOpen && (
+                        <div className="divide-y divide-slate-200/80 border-t border-slate-200 bg-slate-50/50">
+                          {yearItem.months.map((month) => {
+                            const monthCompositeKey = `${yearItem.year}-${month.key}`;
+                            const isMonthOpen = expandedMonth === monthCompositeKey;
+                            return (
+                              <div key={month.key}>
+                                <button
+                                  type="button"
+                                  aria-expanded={isMonthOpen}
+                                  onClick={() => setExpandedMonth(isMonthOpen ? null : monthCompositeKey)}
+                                  className="flex w-full items-center justify-between pl-8 pr-5 py-3.5 text-left transition-colors hover:bg-blue-50/60"
+                                >
+                                  <span className="flex items-center gap-2">
+                                    {isMonthOpen ? (
+                                      <ChevronDown className="text-blue-700 shrink-0" size={16} />
+                                    ) : (
+                                      <ChevronRight className="text-slate-400 shrink-0" size={16} />
+                                    )}
+                                    <span className="text-sm sm:text-base font-semibold text-slate-800">
+                                      {t(`training_plan.months.${month.key}`, month.labelUz)}
+                                    </span>
+                                  </span>
+                                  <span className="text-xs sm:text-sm text-slate-500 whitespace-nowrap ml-4">
+                                    {t('training_plan.trainees_count', { count: month.trainees.length })}
+                                  </span>
+                                </button>
+
+                                {isMonthOpen && (
+                                  <div className="border-t border-slate-200 bg-white px-4 sm:px-6 py-4 overflow-x-auto">
+                                    <table className="w-full text-left text-sm">
+                                      <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                                        <tr>
+                                          <th className="border-b px-3 py-2.5">{t('training_plan.col_number')}</th>
+                                          <th className="border-b px-3 py-2.5">{t('training_plan.col_name')}</th>
+                                          <th className="border-b px-3 py-2.5">{t('training_plan.col_region')}</th>
+                                          <th className="border-b px-3 py-2.5">{t('training_plan.col_workplace')}</th>
+                                          <th className="border-b px-3 py-2.5">{t('training_plan.col_direction')}</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody className="divide-y divide-slate-100">
+                                        {month.trainees.map((trainee, idx) => (
+                                          <tr key={trainee.id} className="transition-colors hover:bg-slate-50">
+                                            <td className="px-3 py-2.5 text-slate-500">{idx + 1}</td>
+                                            <td className="px-3 py-2.5 font-medium text-slate-900">{trainee.fullName}</td>
+                                            <td className="px-3 py-2.5 text-slate-600">
+                                              {t(`training_plan.regions.${trainee.regionKey}`, trainee.regionUz)}
+                                            </td>
+                                            <td className="px-3 py-2.5 text-slate-600">{trainee.workplace}</td>
+                                            <td className="px-3 py-2.5 text-slate-600">
+                                              {t(`training_plan.directions.${trainee.directionKey}`, trainee.courseNameUz)}
+                                            </td>
+                                          </tr>
+                                        ))}
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </section>
 
             <section className="rounded-2xl border bg-white p-8 shadow-sm">

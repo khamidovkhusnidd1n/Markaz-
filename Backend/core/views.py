@@ -20,6 +20,7 @@ from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .client_ip import get_client_ip
+from .uzbek_alphabet import to_new_uzbek_alphabet
 
 from .models import (
     News, NewsImage, NewsCategory, GalleryItem, GalleryImage, ArtGalleryItem, Appeal, Application, Listener, TrainingPlanRecord, Teacher, Personnel,
@@ -1438,6 +1439,31 @@ class TrainingPlanSearchThrottle(AnonRateThrottle):
     scope = 'training_plan_search'
 
 
+def _to_classic_uzbek_latin(text: str) -> str:
+    return (
+        text.replace('Ö', "O'")
+        .replace('ö', "o'")
+        .replace('Ğ', "G'")
+        .replace('ğ', "g'")
+        .replace('Ş', 'Sh')
+        .replace('ş', 'sh')
+        .replace('Ç', 'Ch')
+        .replace('ç', 'ch')
+    )
+
+
+def _uzbek_query_variants(text: str):
+    base = {text, to_new_uzbek_alphabet(text), _to_classic_uzbek_latin(text)}
+    expanded = set()
+    for item in base:
+        if item:
+            expanded.add(item)
+            expanded.add(item.lower())
+            expanded.add(item.capitalize())
+            expanded.add(item.title())
+    return expanded
+
+
 @api_view(['GET'])
 @permission_classes([permissions.AllowAny])
 @throttle_classes([TrainingPlanSearchThrottle])
@@ -1456,16 +1482,21 @@ def search_training_plan(request):
         )
 
     qs = TrainingPlanRecord.objects.all()
-    q_filter = (
-        Q(full_name__icontains=query) |
-        Q(workplace__icontains=query) |
-        Q(course_name__icontains=query) |
-        Q(last_training_date__icontains=query)
-    )
+    q_filter = Q()
+    for variant in _uzbek_query_variants(query):
+        q_filter |= (
+            Q(full_name__icontains=variant) |
+            Q(workplace__icontains=variant) |
+            Q(course_name__icontains=variant) |
+            Q(last_training_date__icontains=variant)
+        )
     qs = qs.filter(q_filter)
 
-    if region and region.lower() != 'barchasi':
-        qs = qs.filter(region__icontains=region)
+    if region and region.lower() not in ('barchasi', 'barçasi'):
+        reg_filter = Q()
+        for reg_variant in _uzbek_query_variants(region):
+            reg_filter |= Q(region__icontains=reg_variant)
+        qs = qs.filter(reg_filter)
 
     results = qs.order_by('-created_at')[:20]
     serializer = TrainingPlanRecordSerializer(results, many=True, context={'request': request})
