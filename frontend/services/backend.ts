@@ -667,7 +667,9 @@ export const ALL_PUBLIC_SECTIONS = [
 ] as const;
 
 export function getSectionsForPath(pathname?: string): string[] {
-  const raw = pathname ?? (typeof window !== 'undefined' ? window.location.hash.replace(/^#/, '') : '/');
+  const raw = pathname ?? (typeof window !== 'undefined'
+    ? (window.location.hash.startsWith('#/') ? window.location.hash.slice(1) : window.location.pathname)
+    : '/');
   const clean = raw.split(/[?#]/)[0];
   const route = clean.split('/').filter(Boolean)[0] || 'home';
   const sections: Record<string, string[]> = {

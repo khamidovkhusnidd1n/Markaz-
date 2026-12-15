@@ -1379,7 +1379,7 @@ def share_news_preview(request, pk):
     if first_image and first_image.image:
         image_url = escape(request.build_absolute_uri(first_image.image.url))
         
-    frontend_url = escape(f"https://uzbamalaka.uz/#/news?id={pk}")
+    frontend_url = escape(f"https://uzbamalaka.uz/news?id={pk}")
     
     html = f"""
     <!DOCTYPE html>
@@ -1416,7 +1416,7 @@ def share_journal_preview(request, pk):
     if issue.thumbnail:
         image_url = escape(request.build_absolute_uri(issue.thumbnail.url))
         
-    frontend_url = escape(f"https://uzbamalaka.uz/#/journal?id={pk}")
+    frontend_url = escape(f"https://uzbamalaka.uz/journal?id={pk}")
     
     html = f"""
     <!DOCTYPE html>

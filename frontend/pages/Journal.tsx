@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Eye, Share2, Download } from 'lucide-react';
 import DocumentViewer from '../components/DocumentViewer';
 import { useApp } from '../context/AppContext';
@@ -226,6 +227,7 @@ const Journal: React.FC = () => {
   const { t, i18n } = useTranslation();
   const { journalIssues, journalSettings } = useApp();
   const [viewDoc, setViewDoc] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [boardTab, setBoardTab] = useState<'editorial' | 'council'>('editorial');
   const [selectedYear, setSelectedYear] = useState<string>('all');
 
@@ -284,15 +286,14 @@ const Journal: React.FC = () => {
   const lang = (i18n.language || 'uz').substring(0, 2);
 
   React.useEffect(() => {
-    const params = new URLSearchParams(window.location.hash.split('?')[1]);
-    const id = params.get('id');
+    const id = searchParams.get('id');
     if (id && journalIssues.length > 0) {
       const issue = journalIssues.find(i => i.id.toString() === id);
       if (issue) {
         setViewDoc(issue.pdfUrl);
       }
     }
-  }, [journalIssues]);
+  }, [journalIssues, searchParams]);
 
   const handleShare = (issueId: number) => {
     const shareUrl = `https://uzbamalaka.uz/api/s/journal/${issueId}/`;
@@ -406,7 +407,7 @@ const Journal: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-3 mt-2">
                     <button onClick={() => {
                       setViewDoc(issue.pdfUrl);
-                      window.location.hash = `#/journal?id=${issue.id}`;
+                      setSearchParams({ id: String(issue.id) });
                     }} className="flex items-center gap-1 text-sm font-bold text-blue-600 hover:underline"><Eye size={14} /> {t('common.view')}</button>
                     <a href={issue.pdfUrl} target="_blank" rel="noopener noreferrer" download className="flex items-center gap-1 text-sm font-bold text-slate-600 hover:text-blue-600 hover:underline"><Download size={14} /> {t('common.download')}</a>
                     <button onClick={(e) => { e.stopPropagation(); handleShare(Number(issue.id)); }} className="flex items-center gap-1 text-sm font-bold text-slate-500 hover:text-blue-600 hover:underline"><Share2 size={14} /> {t('common.share')}</button>
@@ -517,7 +518,9 @@ const Journal: React.FC = () => {
       </div>
       {viewDoc && <DocumentViewer url={viewDoc} onClose={() => {
         setViewDoc(null);
-        window.location.hash = '#/journal';
+        if (searchParams.has('id')) {
+          setSearchParams({});
+        }
       }} />}
     </div>
   );

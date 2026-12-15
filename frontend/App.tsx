@@ -1,5 +1,5 @@
 import React from 'react';
-import { HashRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { Layout } from './components/Layout';
 import { useTranslation } from 'react-i18next';
@@ -41,6 +41,16 @@ const DjangoAdminRedirect: React.FC = () => {
   );
 };
 
+const LegacyHashRedirect: React.FC = () => {
+  const navigate = useNavigate();
+  React.useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#/')) {
+      navigate(window.location.hash.slice(1), { replace: true });
+    }
+  }, [navigate]);
+  return null;
+};
+
 const ScrollToTopOnNavigate: React.FC = () => {
   const { pathname, search } = useLocation();
   React.useEffect(() => {
@@ -54,7 +64,8 @@ const ScrollToTopOnNavigate: React.FC = () => {
 const App: React.FC = () => {
   const { t } = useTranslation();
   return (
-    <HashRouter>
+    <BrowserRouter>
+      <LegacyHashRedirect />
       <AppProvider>
         <ScrollToTopOnNavigate />
         <Layout>
@@ -97,7 +108,7 @@ const App: React.FC = () => {
           </Routes>
         </Layout>
       </AppProvider>
-    </HashRouter>
+    </BrowserRouter>
   );
 };
 
