@@ -37,6 +37,21 @@ function groupTraineesByDirection(trainees: TrainingPlanScheduleTrainee[]): Dire
   return groups;
 }
 
+const CALENDAR_MONTHS = [
+  { key: 'yanvar', num: '01', fallback: 'Yanvar' },
+  { key: 'fevral', num: '02', fallback: 'Fevral' },
+  { key: 'mart', num: '03', fallback: 'Mart' },
+  { key: 'aprel', num: '04', fallback: 'Aprel' },
+  { key: 'may', num: '05', fallback: 'May' },
+  { key: 'iyun', num: '06', fallback: 'Iyun' },
+  { key: 'iyul', num: '07', fallback: 'Iyul' },
+  { key: 'avgust', num: '08', fallback: 'Avgust' },
+  { key: 'sentabr', num: '09', fallback: 'Sentabr' },
+  { key: 'oktabr', num: '10', fallback: 'Oktabr' },
+  { key: 'noyabr', num: '11', fallback: 'Noyabr' },
+  { key: 'dekabr', num: '12', fallback: 'Dekabr' },
+];
+
 const UZ_REGIONS = [
   { value: "Barçasi", key: "all" },
   { value: "Toshkent shahri", key: "tashkent_city" },
@@ -72,6 +87,7 @@ const TrainingPlan: React.FC = () => {
   const [viewDoc, setViewDoc] = useState<string | null>(null);
   const [expandedYear, setExpandedYear] = useState<string | null>(null);
   const [expandedMonth, setExpandedMonth] = useState<string | null>(null);
+  const [expandedDirection, setExpandedDirection] = useState<string | null>(null);
   const [scheduleData, setScheduleData] = useState<TrainingPlanScheduleYear[]>(TRAINING_PLAN_SCHEDULE);
 
   useEffect(() => {
@@ -220,12 +236,22 @@ const TrainingPlan: React.FC = () => {
               <div className="space-y-4">
                 {scheduleData.map((yearItem) => {
                   const isYearOpen = expandedYear === yearItem.year;
+                  const monthMap = new Map(yearItem.months.map((m) => [m.key, m]));
+                  const activeMonthKey =
+                    expandedMonth && expandedMonth.startsWith(`${yearItem.year}-`)
+                      ? expandedMonth.slice(yearItem.year.length + 1)
+                      : null;
+                  const selectedMonthObj = activeMonthKey ? monthMap.get(activeMonthKey) || null : null;
+                  const selectedMonthGroups = selectedMonthObj
+                    ? groupTraineesByDirection(selectedMonthObj.trainees)
+                    : [];
+
                   return (
                     <div
                       key={yearItem.year}
                       className={`rounded-2xl border transition-all ${
                         isYearOpen
-                          ? 'border-blue-200 bg-slate-50/80'
+                          ? 'border-blue-200 bg-slate-50/70'
                           : 'border-slate-200 bg-slate-50/50 hover:border-blue-300 hover:bg-white shadow-sm'
                       }`}
                     >
@@ -235,6 +261,7 @@ const TrainingPlan: React.FC = () => {
                         onClick={() => {
                           setExpandedYear(isYearOpen ? null : yearItem.year);
                           setExpandedMonth(null);
+                          setExpandedDirection(null);
                         }}
                         className="flex w-full flex-wrap items-center justify-between gap-3 p-4 sm:p-5 text-left"
                       >
@@ -263,64 +290,139 @@ const TrainingPlan: React.FC = () => {
                       </button>
 
                       {isYearOpen && (
-                        <div className="space-y-3 px-3 pb-4 sm:px-5 sm:pb-5 pt-1">
-                          {yearItem.months.map((month) => {
-                            const monthCompositeKey = `${yearItem.year}-${month.key}`;
-                            const isMonthOpen = expandedMonth === monthCompositeKey;
-                            const directionGroups = isMonthOpen ? groupTraineesByDirection(month.trainees) : [];
-                            return (
-                              <div
-                                key={month.key}
-                                className={`rounded-xl border bg-white transition-all ${
-                                  isMonthOpen
-                                    ? 'border-blue-300 shadow-sm ring-1 ring-blue-100'
-                                    : 'border-slate-200 shadow-sm hover:border-blue-300'
-                                }`}
-                              >
+                        <div className="px-4 pb-5 sm:px-5 sm:pb-6 pt-1 space-y-5">
+                          {/* 12-Month Calendar Grid */}
+                          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                            {CALENDAR_MONTHS.map((calMonth) => {
+                              const monthData = monthMap.get(calMonth.key);
+                              const hasCourses = Boolean(monthData && monthData.trainees.length > 0);
+                              const monthCompositeKey = `${yearItem.year}-${calMonth.key}`;
+                              const isMonthSelected = expandedMonth === monthCompositeKey;
+                              const dirCount = monthData ? groupTraineesByDirection(monthData.trainees).length : 0;
+
+                              return (
                                 <button
+                                  key={calMonth.key}
                                   type="button"
-                                  aria-expanded={isMonthOpen}
-                                  onClick={() => setExpandedMonth(isMonthOpen ? null : monthCompositeKey)}
-                                  className={`flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4 text-left transition-colors ${
-                                    isMonthOpen ? 'bg-blue-50/50 rounded-t-xl' : 'rounded-xl hover:bg-slate-50/80'
+                                  disabled={!hasCourses}
+                                  aria-expanded={hasCourses ? isMonthSelected : undefined}
+                                  onClick={() => {
+                                    if (!hasCourses) return;
+                                    setExpandedMonth(isMonthSelected ? null : monthCompositeKey);
+                                    setExpandedDirection(null);
+                                  }}
+                                  className={`group flex flex-col overflow-hidden rounded-xl border text-left transition-all ${
+                                    !hasCourses
+                                      ? 'cursor-default border-dashed border-slate-200 bg-slate-100/70 opacity-70'
+                                      : isMonthSelected
+                                      ? 'border-blue-600 bg-white shadow-md ring-2 ring-blue-500/20'
+                                      : 'border-slate-200 bg-white shadow-sm hover:border-blue-400 hover:shadow'
                                   }`}
                                 >
-                                  <span className="flex items-center gap-3">
-                                    <span
-                                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
-                                        isMonthOpen ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-600'
-                                      }`}
-                                    >
-                                      {isMonthOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-                                    </span>
-                                    <span className="text-base font-bold text-slate-900">
-                                      {t(`training_plan.months.${month.key}`, month.labelUz)}
-                                    </span>
-                                  </span>
-                                  <span
-                                    className={`rounded-full px-3 py-1 text-xs sm:text-sm font-semibold whitespace-nowrap ${
-                                      isMonthOpen ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-700'
+                                  <div
+                                    className={`flex items-center justify-between px-3 py-2 border-b text-xs font-bold uppercase tracking-wide ${
+                                      !hasCourses
+                                        ? 'border-slate-200 bg-slate-100 text-slate-400'
+                                        : isMonthSelected
+                                        ? 'border-blue-700 bg-blue-800 text-white'
+                                        : 'border-slate-100 bg-slate-50 text-blue-900 group-hover:bg-blue-50'
                                     }`}
                                   >
-                                    {t('training_plan.trainees_count', { count: month.trainees.length })}
-                                  </span>
+                                    <span className="truncate">
+                                      {t(`training_plan.months.${calMonth.key}`, calMonth.fallback)}
+                                    </span>
+                                    <span
+                                      className={`text-[11px] font-semibold ${
+                                        !hasCourses
+                                          ? 'text-slate-400'
+                                          : isMonthSelected
+                                          ? 'text-blue-100'
+                                          : 'text-slate-400'
+                                      }`}
+                                    >
+                                      {calMonth.num}
+                                    </span>
+                                  </div>
+                                  <div className="p-3 flex flex-col justify-between gap-1.5 flex-grow">
+                                    {hasCourses && monthData ? (
+                                      <>
+                                        <span className="text-sm sm:text-base font-extrabold text-slate-900">
+                                          {t('training_plan.trainees_count', { count: monthData.trainees.length })}
+                                        </span>
+                                        <span className="text-xs font-medium text-blue-700">
+                                          {t('training_plan.directions_count', { count: dirCount })}
+                                        </span>
+                                      </>
+                                    ) : (
+                                      <span className="text-xs font-medium text-slate-400 py-1">
+                                        {t('training_plan.no_courses_month')}
+                                      </span>
+                                    )}
+                                  </div>
                                 </button>
+                              );
+                            })}
+                          </div>
 
-                                {isMonthOpen && (
-                                  <div className="border-t border-slate-200 bg-slate-50/70 p-3 sm:p-5 space-y-5 rounded-b-xl">
-                                    {directionGroups.map((group) => (
-                                      <div key={group.directionKey}>
-                                        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
-                                          <h4 className="text-sm sm:text-base font-bold text-blue-900">
-                                            {group.directionKey.startsWith('custom:')
-                                              ? group.courseNameUz
-                                              : t(`training_plan.directions.${group.directionKey}`, group.courseNameUz)}
-                                          </h4>
-                                          <span className="rounded-md border border-blue-200/80 bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-800">
-                                            {t('training_plan.trainees_count', { count: group.items.length })}
+                          {/* Level 3 (Directions) -> Level 4 (Trainee List) for Selected Month */}
+                          {selectedMonthObj && (
+                            <div className="rounded-2xl border border-blue-200 bg-white p-4 sm:p-5 shadow-sm space-y-3">
+                              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                <div>
+                                  <h3 className="text-base sm:text-lg font-bold text-blue-900">
+                                    {yearItem.year} · {t(`training_plan.months.${selectedMonthObj.key}`, selectedMonthObj.labelUz)}
+                                  </h3>
+                                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                                    {t('training_plan.select_direction_hint')}
+                                  </p>
+                                </div>
+                                <span className="rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-xs sm:text-sm font-bold text-blue-800">
+                                  {t('training_plan.directions_count', { count: selectedMonthGroups.length })} · {t('training_plan.trainees_count', { count: selectedMonthObj.trainees.length })}
+                                </span>
+                              </div>
+
+                              <div className="space-y-2.5">
+                                {selectedMonthGroups.map((group) => {
+                                  const dirCompositeKey = `${yearItem.year}-${selectedMonthObj.key}-${group.directionKey}`;
+                                  const isDirOpen = expandedDirection === dirCompositeKey;
+                                  const dirLabel = group.directionKey.startsWith('custom:')
+                                    ? group.courseNameUz
+                                    : t(`training_plan.directions.${group.directionKey}`, group.courseNameUz);
+
+                                  return (
+                                    <div
+                                      key={group.directionKey}
+                                      className={`rounded-xl border transition-all ${
+                                        isDirOpen
+                                          ? 'border-blue-300 bg-slate-50/80 shadow-sm'
+                                          : 'border-slate-200 bg-slate-50/40 hover:border-blue-300 hover:bg-white'
+                                      }`}
+                                    >
+                                      <button
+                                        type="button"
+                                        aria-expanded={isDirOpen}
+                                        onClick={() => setExpandedDirection(isDirOpen ? null : dirCompositeKey)}
+                                        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+                                      >
+                                        <span className="flex items-center gap-2.5 min-w-0">
+                                          <span
+                                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                                              isDirOpen ? 'bg-blue-700 text-white' : 'bg-white border border-slate-200 text-blue-700'
+                                            }`}
+                                          >
+                                            {isDirOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                                           </span>
-                                        </div>
-                                        <div className="space-y-2.5">
+                                          <span className="text-sm sm:text-base font-bold text-slate-900 truncate">
+                                            {dirLabel}
+                                          </span>
+                                        </span>
+                                        <span className="shrink-0 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800">
+                                          {t('training_plan.trainees_count', { count: group.items.length })}
+                                        </span>
+                                      </button>
+
+                                      {isDirOpen && (
+                                        <div className="border-t border-slate-200 p-3 sm:p-4 space-y-2.5">
                                           {group.items.map((trainee, idx) => (
                                             <div
                                               key={trainee.id}
@@ -349,13 +451,13 @@ const TrainingPlan: React.FC = () => {
                                             </div>
                                           ))}
                                         </div>
-                                      </div>
-                                    ))}
-                                  </div>
-                                )}
+                                      )}
+                                    </div>
+                                  );
+                                })}
                               </div>
-                            );
-                          })}
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>

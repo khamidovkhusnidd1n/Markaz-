@@ -462,6 +462,9 @@
     "trainees_count": "{{count}} trainees",
     "col_number": "#",
     "col_direction": "Direction",
+    "no_courses_month": "No courses",
+    "directions_count": "{{count}} directions",
+    "select_direction_hint": "Select a direction to view the trainee list:",
     "months": {
       "yanvar": "January",
       "fevral": "February",

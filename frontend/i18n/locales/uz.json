@@ -462,6 +462,9 @@
     "trainees_count": "{{count}} nafar",
     "col_number": "№",
     "col_direction": "Yönaliş",
+    "no_courses_month": "Kurs mavjud emas",
+    "directions_count": "{{count}} yönaliş",
+    "select_direction_hint": "Tinglovçilar röyxatini köriş uçun yönalişni tanlang:",
     "months": {
       "yanvar": "Yanvar",
       "fevral": "Fevral",

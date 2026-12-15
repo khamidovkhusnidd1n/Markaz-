@@ -462,6 +462,9 @@
     "trainees_count": "{{count}} чел.",
     "col_number": "№",
     "col_direction": "Направление",
+    "no_courses_month": "Курсов нет",
+    "directions_count": "{{count}} напр.",
+    "select_direction_hint": "Выберите направление для просмотра списка слушателей:",
     "months": {
       "yanvar": "Январь",
       "fevral": "Февраль",
