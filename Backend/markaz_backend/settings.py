@@ -153,6 +153,7 @@ JAZZMIN_SETTINGS = {
     "custom_css": "css/custom_jazzmin.css",
     "topmenu_links": [
         {"name": "Bosh sahifa", "url": "admin:index", "permissions": ["auth.view_user"]},
+        {"name": "Yillik reja (Kalendar)", "url": "admin:core_trainingplancalendar_changelist", "permissions": ["core.view_trainingplancalendar"]},
         {"name": "Malaka oshirish rejasi", "url": "admin:core_trainingplanrecord_changelist", "permissions": ["core.view_trainingplanrecord"]},
         {"name": "Reja Excel yuklash", "url": "admin:trainingplan_import_excel", "permissions": ["core.add_trainingplanrecord"]},
         {"model": "core.AppContent"},
@@ -160,6 +161,7 @@ JAZZMIN_SETTINGS = {
         {"model": "core.Course"},
     ],
     "order_with_respect_to": [
+        "core.TrainingPlanCalendar",
         "core.TrainingPlanRecord",
         "core.AppContent",
         "core.Department",
@@ -202,6 +204,7 @@ JAZZMIN_SETTINGS = {
         "core.Pedagogue": "fas fa-user-graduate",
         "core.PedagogueProject": "fas fa-award",
         "core.Course": "fas fa-graduation-cap",
+        "core.TrainingPlanCalendar": "fas fa-calendar-check",
         "core.TrainingPlanRecord": "fas fa-calendar-alt",
         "core.Listener": "fas fa-id-card",
         "core.YearlyStatistics": "fas fa-chart-line",

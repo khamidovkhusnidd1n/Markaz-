@@ -148,3 +148,38 @@ class TrainingPlanMultiYearAdminTests(TestCase):
         self.assertEqual(sched_2[0]['year'], '2028')
         self.assertEqual(sched_2[0]['totalCount'], 1)
         self.assertEqual(sched_2[0]['months'][0]['key'], 'sentabr')
+
+    def test_calendar_admin_section_renders_and_imports_and_deletes_year(self):
+        self.client.force_login(self.superuser)
+        cal_url = reverse('admin:core_trainingplancalendar_changelist')
+        resp_get = self.client.get(cal_url)
+        self.assertEqual(resp_get.status_code, 200)
+        self.assertContains(resp_get, 'tp-years-data')
+        self.assertContains(resp_get, '2027')
+
+        xlsx_bytes = _build_xlsx_bytes([
+            ['Yil', 'Oy', "Yo'nalish", 'F.I.SH', 'Viloyat', 'Ish joyi'],
+            [2029, 'Mart', "Dizayn (turlari bo'yicha)", 'Aliyev Vali', 'Toshkent shahri', '1-son BMSM'],
+        ])
+        upload = SimpleUploadedFile(
+            'plan_2029.xlsx',
+            xlsx_bytes,
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
+        resp_post = self.client.post(cal_url, {
+            'action': 'import_excel',
+            'plan_year': '2029',
+            'import_mode': 'replace_year',
+            'force_year': 'on',
+            'excel_file': upload,
+        })
+        self.assertEqual(resp_post.status_code, 302)
+        self.assertEqual(TrainingPlanRecord.objects.filter(plan_year=2029).count(), 1)
+
+        resp_del = self.client.post(cal_url, {
+            'action': 'delete_year',
+            'plan_year': '2029',
+        })
+        self.assertEqual(resp_del.status_code, 302)
+        self.assertEqual(TrainingPlanRecord.objects.filter(plan_year=2029).count(), 0)
+        self.assertEqual(TrainingPlanRecord.objects.filter(plan_year=2027).count(), 398)

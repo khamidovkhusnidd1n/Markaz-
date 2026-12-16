@@ -478,14 +478,17 @@ class ListenerAdmin(admin.ModelAdmin):
 
 
 from django.core.cache import caches
+from django.urls import reverse
 from django.utils.safestring import mark_safe
 
-from .models import TrainingPlanRecord
+from .models import TrainingPlanCalendar, TrainingPlanRecord
 from .training_plan_utils import (
     MONTH_CHOICES,
     MONTH_LABEL_MAP,
     REGION_CHOICES,
     STANDARD_DIRECTIONS,
+    normalize_direction,
+    normalize_region,
     parse_training_plan_excel,
 )
 
@@ -552,6 +555,42 @@ class TrainingPlanExcelImportForm(forms.Form):
     excel_file = forms.FileField(label="Excel fayl (.xlsx)")
 
 
+def _bulk_import_training_plan_excel(excel_file, plan_year, import_mode, force_year):
+    """Parse and save an annual training plan Excel file, returning (count, years_summary)."""
+    parsed_records = parse_training_plan_excel(
+        excel_file.read(),
+        target_year=plan_year,
+        force_year=force_year,
+    )
+    if not parsed_records:
+        return 0, ''
+
+    with transaction.atomic():
+        if import_mode == 'replace_year':
+            TrainingPlanRecord.objects.filter(plan_year=plan_year).delete()
+
+        objs = [
+            TrainingPlanRecord(
+                plan_year=rec['plan_year'],
+                plan_month=rec['plan_month'],
+                order=rec['order'],
+                is_active=True,
+                full_name=rec['full_name'],
+                region=rec['region'],
+                workplace=rec['workplace'],
+                course_name=rec['course_name'],
+                last_training_date=f"{rec['plan_year']}-yil {MONTH_LABEL_MAP.get(rec['plan_month'], rec['plan_month'].capitalize())}",
+                status=rec['status'],
+            )
+            for rec in parsed_records
+        ]
+        TrainingPlanRecord.objects.bulk_create(objs)
+
+    caches['content'].clear()
+    years_summary = ', '.join(str(y) for y in sorted({r['plan_year'] for r in parsed_records}))
+    return len(parsed_records), years_summary
+
+
 @admin.register(TrainingPlanRecord)
 class TrainingPlanRecordAdmin(admin.ModelAdmin):
     """Admin configuration for TrainingPlanRecord with multi-year Excel import/export."""
@@ -594,41 +633,16 @@ class TrainingPlanRecordAdmin(admin.ModelAdmin):
                 force_year = form.cleaned_data['force_year']
                 excel_file = form.cleaned_data['excel_file']
                 try:
-                    parsed_records = parse_training_plan_excel(
-                        excel_file.read(),
-                        target_year=plan_year,
-                        force_year=force_year,
+                    count, years_summary = _bulk_import_training_plan_excel(
+                        excel_file, plan_year, import_mode, force_year,
                     )
-                    if not parsed_records:
+                    if not count:
                         messages.error(request, "Excel fayldan birorta ham tinglovchi qatori topilmadi.")
                         return redirect('..')
 
-                    with transaction.atomic():
-                        if import_mode == 'replace_year':
-                            TrainingPlanRecord.objects.filter(plan_year=plan_year).delete()
-
-                        objs = [
-                            TrainingPlanRecord(
-                                plan_year=rec['plan_year'],
-                                plan_month=rec['plan_month'],
-                                order=rec['order'],
-                                is_active=True,
-                                full_name=rec['full_name'],
-                                region=rec['region'],
-                                workplace=rec['workplace'],
-                                course_name=rec['course_name'],
-                                last_training_date=f"{rec['plan_year']}-yil {MONTH_LABEL_MAP.get(rec['plan_month'], rec['plan_month'].capitalize())}",
-                                status=rec['status'],
-                            )
-                            for rec in parsed_records
-                        ]
-                        TrainingPlanRecord.objects.bulk_create(objs)
-
-                    caches['content'].clear()
-                    years_summary = ', '.join(str(y) for y in sorted({r['plan_year'] for r in parsed_records}))
                     messages.success(
                         request,
-                        f"Muvaffaqiyat! {len(parsed_records)} ta tinglovchi ({years_summary}-yil) malaka oshirish rejasiga yuklandi."
+                        f"Muvaffaqiyat! {count} ta tinglovchi ({years_summary}-yil) malaka oshirish rejasiga yuklandi."
                     )
                     return redirect('..')
                 except Exception as e:
@@ -680,6 +694,141 @@ class TrainingPlanRecordAdmin(admin.ModelAdmin):
         response['Content-Disposition'] = 'attachment; filename="malaka_oshirish_rejasi_shablon.xlsx"'
         df.to_excel(response, index=False, engine='openpyxl')
         return response
+
+
+@admin.register(TrainingPlanCalendar)
+class TrainingPlanCalendarAdmin(admin.ModelAdmin):
+    """Yillik malaka oshirish rejasini kalendar ko'rinishida boshqarish va Excel yuklash bo'limi."""
+
+    def add_view(self, request, form_url='', extra_context=None):
+        return redirect(reverse('admin:core_trainingplanrecord_add'))
+
+    def _build_calendar_years(self):
+        records = (
+            TrainingPlanRecord.objects
+            .filter(plan_year__isnull=False)
+            .exclude(plan_month='')
+            .order_by('-plan_year', 'order', 'id')
+        )
+
+        years_map = {}
+        for rec in records:
+            y = int(rec.plan_year)
+            months_map = years_map.setdefault(y, {})
+            dirs_map = months_map.setdefault(rec.plan_month, {})
+            _, dir_label = normalize_direction(rec.course_name)
+            dir_name = dir_label or rec.course_name or "Yo'nalish ko'rsatilmagan"
+            _, reg_label = normalize_region(rec.region)
+            dirs_map.setdefault(dir_name, []).append({
+                'id': rec.id,
+                'full_name': rec.full_name,
+                'region': reg_label or rec.region or '',
+                'workplace': rec.workplace or '',
+                'is_active': bool(rec.is_active),
+                'status': rec.status or '',
+                'edit_url': reverse('admin:core_trainingplanrecord_change', args=[rec.id]),
+            })
+
+        years_payload = []
+        for year in sorted(years_map.keys(), reverse=True):
+            months_map = years_map[year]
+            months_list = []
+            year_total = 0
+            active_months = 0
+            for idx, (m_key, m_label) in enumerate(MONTH_CHOICES, start=1):
+                dirs_map = months_map.get(m_key, {})
+                directions = [
+                    {
+                        'name': d_name,
+                        'count': len(trainees),
+                        'trainees': trainees,
+                    }
+                    for d_name, trainees in dirs_map.items()
+                ]
+                month_count = sum(d['count'] for d in directions)
+                if month_count > 0:
+                    active_months += 1
+                    year_total += month_count
+                months_list.append({
+                    'key': m_key,
+                    'number': f"{idx:02d}",
+                    'label': m_label,
+                    'count': month_count,
+                    'directions_count': len(directions),
+                    'directions': directions,
+                })
+            years_payload.append({
+                'year': year,
+                'total_count': year_total,
+                'active_months_count': active_months,
+                'months': months_list,
+            })
+        return years_payload
+
+    def changelist_view(self, request, extra_context=None):
+        form = TrainingPlanExcelImportForm()
+
+        if request.method == 'POST':
+            action = request.POST.get('action', 'import_excel')
+            if action == 'delete_year':
+                if not self.has_delete_permission(request):
+                    messages.error(request, "Sizda yillik rejani o'chirish huquqi yo'q.")
+                    return redirect(request.path)
+                year_raw = (request.POST.get('plan_year') or '').strip()
+                if year_raw.isdigit():
+                    year_val = int(year_raw)
+                    deleted_count, _ = TrainingPlanRecord.objects.filter(plan_year=year_val).delete()
+                    caches['content'].clear()
+                    messages.success(
+                        request,
+                        f"{year_val}-yil malaka oshirish rejasidagi {deleted_count} ta yozuv o'chirildi."
+                    )
+                else:
+                    messages.error(request, "Noto'g'ri yil ko'rsatildi.")
+                return redirect(request.path)
+
+            if not self.has_add_permission(request):
+                messages.error(request, "Sizda reja yuklash huquqi yo'q.")
+                return redirect(request.path)
+
+            form = TrainingPlanExcelImportForm(request.POST, request.FILES)
+            if form.is_valid():
+                plan_year = form.cleaned_data['plan_year']
+                import_mode = form.cleaned_data['import_mode']
+                force_year = form.cleaned_data['force_year']
+                excel_file = form.cleaned_data['excel_file']
+                try:
+                    count, years_summary = _bulk_import_training_plan_excel(
+                        excel_file, plan_year, import_mode, force_year,
+                    )
+                    if not count:
+                        messages.error(request, "Excel fayldan birorta ham tinglovchi qatori topilmadi.")
+                    else:
+                        messages.success(
+                            request,
+                            f"Muvaffaqiyat! {count} ta tinglovchi ({years_summary}-yil) kalendar rejasiga yuklandi."
+                        )
+                        return redirect(f"{request.path}?year={plan_year}")
+                except Exception as e:
+                    messages.error(request, f"Xatolik yuz berdi: {str(e)}")
+
+        years_data = self._build_calendar_years()
+        selected_year = request.GET.get('year', '')
+        context = {
+            **self.admin_site.each_context(request),
+            'opts': self.model._meta,
+            'title': "Yillik malaka oshirish rejasi (Kalendar va Excel yuklash)",
+            'form': form,
+            'years_data': years_data,
+            'selected_year': int(selected_year) if selected_year.isdigit() else (years_data[0]['year'] if years_data else None),
+            'can_add': self.has_add_permission(request),
+            'can_delete': self.has_delete_permission(request),
+            'changelist_url': reverse('admin:core_trainingplanrecord_changelist'),
+            'add_record_url': reverse('admin:core_trainingplanrecord_add'),
+            'export_url': reverse('admin:trainingplan_export_excel'),
+            'template_url': reverse('admin:trainingplan_download_template'),
+        }
+        return render(request, "admin/trainingplan_calendar.html", context)
 
 
 @admin.register(Teacher)

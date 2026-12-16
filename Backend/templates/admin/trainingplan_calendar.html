@@ -1,0 +1,561 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<style>
+    .tp-wrap {
+        padding: 12px 6px 32px;
+        max-width: 1240px;
+    }
+    .tp-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+    .tp-title {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .tp-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .tp-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none !important;
+        border: none;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .tp-btn-primary { background: #1d4ed8; color: #fff !important; }
+    .tp-btn-primary:hover { background: #1e40af; }
+    .tp-btn-success { background: #059669; color: #fff !important; }
+    .tp-btn-success:hover { background: #047857; }
+    .tp-btn-outline { background: #fff; color: #1e293b !important; border: 1px solid #cbd5e1; }
+    .tp-btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+    .tp-btn-danger { background: #fee2e2; color: #b91c1c !important; border: 1px solid #fecaca; }
+    .tp-btn-danger:hover { background: #fecaca; }
+
+    .tp-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        padding: 20px;
+        margin-bottom: 22px;
+    }
+    .tp-upload-card {
+        border-left: 4px solid #1d4ed8;
+    }
+    .tp-upload-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        align-items: end;
+    }
+    .tp-field label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+    .tp-field-check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #334155;
+    }
+    .tp-year-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .tp-year-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .tp-year-pill {
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: #1e293b;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .tp-year-pill.active {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+        color: #fff;
+        box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25);
+    }
+    .tp-year-pill span {
+        font-weight: 500;
+        font-size: 12px;
+        opacity: 0.85;
+        margin-left: 4px;
+    }
+
+    .tp-months-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+    @media (max-width: 992px) {
+        .tp-months-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 576px) {
+        .tp-months-grid { grid-template-columns: 1fr; }
+    }
+    .tp-month-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #fff;
+        overflow: hidden;
+        text-align: left;
+        transition: all 0.15s ease;
+        padding: 0;
+        cursor: pointer;
+        width: 100%;
+    }
+    .tp-month-card:hover:not(.empty) {
+        border-color: #93c5fd;
+        box-shadow: 0 4px 12px rgba(29, 78, 216, 0.08);
+    }
+    .tp-month-card.selected {
+        border: 2px solid #1d4ed8;
+        box-shadow: 0 6px 16px rgba(29, 78, 216, 0.15);
+    }
+    .tp-month-card.empty {
+        background: #f8fafc;
+        cursor: default;
+        opacity: 0.72;
+    }
+    .tp-month-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #1e3a8a;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .tp-month-card.empty .tp-month-head {
+        color: #94a3b8;
+    }
+    .tp-month-card.selected .tp-month-head {
+        background: #1d4ed8;
+        color: #fff;
+        border-bottom-color: #1d4ed8;
+    }
+    .tp-month-body {
+        padding: 12px;
+    }
+    .tp-month-count {
+        font-size: 16px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 2px;
+    }
+    .tp-month-dirs {
+        font-size: 12px;
+        font-weight: 600;
+        color: #2563eb;
+    }
+    .tp-month-empty-text {
+        font-size: 12px;
+        color: #94a3b8;
+        padding: 6px 0;
+    }
+
+    .tp-detail-box {
+        border: 1px solid #bfdbfe;
+        background: #f8fbff;
+        border-radius: 12px;
+        padding: 16px;
+    }
+    .tp-detail-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+    .tp-dir-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        overflow: hidden;
+    }
+    .tp-dir-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        background: #fff;
+        border: none;
+        cursor: pointer;
+        text-align: left;
+        font-weight: 600;
+        color: #0f172a;
+    }
+    .tp-dir-btn:hover { background: #f8fafc; }
+    .tp-badge {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .tp-table-wrap {
+        overflow-x: auto;
+        border-top: 1px solid #e2e8f0;
+    }
+    .tp-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+    .tp-table th {
+        background: #f8fafc;
+        color: #475569;
+        font-weight: 700;
+        text-align: left;
+        padding: 9px 12px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .tp-table td {
+        padding: 8px 12px;
+        border-bottom: 1px solid #f1f5f9;
+        color: #1e293b;
+        vertical-align: middle;
+    }
+    .tp-table tr:hover td { background: #f8fafc; }
+</style>
+
+<div class="tp-wrap">
+    <div class="tp-header">
+        <h1 class="tp-title">
+            <i class="fas fa-calendar-alt" style="color:#1d4ed8;"></i>
+            Yillik malaka oshirish rejasi (Kalendar va Excel yuklash)
+        </h1>
+        <div class="tp-actions">
+            <a href="{{ template_url }}" class="tp-btn tp-btn-outline">
+                <i class="fas fa-file-excel" style="color:#059669;"></i> Shablon yuklash (.xlsx)
+            </a>
+            {% if can_add %}
+            <a href="{{ add_record_url }}" class="tp-btn tp-btn-outline">
+                <i class="fas fa-user-plus" style="color:#1d4ed8;"></i> Bitta tinglovchi qo'shish
+            </a>
+            {% endif %}
+            <a href="{{ changelist_url }}" class="tp-btn tp-btn-outline">
+                <i class="fas fa-table"></i> Barcha yozuvlar jadvali
+            </a>
+        </div>
+    </div>
+
+    {% if can_add %}
+    <div class="tp-card tp-upload-card">
+        <h3 style="margin: 0 0 6px; font-size: 16px; font-weight: 700; color: #0f172a;">
+            <i class="fas fa-file-upload" style="color:#059669;"></i>
+            Yillik rejani Excel orqali kalendarga yuklash
+        </h3>
+        <p style="margin: 0 0 14px; font-size: 13px; color: #475569;">
+            Yilni tanlab Excel faylni yuklang — barcha oylar, yo'nalishlar va tinglovchilar avtomatik ravishda kalendar ko'rinishida joylanadi va saytda darhol chiqadi.
+        </p>
+
+        {% if form.errors %}
+        <div style="padding: 12px 14px; border-radius: 8px; margin-bottom: 14px; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;">
+            {{ form.errors }}
+        </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="import_excel">
+            <div class="tp-upload-grid">
+                <div class="tp-field">
+                    <label for="id_plan_year">{{ form.plan_year.label }}</label>
+                    {{ form.plan_year }}
+                </div>
+                <div class="tp-field">
+                    <label for="id_import_mode">{{ form.import_mode.label }}</label>
+                    {{ form.import_mode }}
+                </div>
+                <div class="tp-field">
+                    <label for="id_excel_file">{{ form.excel_file.label }}</label>
+                    {{ form.excel_file }}
+                </div>
+                <div>
+                    <button type="submit" class="tp-btn tp-btn-success" style="width: 100%; justify-content: center; padding: 10px 16px;">
+                        <i class="fas fa-upload"></i> Yuklash va kalendarga joylash
+                    </button>
+                </div>
+            </div>
+            <div style="margin-top: 12px;">
+                <label class="tp-field-check" for="id_force_year" style="cursor: pointer;">
+                    {{ form.force_year }}
+                    <span><strong>{{ form.force_year.label }}</strong> — {{ form.force_year.help_text }}</span>
+                </label>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="tp-card">
+        {% if years_data %}
+        <div class="tp-year-tabs">
+            <div class="tp-year-pills" id="tp-year-pills"></div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="tp-year-actions"></div>
+        </div>
+
+        <div id="tp-calendar-root"></div>
+        {% else %}
+        <div style="text-align: center; padding: 40px 16px; color: #64748b;">
+            <i class="fas fa-calendar-times" style="font-size: 36px; margin-bottom: 10px; color: #94a3b8;"></i>
+            <p style="margin: 0; font-size: 15px; font-weight: 600;">Hozircha yillik reja yuklanmagan.</p>
+            <p style="margin: 6px 0 0; font-size: 13px;">Yuqoridagi shakl orqali Excel faylni yuklang.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{{ years_data|json_script:"tp-years-data" }}
+
+<script>
+(function () {
+    const dataEl = document.getElementById('tp-years-data');
+    if (!dataEl) return;
+    const yearsData = JSON.parse(dataEl.textContent || '[]');
+    if (!yearsData.length) return;
+
+    const pillsEl = document.getElementById('tp-year-pills');
+    const yearActionsEl = document.getElementById('tp-year-actions');
+    const rootEl = document.getElementById('tp-calendar-root');
+
+    const exportBaseUrl = "{{ export_url|escapejs }}";
+    const addRecordUrl = "{{ add_record_url|escapejs }}";
+    const changelistUrl = "{{ changelist_url|escapejs }}";
+    const canDelete = {{ can_delete|yesno:"true,false" }};
+    const canAdd = {{ can_add|yesno:"true,false" }};
+    const csrfToken = "{{ csrf_token|escapejs }}";
+
+    let activeYear = {{ selected_year|default:"null" }};
+    if (!yearsData.some(y => y.year === activeYear)) {
+        activeYear = yearsData[0].year;
+    }
+    let activeMonthKey = null;
+    let openDirIdx = null;
+
+    function pickDefaultMonth(yearObj) {
+        const firstActive = yearObj.months.find(m => m.count > 0);
+        return firstActive ? firstActive.key : null;
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function render() {
+        const yearObj = yearsData.find(y => y.year === activeYear) || yearsData[0];
+        if (!activeMonthKey || !yearObj.months.some(m => m.key === activeMonthKey && m.count > 0)) {
+            activeMonthKey = pickDefaultMonth(yearObj);
+            openDirIdx = 0;
+        }
+
+        // Year pills
+        pillsEl.innerHTML = yearsData.map(y => `
+            <button type="button" class="tp-year-pill ${y.year === yearObj.year ? 'active' : ''}" data-year="${y.year}">
+                ${y.year}-yil <span>(${y.active_months_count} oy · ${y.total_count} nafar)</span>
+            </button>
+        `).join('');
+
+        pillsEl.querySelectorAll('.tp-year-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeYear = Number(btn.dataset.year);
+                activeMonthKey = null;
+                openDirIdx = 0;
+                render();
+            });
+        });
+
+        // Year actions
+        let actionsHtml = `
+            <a href="${exportBaseUrl}?plan_year=${yearObj.year}" class="tp-btn tp-btn-outline">
+                <i class="fas fa-download" style="color:#7c3aed;"></i> ${yearObj.year}-yil Excel yuklab olish
+            </a>
+            <a href="${changelistUrl}?plan_year=${yearObj.year}" class="tp-btn tp-btn-outline">
+                <i class="fas fa-list"></i> Jadvalda ko'rish
+            </a>
+        `;
+        if (canDelete) {
+            actionsHtml += `
+                <form method="post" style="display:inline;" onsubmit="return confirm('${yearObj.year}-yil rejasidagi barcha ${yearObj.total_count} ta yozuv o\\'chirilsinmi?');">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="${csrfToken}">
+                    <input type="hidden" name="action" value="delete_year">
+                    <input type="hidden" name="plan_year" value="${yearObj.year}">
+                    <button type="submit" class="tp-btn tp-btn-danger">
+                        <i class="fas fa-trash-alt"></i> ${yearObj.year}-yilni o'chirish
+                    </button>
+                </form>
+            `;
+        }
+        yearActionsEl.innerHTML = actionsHtml;
+
+        // 12-month grid
+        const gridHtml = `
+            <div class="tp-months-grid">
+                ${yearObj.months.map(m => {
+                    const isEmpty = m.count === 0;
+                    const isSelected = !isEmpty && m.key === activeMonthKey;
+                    return `
+                        <button type="button"
+                            class="tp-month-card ${isEmpty ? 'empty' : ''} ${isSelected ? 'selected' : ''}"
+                            data-month="${m.key}" ${isEmpty ? 'disabled' : ''}>
+                            <div class="tp-month-head">
+                                <span>${escapeHtml(m.label).toUpperCase()}</span>
+                                <span>${m.number}</span>
+                            </div>
+                            <div class="tp-month-body">
+                                ${isEmpty
+                                    ? `<div class="tp-month-empty-text">Kurs mavjud emas</div>`
+                                    : `<div class="tp-month-count">${m.count} nafar</div>
+                                       <div class="tp-month-dirs">${m.directions_count} yo'nalish</div>`
+                                }
+                            </div>
+                        </button>
+                    `;
+                }).join('')}
+            </div>
+        `;
+
+        // Selected month details
+        const selectedMonth = yearObj.months.find(m => m.key === activeMonthKey);
+        let detailHtml = '';
+        if (selectedMonth && selectedMonth.count > 0) {
+            detailHtml = `
+                <div class="tp-detail-box">
+                    <div class="tp-detail-header">
+                        <div>
+                            <div style="font-size:17px; font-weight:700; color:#0f172a;">
+                                ${yearObj.year} · ${escapeHtml(selectedMonth.label)}
+                            </div>
+                            <div style="font-size:13px; color:#475569;">
+                                ${selectedMonth.directions_count} yo'nalish · ${selectedMonth.count} nafar tinglovchi
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            ${canAdd ? `<a href="${addRecordUrl}?plan_year=${yearObj.year}&plan_month=${selectedMonth.key}" class="tp-btn tp-btn-primary"><i class="fas fa-plus"></i> Shu oyga qo'shish</a>` : ''}
+                            <a href="${changelistUrl}?plan_year=${yearObj.year}&plan_month=${selectedMonth.key}" class="tp-btn tp-btn-outline">Ro'yxatda ochish</a>
+                        </div>
+                    </div>
+                    ${selectedMonth.directions.map((d, idx) => {
+                        const isOpen = openDirIdx === idx;
+                        return `
+                            <div class="tp-dir-card">
+                                <button type="button" class="tp-dir-btn" data-dir-idx="${idx}">
+                                    <span>${isOpen ? '▾' : '▸'} ${escapeHtml(d.name)}</span>
+                                    <span class="tp-badge">${d.count} nafar</span>
+                                </button>
+                                ${isOpen ? `
+                                    <div class="tp-table-wrap">
+                                        <table class="tp-table">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width:45px;">№</th>
+                                                    <th>F.I.SH</th>
+                                                    <th>Viloyat</th>
+                                                    <th>Ish joyi</th>
+                                                    <th style="width:90px;">Holat</th>
+                                                    <th style="width:110px;">Amal</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                ${d.trainees.map((t, i) => `
+                                                    <tr>
+                                                        <td>${i + 1}</td>
+                                                        <td style="font-weight:600;">${escapeHtml(t.full_name)}</td>
+                                                        <td>${escapeHtml(t.region)}</td>
+                                                        <td>${escapeHtml(t.workplace)}</td>
+                                                        <td>${t.is_active ? '<span style="color:#059669;font-weight:600;">Faol</span>' : '<span style="color:#94a3b8;">Nofaol</span>'}</td>
+                                                        <td><a href="${t.edit_url}" class="tp-btn tp-btn-outline" style="padding:4px 10px;font-size:12px;">Tahrirlash</a></td>
+                                                    </tr>
+                                                `).join('')}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        rootEl.innerHTML = gridHtml + detailHtml;
+
+        rootEl.querySelectorAll('.tp-month-card:not(.empty)').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeMonthKey = btn.dataset.month;
+                openDirIdx = 0;
+                render();
+            });
+        });
+
+        rootEl.querySelectorAll('.tp-dir-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = Number(btn.dataset.dirIdx);
+                openDirIdx = (openDirIdx === idx) ? null : idx;
+                render();
+            });
+        });
+    }
+
+    render();
+})();
+</script>
+{% endblock %}

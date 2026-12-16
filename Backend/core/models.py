@@ -601,6 +601,15 @@ class TrainingPlanRecord(BaseModel):
         return f"{self.full_name} - {self.course_name} ({period})" if period else f"{self.full_name} - {self.course_name}"
 
 
+class TrainingPlanCalendar(TrainingPlanRecord):
+    """Admin panelda yillik rejani kalendar ko'rinishida ko'rish va yuklash uchun bo'lim."""
+
+    class Meta:
+        proxy = True
+        verbose_name = "Yillik reja (Kalendar va yuklash)"
+        verbose_name_plural = "Yillik reja (Kalendar va yuklash)"
+
+
 class Teacher(BaseModel):
     """O'qituvchilar modeli"""
     full_name = models.CharField(max_length=300, verbose_name="F.I.SH")
