@@ -153,11 +153,14 @@ JAZZMIN_SETTINGS = {
     "custom_css": "css/custom_jazzmin.css",
     "topmenu_links": [
         {"name": "Bosh sahifa", "url": "admin:index", "permissions": ["auth.view_user"]},
+        {"name": "Malaka oshirish rejasi", "url": "admin:core_trainingplanrecord_changelist", "permissions": ["core.view_trainingplanrecord"]},
+        {"name": "Reja Excel yuklash", "url": "admin:trainingplan_import_excel", "permissions": ["core.add_trainingplanrecord"]},
         {"model": "core.AppContent"},
         {"model": "core.News"},
         {"model": "core.Course"},
     ],
     "order_with_respect_to": [
+        "core.TrainingPlanRecord",
         "core.AppContent",
         "core.Department",
         "core.DepartmentPost",
@@ -165,7 +168,6 @@ JAZZMIN_SETTINGS = {
         "core.Teacher",
         "core.Pedagogue",
         "core.Course",
-        "core.TrainingPlanRecord",
         "core.Listener",
         "core.YearlyStatistics",
         "core.Statistics",

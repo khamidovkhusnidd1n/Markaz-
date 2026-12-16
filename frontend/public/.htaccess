@@ -19,6 +19,9 @@
     RewriteRule ^(\.git|\.env|\.local|package\.json|package-lock\.json|tsconfig\.json|\.gitignore|\.htaccess) - [F,L,NC]
     RewriteRule \.(bak|config|sql|fla|psd|ini|log|sh|inc|swp|dist)$ - [F,L,NC]
 
+    # Django Admin (/admin -> /api/admin)
+    RewriteRule ^admin/?(.*)$ /api/admin/$1 [R=302,L]
+
     # SPA (React) marshrutizatsiyasi (/assets/ hech qachon index.html ga qayta yozilmasin)
     RewriteRule ^index\.html$ - [L]
     RewriteCond %{REQUEST_FILENAME} !-f

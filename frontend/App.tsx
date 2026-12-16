@@ -31,7 +31,12 @@ import ScientificPotential from './pages/ScientificPotential';
 const DjangoAdminRedirect: React.FC = () => {
   const { t } = useTranslation();
   React.useEffect(() => {
-    window.location.href = '/admin/';
+    const path = window.location.pathname;
+    if (path.startsWith('/admin')) {
+      window.location.href = `/api${path}${window.location.search}`;
+    } else {
+      window.location.href = '/api/admin/';
+    }
   }, []);
   return (
     <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
@@ -97,6 +102,7 @@ const App: React.FC = () => {
             <Route path="/art-gallery" element={<ArtGallery />} />
             <Route path="/scientific-potential" element={<ScientificPotential />} />
             <Route path="/admin" element={<DjangoAdminRedirect />} />
+            <Route path="/admin/*" element={<DjangoAdminRedirect />} />
             <Route path="/api/admin" element={<DjangoAdminRedirect />} />
             <Route path="/login" element={<DjangoAdminRedirect />} />
             <Route path="*" element={
