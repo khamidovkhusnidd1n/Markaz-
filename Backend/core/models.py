@@ -613,6 +613,16 @@ class TrainingPlanRecord(BaseModel):
         return dict(self.ATTENDANCE_STATUS_CHOICES).get(self.attendance_status, 'Rejalashtirilgan')
 
     def save(self, *args, **kwargs):
+        old_cert = ''
+        if self.pk:
+            old_cert = (
+                TrainingPlanRecord.objects
+                .filter(pk=self.pk)
+                .values_list('certificate_number', flat=True)
+                .first()
+                or ''
+            )
+
         self.full_name = clean_person_name(self.full_name)
         self.workplace = clean_workplace_text(self.workplace)
         if self.region:
@@ -649,6 +659,19 @@ class TrainingPlanRecord(BaseModel):
 
         super().save(*args, **kwargs)
 
+        if old_cert and (old_cert != self.certificate_number or not self.is_active or self.attendance_status != 'completed'):
+            still_used = TrainingPlanRecord.objects.filter(
+                is_active=True,
+                attendance_status='completed',
+                certificate_number=old_cert,
+            ).exists()
+            if not still_used:
+                Listener.objects.filter(
+                    series='MO',
+                    number=old_cert,
+                    full_name=self.full_name,
+                ).delete()
+
         if self.is_active and self.attendance_status == 'completed' and self.certificate_number:
             Listener.objects.update_or_create(
                 series='MO',
@@ -662,6 +685,24 @@ class TrainingPlanRecord(BaseModel):
                     'is_verified': True,
                 },
             )
+
+    def delete(self, *args, **kwargs):
+        old_cert = self.certificate_number
+        person_name = self.full_name
+        result = super().delete(*args, **kwargs)
+        if old_cert:
+            still_used = TrainingPlanRecord.objects.filter(
+                is_active=True,
+                attendance_status='completed',
+                certificate_number=old_cert,
+            ).exists()
+            if not still_used:
+                Listener.objects.filter(
+                    series='MO',
+                    number=old_cert,
+                    full_name=person_name,
+                ).delete()
+        return result
 
     def __str__(self):
         period = (

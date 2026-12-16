@@ -259,3 +259,15 @@ class TrainingPlanMultiYearAdminTests(TestCase):
         self.assertGreaterEqual(stats_resp['report_details']['completed_mo_count'], 1)
         row_2028 = next(r for r in stats_resp['yearly_data'] if str(r['year']) == '2028')
         self.assertGreaterEqual(row_2028['professional_development_count'], 1)
+
+        # Reverting back to 'planned' must remove the synced MO Listener and decrement stats
+        resp_revert = self.client.post(
+            update_url,
+            data='{"record_id": %d, "attendance_status": "planned", "status_note": ""}' % rec.id,
+            content_type='application/json',
+        )
+        self.assertEqual(resp_revert.status_code, 200)
+        verify_after = self.client.get('/api/listeners/search/?series=MO&number=009988').json()
+        self.assertFalse(verify_after['found'])
+        stats_after = self.client.get('/api/statistics/').json()
+        self.assertEqual(stats_after['report_details']['completed_mo_count'], 0)
