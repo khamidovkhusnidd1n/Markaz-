@@ -1035,7 +1035,7 @@ const Home: React.FC = () => {
     card1Title: resolveReportText(stats?.reportDetails?.card1Title, 'card1_title'),
     card1Summary: resolveReportText(stats?.reportDetails?.card1Summary, 'card1_summary'),
     moTotalLabel: resolveReportText(stats?.reportDetails?.moTotalLabel, 'mo_total_label'),
-    moTotal: computedMoSum > 0 ? computedMoSum : Number(stats?.reportDetails?.moTotal ?? 1743),
+    moTotal: computedMoSum > 0 ? (computedMoSum + Number(stats?.reportDetails?.completedMoCount ?? 0)) : Number(stats?.reportDetails?.moTotal ?? 1743),
     moHigherEduLabel: resolveReportText(stats?.reportDetails?.moHigherEduLabel, 'mo_higher_edu_label'),
     moHigherEdu: rawMoHigherEdu,
     moCultureMinistryLabel: resolveReportText(stats?.reportDetails?.moCultureMinistryLabel, 'mo_culture_ministry_label'),

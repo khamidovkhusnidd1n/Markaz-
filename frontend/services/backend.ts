@@ -523,6 +523,7 @@ function transformStatistics(data: any): Statistics {
       card1Summary: rd.card1_summary ?? rd.card1Summary ?? "",
       moTotalLabel: rd.mo_total_label ?? rd.moTotalLabel ?? "Jami malaka oşirganlar",
       moTotal: rd.mo_total ?? rd.moTotal ?? 1743,
+      completedMoCount: Number(rd.completed_mo_count ?? rd.completedMoCount ?? 0),
       moHigherEduLabel: rd.mo_higher_edu_label ?? rd.moHigherEduLabel ?? "Oliy ta'lim muassasalaridan",
       moHigherEdu: rd.mo_higher_edu ?? rd.moHigherEdu ?? 284,
       moCultureMinistryLabel: rd.mo_culture_ministry_label ?? rd.moCultureMinistryLabel ?? "Özbekiston Respublikasi Madaniyat vazirligi tasarrufidagi ta'lim muassasalaridan",
@@ -1098,6 +1099,7 @@ export const BackendAPI = {
         statusLabel: item.status_label || item.status || 'Rejalashtirilgan',
         movedToYear: item.moved_to_year ?? null,
         movedToMonth: item.moved_to_month || '',
+        certificateNumber: item.certificate_number || '',
         statusNote: item.status_note || '',
       }));
     } catch {

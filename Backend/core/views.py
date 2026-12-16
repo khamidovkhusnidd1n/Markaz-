@@ -1554,6 +1554,7 @@ def get_training_plan_schedule(request):
             'statusLabel': rec.get_status_display_uz(),
             'movedToYear': rec.moved_to_year,
             'movedToMonth': rec.moved_to_month or '',
+            'certificateNumber': rec.certificate_number or '',
             'statusNote': rec.status_note or '',
         })
 

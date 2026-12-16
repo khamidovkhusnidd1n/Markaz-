@@ -12,6 +12,7 @@ export interface TrainingPlanScheduleTrainee {
   statusLabel?: string;
   movedToYear?: number | null;
   movedToMonth?: string;
+  certificateNumber?: string;
   statusNote?: string;
 }
 

@@ -225,3 +225,37 @@ class TrainingPlanMultiYearAdminTests(TestCase):
         self.assertEqual(found['attendance_status'], 'moved')
         self.assertEqual(found['status_label'], "2028-yil Mart oyiga ko'chirildi")
         self.assertEqual(found['status_note'], 'Oilaviy sabab bilan')
+
+        # Completing without MO certificate number must be rejected
+        resp_missing_cert = self.client.post(
+            update_url,
+            data='{"record_id": %d, "attendance_status": "completed", "certificate_number": ""}' % rec.id,
+            content_type='application/json',
+        )
+        self.assertEqual(resp_missing_cert.status_code, 400)
+
+        # Completing with MO certificate number clears note, syncs Listener, verify endpoint, and stats
+        resp_done = self.client.post(
+            update_url,
+            data='{"record_id": %d, "attendance_status": "completed", "certificate_number": "MO 009988", "status_note": "Ignored note"}' % rec.id,
+            content_type='application/json',
+        )
+        self.assertEqual(resp_done.status_code, 200)
+        done_body = resp_done.json()
+        self.assertEqual(done_body['certificate_number'], '009988')
+        self.assertEqual(done_body['status_note'], '')
+        self.assertEqual(done_body['status_label'], 'Muvaffaqiyatli yakunladi (MO 009988)')
+
+        verify_resp = self.client.get('/api/listeners/search/?series=MO&number=009988')
+        self.assertEqual(verify_resp.status_code, 200)
+        verify_json = verify_resp.json()
+        self.assertTrue(verify_json['found'])
+        self.assertTrue(verify_json['data']['is_verified'])
+        self.assertEqual(verify_json['data']['full_name'], 'Karimov Sardor')
+        self.assertEqual(verify_json['data']['series'], 'MO')
+        self.assertEqual(verify_json['data']['number'], '009988')
+
+        stats_resp = self.client.get('/api/statistics/').json()
+        self.assertGreaterEqual(stats_resp['report_details']['completed_mo_count'], 1)
+        row_2028 = next(r for r in stats_resp['yearly_data'] if str(r['year']) == '2028')
+        self.assertGreaterEqual(row_2028['professional_development_count'], 1)

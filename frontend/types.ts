@@ -199,6 +199,7 @@ export interface Statistics {
     card1Summary?: string;
     moTotalLabel?: string;
     moTotal: number;
+    completedMoCount?: number;
     moHigherEduLabel?: string;
     moHigherEdu: number;
     moCultureMinistryLabel?: string;
@@ -428,6 +429,7 @@ export interface TrainingPlanItem {
   statusLabel?: string;
   movedToYear?: number | null;
   movedToMonth?: string;
+  certificateNumber?: string;
   statusNote?: string;
 }
 

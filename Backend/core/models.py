@@ -579,6 +579,7 @@ class TrainingPlanRecord(BaseModel):
         default='',
         verbose_name="Ko'chirilgan oy",
     )
+    certificate_number = models.CharField(max_length=50, blank=True, default='', db_index=True, verbose_name="MO sertifikat raqami")
     status_note = models.CharField(max_length=500, blank=True, default='', verbose_name="Kichik izoh")
     status = models.CharField(max_length=100, blank=True, default='', verbose_name="Holati (Masalan: Rejalashtirilgan)")
 
@@ -587,7 +588,19 @@ class TrainingPlanRecord(BaseModel):
         verbose_name_plural = "Malaka oshirish rejasi"
         ordering = ['-plan_year', 'order', 'id']
 
+    @staticmethod
+    def normalize_certificate_number(raw):
+        import re
+        cleaned = re.sub(r'\s+', '', str(raw or '')).upper()
+        if cleaned.startswith('MO'):
+            cleaned = cleaned[2:].lstrip('-:')
+        return cleaned
+
     def get_status_display_uz(self):
+        if self.attendance_status == 'completed':
+            if self.certificate_number:
+                return f"Muvaffaqiyatli yakunladi (MO {self.certificate_number})"
+            return "Muvaffaqiyatli yakunladi"
         if self.attendance_status == 'moved':
             month_lbl = MONTH_LABEL_MAP.get(self.moved_to_month, self.moved_to_month.capitalize()) if self.moved_to_month else ''
             if self.moved_to_year and month_lbl:
@@ -612,7 +625,12 @@ class TrainingPlanRecord(BaseModel):
         if self.attendance_status != 'moved':
             self.moved_to_year = None
             self.moved_to_month = ''
-        self.status_note = (self.status_note or '').strip()
+        if self.attendance_status == 'completed':
+            self.certificate_number = self.normalize_certificate_number(self.certificate_number)
+            self.status_note = ''
+        else:
+            self.certificate_number = ''
+            self.status_note = (self.status_note or '').strip()
         self.status = self.get_status_display_uz()
 
         if (not self.plan_year or not self.plan_month) and self.last_training_date:
@@ -630,6 +648,20 @@ class TrainingPlanRecord(BaseModel):
             self.last_training_date = f"{self.plan_year}-yil {month_label}"
 
         super().save(*args, **kwargs)
+
+        if self.is_active and self.attendance_status == 'completed' and self.certificate_number:
+            Listener.objects.update_or_create(
+                series='MO',
+                number=self.certificate_number,
+                defaults={
+                    'record_type': 'MO',
+                    'full_name': self.full_name,
+                    'workplace': self.workplace,
+                    'course_type': self.course_name,
+                    'duration': self.last_training_date,
+                    'is_verified': True,
+                },
+            )
 
     def __str__(self):
         period = (

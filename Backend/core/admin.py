@@ -512,8 +512,28 @@ class TrainingPlanRecordAdminForm(forms.ModelForm):
         fields = [
             'plan_year', 'plan_month', 'order', 'is_active',
             'full_name', 'region', 'workplace', 'course_name',
-            'attendance_status', 'moved_to_year', 'moved_to_month', 'status_note',
+            'attendance_status', 'certificate_number',
+            'moved_to_year', 'moved_to_month', 'status_note',
         ]
+
+    def clean(self):
+        import re
+        cleaned = super().clean()
+        att_status = cleaned.get('attendance_status')
+        cert_raw = cleaned.get('certificate_number') or ''
+        cert_num = TrainingPlanRecord.normalize_certificate_number(cert_raw)
+        if att_status == 'completed':
+            if not re.fullmatch(r'\d{4,20}', cert_num):
+                self.add_error('certificate_number', "Muvaffaqiyatli yakunlagan tinglovchi uchun MO sertifikat raqamini kiriting (4-20 ta raqam).")
+            else:
+                conflict_plan = TrainingPlanRecord.objects.filter(certificate_number=cert_num).exclude(pk=self.instance.pk).first()
+                if conflict_plan:
+                    self.add_error('certificate_number', f"MO {cert_num} raqami boshqa tinglovchiga ({conflict_plan.full_name}) biriktirilgan.")
+                cleaned['certificate_number'] = cert_num
+            cleaned['status_note'] = ''
+        else:
+            cleaned['certificate_number'] = ''
+        return cleaned
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -596,10 +616,10 @@ def _bulk_import_training_plan_excel(excel_file, plan_year, import_mode, force_y
 class TrainingPlanRecordAdmin(admin.ModelAdmin):
     """Admin configuration for TrainingPlanRecord with multi-year Excel import/export."""
     form = TrainingPlanRecordAdminForm
-    list_display = ['full_name', 'plan_year', 'plan_month', 'course_name', 'region', 'attendance_status', 'status_note', 'order', 'is_active']
+    list_display = ['full_name', 'plan_year', 'plan_month', 'course_name', 'region', 'attendance_status', 'certificate_number', 'status_note', 'order', 'is_active']
     list_filter = ['plan_year', 'plan_month', 'attendance_status', 'is_active', 'region', 'course_name']
     list_editable = ['attendance_status', 'order', 'is_active']
-    search_fields = ['full_name', 'region', 'workplace', 'course_name', 'status', 'status_note', 'last_training_date']
+    search_fields = ['full_name', 'region', 'workplace', 'course_name', 'certificate_number', 'status', 'status_note', 'last_training_date']
     ordering = ['-plan_year', 'order', 'id']
     fieldsets = (
         ("Reja davri (Yil va oy)", {
@@ -608,8 +628,8 @@ class TrainingPlanRecordAdmin(admin.ModelAdmin):
         ("Tinglovchi ma'lumotlari", {
             'fields': ('full_name', 'region', 'workplace', 'course_name'),
         }),
-        ("Holati va izoh", {
-            'fields': ('attendance_status', 'moved_to_year', 'moved_to_month', 'status_note'),
+        ("Holati va sertifikat / izoh", {
+            'fields': ('attendance_status', 'certificate_number', 'moved_to_year', 'moved_to_month', 'status_note'),
         }),
     )
 
@@ -677,6 +697,7 @@ class TrainingPlanRecordAdmin(admin.ModelAdmin):
                 'Ish joyi': record.workplace,
                 'Muddat': record.last_training_date,
                 'Holati': record.get_status_display_uz(),
+                'MO sertifikat raqami': f"MO {record.certificate_number}" if record.certificate_number else '',
                 'Izoh': record.status_note,
             })
         df = pd.DataFrame(data)
@@ -747,10 +768,32 @@ class TrainingPlanCalendarAdmin(admin.ModelAdmin):
         if att_status == 'moved' and not moved_month and not moved_year:
             return JsonResponse({'ok': False, 'error': "Ko'chirilgan yil yoki oyni tanlang"}, status=400)
 
+        import re
+        cert_num = TrainingPlanRecord.normalize_certificate_number(payload.get('certificate_number') or '')
+        if att_status == 'completed':
+            if not re.fullmatch(r'\d{4,20}', cert_num):
+                return JsonResponse({
+                    'ok': False,
+                    'error': "Muvaffaqiyatli yakunlagan tinglovchi uchun MO sertifikat raqamini kiriting (4-20 ta raqam).",
+                }, status=400)
+            conflict_plan = TrainingPlanRecord.objects.filter(certificate_number=cert_num).exclude(pk=record.id).first()
+            if conflict_plan:
+                return JsonResponse({
+                    'ok': False,
+                    'error': f"MO {cert_num} sertifikat raqami boshqa tinglovchiga ({conflict_plan.full_name}) biriktirilgan.",
+                }, status=400)
+            conflict_listener = Listener.objects.filter(series='MO', number=cert_num).first()
+            if conflict_listener and conflict_listener.full_name.strip().lower() != record.full_name.strip().lower():
+                return JsonResponse({
+                    'ok': False,
+                    'error': f"MO {cert_num} sertifikat raqami reyestrda boshqa tinglovchiga ({conflict_listener.full_name}) biriktirilgan.",
+                }, status=400)
+
         record.attendance_status = att_status
         record.moved_to_year = moved_year if att_status == 'moved' else None
         record.moved_to_month = moved_month if att_status == 'moved' else ''
-        record.status_note = str(payload.get('status_note') or '').strip()[:500]
+        record.certificate_number = cert_num if att_status == 'completed' else ''
+        record.status_note = '' if att_status == 'completed' else str(payload.get('status_note') or '').strip()[:500]
         record.save()
         caches['content'].clear()
 
@@ -761,6 +804,7 @@ class TrainingPlanCalendarAdmin(admin.ModelAdmin):
             'status_label': record.get_status_display_uz(),
             'moved_to_year': record.moved_to_year,
             'moved_to_month': record.moved_to_month,
+            'certificate_number': record.certificate_number,
             'status_note': record.status_note,
         })
 
@@ -793,6 +837,7 @@ class TrainingPlanCalendarAdmin(admin.ModelAdmin):
                 'status_label': rec.get_status_display_uz(),
                 'moved_to_year': rec.moved_to_year,
                 'moved_to_month': rec.moved_to_month or '',
+                'certificate_number': rec.certificate_number or '',
                 'status_note': rec.status_note or '',
                 'edit_url': reverse('admin:core_trainingplanrecord_change', args=[rec.id]),
             })

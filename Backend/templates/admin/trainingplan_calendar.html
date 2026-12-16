@@ -577,6 +577,10 @@
                                                                 <select class="tp-inline-select tp-status-select" data-id="${t.id}">
                                                                     ${statusChoices.map(sc => `<option value="${escapeHtml(sc.value)}" ${sc.value === (t.attendance_status || 'planned') ? 'selected' : ''}>${escapeHtml(sc.label)}</option>`).join('')}
                                                                 </select>
+                                                                <span class="tp-cert-fields" data-cert-for="${t.id}" style="display:${t.attendance_status === 'completed' ? 'flex' : 'none'};align-items:center;gap:4px;">
+                                                                    <span style="font-size:12px;font-weight:700;color:#166534;background:#dcfce7;border:1px solid #86efac;padding:4px 7px;border-radius:6px;">MO</span>
+                                                                    <input type="text" class="tp-inline-input tp-cert-input" data-id="${t.id}" value="${escapeHtml(t.certificate_number || '')}" placeholder="Sertifikat raqami (001234)" style="width:165px;">
+                                                                </span>
                                                                 <span class="tp-moved-fields" data-moved-for="${t.id}" style="display:${t.attendance_status === 'moved' ? 'flex' : 'none'};">
                                                                     <input type="number" class="tp-inline-input tp-moved-year" data-id="${t.id}" value="${t.moved_to_year || yearObj.year}" min="2020" max="2100" style="width:70px;" placeholder="Yil">
                                                                     <select class="tp-inline-select tp-moved-month" data-id="${t.id}">
@@ -584,7 +588,7 @@
                                                                         ${monthChoices.map(mc => `<option value="${escapeHtml(mc.value)}" ${mc.value === (t.moved_to_month || '') ? 'selected' : ''}>${escapeHtml(mc.label)}</option>`).join('')}
                                                                     </select>
                                                                 </span>
-                                                                <input type="text" class="tp-inline-input tp-note-input" data-id="${t.id}" value="${escapeHtml(t.status_note || '')}" placeholder="Kichik izoh..." style="min-width:160px;flex:1;">
+                                                                <input type="text" class="tp-inline-input tp-note-input" data-note-input-for="${t.id}" data-id="${t.id}" value="${escapeHtml(t.status_note || '')}" placeholder="Kichik izoh..." style="min-width:160px;flex:1;display:${t.attendance_status === 'completed' ? 'none' : 'inline-block'};">
                                                                 <button type="button" class="tp-btn tp-btn-primary tp-save-status-btn" data-id="${t.id}" style="padding:5px 10px;font-size:12px;">
                                                                     Saqlash
                                                                 </button>
@@ -627,8 +631,16 @@
             sel.addEventListener('change', () => {
                 const id = sel.dataset.id;
                 const movedBox = rootEl.querySelector(`.tp-moved-fields[data-moved-for="${id}"]`);
+                const certBox = rootEl.querySelector(`.tp-cert-fields[data-cert-for="${id}"]`);
+                const noteBox = rootEl.querySelector(`.tp-note-input[data-note-input-for="${id}"]`);
                 if (movedBox) {
                     movedBox.style.display = sel.value === 'moved' ? 'flex' : 'none';
+                }
+                if (certBox) {
+                    certBox.style.display = sel.value === 'completed' ? 'flex' : 'none';
+                }
+                if (noteBox) {
+                    noteBox.style.display = sel.value === 'completed' ? 'none' : 'inline-block';
                 }
             });
         });
@@ -639,6 +651,7 @@
                 const row = rootEl.querySelector(`tr[data-record-id="${id}"]`);
                 if (!row) return;
                 const attStatus = row.querySelector('.tp-status-select').value;
+                const certEl = row.querySelector('.tp-cert-input');
                 const movedYearEl = row.querySelector('.tp-moved-year');
                 const movedMonthEl = row.querySelector('.tp-moved-month');
                 const noteEl = row.querySelector('.tp-note-input');
@@ -656,6 +669,7 @@
                         body: JSON.stringify({
                             record_id: id,
                             attendance_status: attStatus,
+                            certificate_number: certEl ? certEl.value : '',
                             moved_to_year: movedYearEl ? movedYearEl.value : null,
                             moved_to_month: movedMonthEl ? movedMonthEl.value : '',
                             status_note: noteEl ? noteEl.value : '',
@@ -674,6 +688,7 @@
                             if (found) {
                                 found.attendance_status = data.attendance_status;
                                 found.status_label = data.status_label;
+                                found.certificate_number = data.certificate_number || '';
                                 found.moved_to_year = data.moved_to_year;
                                 found.moved_to_month = data.moved_to_month;
                                 found.status_note = data.status_note;

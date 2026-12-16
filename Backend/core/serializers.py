@@ -607,12 +607,50 @@ class StatisticsSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'created_at', 'updated_at']
 
     def get_yearly_data(self, obj):
+        from django.db.models import Count
+
         yearly_stats = YearlyStatistics.objects.all()
-        return YearlyStatisticsSerializer(yearly_stats, many=True).data
+        rows = YearlyStatisticsSerializer(yearly_stats, many=True).data
+        by_year = {str(r['year']): r for r in rows}
+
+        completed_by_year = (
+            TrainingPlanRecord.objects
+            .filter(is_active=True, attendance_status='completed', plan_year__isnull=False)
+            .values('plan_year')
+            .annotate(cnt=Count('id'))
+        )
+        for item in completed_by_year:
+            yr = str(item['plan_year'])
+            cnt = int(item['cnt'] or 0)
+            if cnt <= 0:
+                continue
+            if yr in by_year:
+                by_year[yr]['professional_development_count'] = int(by_year[yr].get('professional_development_count') or 0) + cnt
+            else:
+                new_row = {
+                    'id': None,
+                    'year': yr,
+                    'professional_development_count': cnt,
+                    'retraining_count': 0,
+                    'created_at': None,
+                    'updated_at': None,
+                }
+                rows.append(new_row)
+                by_year[yr] = new_row
+
+        rows.sort(key=lambda r: str(r.get('year') or ''), reverse=True)
+        return rows
 
     def get_report_details(self, obj):
         from .stats_report import get_stats_report
-        return get_stats_report()
+        report = dict(get_stats_report())
+        completed_mo_count = TrainingPlanRecord.objects.filter(
+            is_active=True,
+            attendance_status='completed',
+        ).count()
+        report['completed_mo_count'] = completed_mo_count
+        report['mo_total'] = int(report.get('mo_total') or 0) + completed_mo_count
+        return report
 
 
 class AllDataSerializer(serializers.Serializer):
