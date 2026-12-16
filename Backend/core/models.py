@@ -540,6 +540,14 @@ class Listener(BaseModel):
 
 class TrainingPlanRecord(BaseModel):
     """Malaka oshirish rejasi (yillik reja) modeli"""
+    ATTENDANCE_STATUS_CHOICES = [
+        ('planned', 'Rejalashtirilgan'),
+        ('completed', 'Muvaffaqiyatli yakunladi'),
+        ('moved', "Boshqa oyga ko'chirildi"),
+        ('excused_absent', "Uzrli sababga ko'ra kelmadi"),
+        ('unexcused_absent', 'Umuman kelmadi'),
+    ]
+
     plan_year = models.PositiveIntegerField(null=True, blank=True, db_index=True, verbose_name="Reja yili")
     plan_month = models.CharField(
         max_length=20,
@@ -556,12 +564,40 @@ class TrainingPlanRecord(BaseModel):
     workplace = models.CharField(max_length=500, blank=True, default='', verbose_name="Ish joyi")
     course_name = models.CharField(max_length=500, blank=True, default='', verbose_name="Kurs nomi (Yo'nalish)")
     last_training_date = models.CharField(max_length=200, blank=True, default='', verbose_name="Oxirgi malaka oshirgan vaqti (Muddat)")
+    attendance_status = models.CharField(
+        max_length=32,
+        choices=ATTENDANCE_STATUS_CHOICES,
+        default='planned',
+        db_index=True,
+        verbose_name="Tinglovchi holati",
+    )
+    moved_to_year = models.PositiveIntegerField(null=True, blank=True, verbose_name="Ko'chirilgan yil")
+    moved_to_month = models.CharField(
+        max_length=20,
+        choices=MONTH_CHOICES,
+        blank=True,
+        default='',
+        verbose_name="Ko'chirilgan oy",
+    )
+    status_note = models.CharField(max_length=500, blank=True, default='', verbose_name="Kichik izoh")
     status = models.CharField(max_length=100, blank=True, default='', verbose_name="Holati (Masalan: Rejalashtirilgan)")
 
     class Meta:
         verbose_name = "Malaka oshirish rejasi (Tinglovchi)"
         verbose_name_plural = "Malaka oshirish rejasi"
         ordering = ['-plan_year', 'order', 'id']
+
+    def get_status_display_uz(self):
+        if self.attendance_status == 'moved':
+            month_lbl = MONTH_LABEL_MAP.get(self.moved_to_month, self.moved_to_month.capitalize()) if self.moved_to_month else ''
+            if self.moved_to_year and month_lbl:
+                return f"{self.moved_to_year}-yil {month_lbl} oyiga ko'chirildi"
+            if month_lbl:
+                return f"{month_lbl} oyiga ko'chirildi"
+            if self.moved_to_year:
+                return f"{self.moved_to_year}-yilga ko'chirildi"
+            return "Boshqa oyga ko'chirildi"
+        return dict(self.ATTENDANCE_STATUS_CHOICES).get(self.attendance_status, 'Rejalashtirilgan')
 
     def save(self, *args, **kwargs):
         self.full_name = clean_person_name(self.full_name)
@@ -570,11 +606,14 @@ class TrainingPlanRecord(BaseModel):
             self.region = normalize_region(self.region)[1]
         if self.course_name:
             self.course_name = normalize_direction(self.course_name)[1]
-        self.status = (
-            to_new_uzbek_alphabet(self.status.strip())
-            if self.status and self.status.strip()
-            else 'Rejalaştirilgan'
-        )
+
+        if not self.attendance_status:
+            self.attendance_status = 'planned'
+        if self.attendance_status != 'moved':
+            self.moved_to_year = None
+            self.moved_to_month = ''
+        self.status_note = (self.status_note or '').strip()
+        self.status = self.get_status_display_uz()
 
         if (not self.plan_year or not self.plan_month) and self.last_training_date:
             parsed_year, parsed_month = parse_year_and_month(

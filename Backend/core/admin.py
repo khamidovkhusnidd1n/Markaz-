@@ -511,7 +511,8 @@ class TrainingPlanRecordAdminForm(forms.ModelForm):
         model = TrainingPlanRecord
         fields = [
             'plan_year', 'plan_month', 'order', 'is_active',
-            'full_name', 'region', 'workplace', 'course_name', 'status',
+            'full_name', 'region', 'workplace', 'course_name',
+            'attendance_status', 'moved_to_year', 'moved_to_month', 'status_note',
         ]
 
     def __init__(self, *args, **kwargs):
@@ -595,17 +596,20 @@ def _bulk_import_training_plan_excel(excel_file, plan_year, import_mode, force_y
 class TrainingPlanRecordAdmin(admin.ModelAdmin):
     """Admin configuration for TrainingPlanRecord with multi-year Excel import/export."""
     form = TrainingPlanRecordAdminForm
-    list_display = ['full_name', 'plan_year', 'plan_month', 'course_name', 'region', 'workplace', 'order', 'is_active']
-    list_filter = ['plan_year', 'plan_month', 'is_active', 'region', 'course_name']
-    list_editable = ['order', 'is_active']
-    search_fields = ['full_name', 'region', 'workplace', 'course_name', 'last_training_date']
+    list_display = ['full_name', 'plan_year', 'plan_month', 'course_name', 'region', 'attendance_status', 'status_note', 'order', 'is_active']
+    list_filter = ['plan_year', 'plan_month', 'attendance_status', 'is_active', 'region', 'course_name']
+    list_editable = ['attendance_status', 'order', 'is_active']
+    search_fields = ['full_name', 'region', 'workplace', 'course_name', 'status', 'status_note', 'last_training_date']
     ordering = ['-plan_year', 'order', 'id']
     fieldsets = (
         ("Reja davri (Yil va oy)", {
             'fields': ('plan_year', 'plan_month', 'order', 'is_active'),
         }),
         ("Tinglovchi ma'lumotlari", {
-            'fields': ('full_name', 'region', 'workplace', 'course_name', 'status'),
+            'fields': ('full_name', 'region', 'workplace', 'course_name'),
+        }),
+        ("Holati va izoh", {
+            'fields': ('attendance_status', 'moved_to_year', 'moved_to_month', 'status_note'),
         }),
     )
 
@@ -672,7 +676,8 @@ class TrainingPlanRecordAdmin(admin.ModelAdmin):
                 'Viloyat': record.region,
                 'Ish joyi': record.workplace,
                 'Muddat': record.last_training_date,
-                'Holati': record.status,
+                'Holati': record.get_status_display_uz(),
+                'Izoh': record.status_note,
             })
         df = pd.DataFrame(data)
         response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
@@ -700,6 +705,65 @@ class TrainingPlanRecordAdmin(admin.ModelAdmin):
 class TrainingPlanCalendarAdmin(admin.ModelAdmin):
     """Yillik malaka oshirish rejasini kalendar ko'rinishida boshqarish va Excel yuklash bo'limi."""
 
+    def get_urls(self):
+        urls = super().get_urls()
+        custom_urls = [
+            path('update-status/', self.admin_site.admin_view(self.update_status), name='trainingplan_calendar_update_status'),
+        ]
+        return custom_urls + urls
+
+    def update_status(self, request):
+        import json
+        from django.http import JsonResponse
+
+        if request.method != 'POST':
+            return JsonResponse({'ok': False, 'error': 'POST method required'}, status=405)
+        if not self.has_change_permission(request):
+            return JsonResponse({'ok': False, 'error': "Ruxsat yo'q"}, status=403)
+
+        try:
+            payload = json.loads(request.body.decode('utf-8')) if request.content_type == 'application/json' else request.POST
+        except Exception:
+            return JsonResponse({'ok': False, 'error': "Noto'g'ri so'rov formati"}, status=400)
+
+        record_id = payload.get('record_id')
+        try:
+            record = TrainingPlanRecord.objects.get(pk=int(record_id))
+        except (TrainingPlanRecord.DoesNotExist, TypeError, ValueError):
+            return JsonResponse({'ok': False, 'error': 'Tinglovchi topilmadi'}, status=404)
+
+        valid_statuses = {k for k, _ in TrainingPlanRecord.ATTENDANCE_STATUS_CHOICES}
+        att_status = (payload.get('attendance_status') or 'planned').strip()
+        if att_status not in valid_statuses:
+            return JsonResponse({'ok': False, 'error': "Noto'g'ri holat tanlandi"}, status=400)
+
+        moved_year_raw = str(payload.get('moved_to_year') or '').strip()
+        moved_year = int(moved_year_raw) if moved_year_raw.isdigit() else None
+        valid_months = {k for k, _ in MONTH_CHOICES}
+        moved_month = (payload.get('moved_to_month') or '').strip()
+        if moved_month not in valid_months:
+            moved_month = ''
+
+        if att_status == 'moved' and not moved_month and not moved_year:
+            return JsonResponse({'ok': False, 'error': "Ko'chirilgan yil yoki oyni tanlang"}, status=400)
+
+        record.attendance_status = att_status
+        record.moved_to_year = moved_year if att_status == 'moved' else None
+        record.moved_to_month = moved_month if att_status == 'moved' else ''
+        record.status_note = str(payload.get('status_note') or '').strip()[:500]
+        record.save()
+        caches['content'].clear()
+
+        return JsonResponse({
+            'ok': True,
+            'record_id': record.id,
+            'attendance_status': record.attendance_status,
+            'status_label': record.get_status_display_uz(),
+            'moved_to_year': record.moved_to_year,
+            'moved_to_month': record.moved_to_month,
+            'status_note': record.status_note,
+        })
+
     def add_view(self, request, form_url='', extra_context=None):
         return redirect(reverse('admin:core_trainingplanrecord_add'))
 
@@ -725,7 +789,11 @@ class TrainingPlanCalendarAdmin(admin.ModelAdmin):
                 'region': reg_label or rec.region or '',
                 'workplace': rec.workplace or '',
                 'is_active': bool(rec.is_active),
-                'status': rec.status or '',
+                'attendance_status': rec.attendance_status or 'planned',
+                'status_label': rec.get_status_display_uz(),
+                'moved_to_year': rec.moved_to_year,
+                'moved_to_month': rec.moved_to_month or '',
+                'status_note': rec.status_note or '',
                 'edit_url': reverse('admin:core_trainingplanrecord_change', args=[rec.id]),
             })
 
@@ -822,7 +890,11 @@ class TrainingPlanCalendarAdmin(admin.ModelAdmin):
             'years_data': years_data,
             'selected_year': int(selected_year) if selected_year.isdigit() else (years_data[0]['year'] if years_data else None),
             'can_add': self.has_add_permission(request),
+            'can_change': self.has_change_permission(request),
             'can_delete': self.has_delete_permission(request),
+            'status_choices': [{'value': k, 'label': v} for k, v in TrainingPlanRecord.ATTENDANCE_STATUS_CHOICES],
+            'month_choices': [{'value': k, 'label': v} for k, v in MONTH_CHOICES],
+            'update_status_url': reverse('admin:trainingplan_calendar_update_status'),
             'changelist_url': reverse('admin:core_trainingplanrecord_changelist'),
             'add_record_url': reverse('admin:core_trainingplanrecord_add'),
             'export_url': reverse('admin:trainingplan_export_excel'),

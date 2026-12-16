@@ -1550,6 +1550,11 @@ def get_training_plan_schedule(request):
             'workplace': rec.workplace,
             'directionKey': dir_key,
             'courseNameUz': dir_uz,
+            'attendanceStatus': rec.attendance_status or 'planned',
+            'statusLabel': rec.get_status_display_uz(),
+            'movedToYear': rec.moved_to_year,
+            'movedToMonth': rec.moved_to_month or '',
+            'statusNote': rec.status_note or '',
         })
 
     payload = []

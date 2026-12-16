@@ -271,6 +271,41 @@
         vertical-align: middle;
     }
     .tp-table tr:hover td { background: #f8fafc; }
+    .tp-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .tp-status-planned { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .tp-status-completed { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .tp-status-moved { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .tp-status-excused_absent { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+    .tp-status-unexcused_absent { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .tp-inline-editor {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        min-width: 280px;
+    }
+    .tp-inline-input, .tp-inline-select {
+        padding: 5px 8px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 12px;
+        background: #fff;
+        color: #0f172a;
+    }
+    .tp-moved-fields {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+    }
 </style>
 
 <div class="tp-wrap">
@@ -361,6 +396,8 @@
 </div>
 
 {{ years_data|json_script:"tp-years-data" }}
+{{ status_choices|json_script:"tp-status-choices" }}
+{{ month_choices|json_script:"tp-month-choices" }}
 
 <script>
 (function () {
@@ -368,6 +405,8 @@
     if (!dataEl) return;
     const yearsData = JSON.parse(dataEl.textContent || '[]');
     if (!yearsData.length) return;
+    const statusChoices = JSON.parse((document.getElementById('tp-status-choices') || {}).textContent || '[]');
+    const monthChoices = JSON.parse((document.getElementById('tp-month-choices') || {}).textContent || '[]');
 
     const pillsEl = document.getElementById('tp-year-pills');
     const yearActionsEl = document.getElementById('tp-year-actions');
@@ -376,7 +415,9 @@
     const exportBaseUrl = "{{ export_url|escapejs }}";
     const addRecordUrl = "{{ add_record_url|escapejs }}";
     const changelistUrl = "{{ changelist_url|escapejs }}";
+    const updateStatusUrl = "{{ update_status_url|escapejs }}";
     const canDelete = {{ can_delete|yesno:"true,false" }};
+    const canChange = {{ can_change|yesno:"true,false" }};
     const canAdd = {{ can_add|yesno:"true,false" }};
     const csrfToken = "{{ csrf_token|escapejs }}";
 
@@ -506,22 +547,50 @@
                                         <table class="tp-table">
                                             <thead>
                                                 <tr>
-                                                    <th style="width:45px;">№</th>
-                                                    <th>F.I.SH</th>
-                                                    <th>Viloyat</th>
-                                                    <th>Ish joyi</th>
-                                                    <th style="width:90px;">Holat</th>
-                                                    <th style="width:110px;">Amal</th>
+                                                    <th style="width:40px;">№</th>
+                                                    <th>Tinglovchi va ish joyi</th>
+                                                    <th>Holati va izoh</th>
+                                                    ${canChange ? '<th>Holatni belgilash (Admin)</th>' : ''}
+                                                    <th style="width:95px;">Amal</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 ${d.trainees.map((t, i) => `
-                                                    <tr>
+                                                    <tr data-record-id="${t.id}">
                                                         <td>${i + 1}</td>
-                                                        <td style="font-weight:600;">${escapeHtml(t.full_name)}</td>
-                                                        <td>${escapeHtml(t.region)}</td>
-                                                        <td>${escapeHtml(t.workplace)}</td>
-                                                        <td>${t.is_active ? '<span style="color:#059669;font-weight:600;">Faol</span>' : '<span style="color:#94a3b8;">Nofaol</span>'}</td>
+                                                        <td>
+                                                            <div style="font-weight:700;color:#0f172a;">${escapeHtml(t.full_name)}</div>
+                                                            <div style="font-size:12px;color:#475569;">${escapeHtml(t.workplace)}</div>
+                                                            <div style="font-size:11px;color:#64748b;">${escapeHtml(t.region)}</div>
+                                                        </td>
+                                                        <td>
+                                                            <span class="tp-status-pill tp-status-${escapeHtml(t.attendance_status || 'planned')}" data-pill-for="${t.id}">
+                                                                ${escapeHtml(t.status_label || 'Rejalashtirilgan')}
+                                                            </span>
+                                                            <div class="tp-note-preview" data-note-for="${t.id}" style="font-size:12px;color:#475569;margin-top:4px;${t.status_note ? '' : 'display:none;'}">
+                                                                <strong>Izoh:</strong> ${escapeHtml(t.status_note || '')}
+                                                            </div>
+                                                        </td>
+                                                        ${canChange ? `
+                                                        <td>
+                                                            <div class="tp-inline-editor">
+                                                                <select class="tp-inline-select tp-status-select" data-id="${t.id}">
+                                                                    ${statusChoices.map(sc => `<option value="${escapeHtml(sc.value)}" ${sc.value === (t.attendance_status || 'planned') ? 'selected' : ''}>${escapeHtml(sc.label)}</option>`).join('')}
+                                                                </select>
+                                                                <span class="tp-moved-fields" data-moved-for="${t.id}" style="display:${t.attendance_status === 'moved' ? 'flex' : 'none'};">
+                                                                    <input type="number" class="tp-inline-input tp-moved-year" data-id="${t.id}" value="${t.moved_to_year || yearObj.year}" min="2020" max="2100" style="width:70px;" placeholder="Yil">
+                                                                    <select class="tp-inline-select tp-moved-month" data-id="${t.id}">
+                                                                        <option value="">-- Oy --</option>
+                                                                        ${monthChoices.map(mc => `<option value="${escapeHtml(mc.value)}" ${mc.value === (t.moved_to_month || '') ? 'selected' : ''}>${escapeHtml(mc.label)}</option>`).join('')}
+                                                                    </select>
+                                                                </span>
+                                                                <input type="text" class="tp-inline-input tp-note-input" data-id="${t.id}" value="${escapeHtml(t.status_note || '')}" placeholder="Kichik izoh..." style="min-width:160px;flex:1;">
+                                                                <button type="button" class="tp-btn tp-btn-primary tp-save-status-btn" data-id="${t.id}" style="padding:5px 10px;font-size:12px;">
+                                                                    Saqlash
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                        ` : ''}
                                                         <td><a href="${t.edit_url}" class="tp-btn tp-btn-outline" style="padding:4px 10px;font-size:12px;">Tahrirlash</a></td>
                                                     </tr>
                                                 `).join('')}
@@ -551,6 +620,95 @@
                 const idx = Number(btn.dataset.dirIdx);
                 openDirIdx = (openDirIdx === idx) ? null : idx;
                 render();
+            });
+        });
+
+        rootEl.querySelectorAll('.tp-status-select').forEach(sel => {
+            sel.addEventListener('change', () => {
+                const id = sel.dataset.id;
+                const movedBox = rootEl.querySelector(`.tp-moved-fields[data-moved-for="${id}"]`);
+                if (movedBox) {
+                    movedBox.style.display = sel.value === 'moved' ? 'flex' : 'none';
+                }
+            });
+        });
+
+        rootEl.querySelectorAll('.tp-save-status-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = Number(btn.dataset.id);
+                const row = rootEl.querySelector(`tr[data-record-id="${id}"]`);
+                if (!row) return;
+                const attStatus = row.querySelector('.tp-status-select').value;
+                const movedYearEl = row.querySelector('.tp-moved-year');
+                const movedMonthEl = row.querySelector('.tp-moved-month');
+                const noteEl = row.querySelector('.tp-note-input');
+
+                const origText = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = '...';
+                try {
+                    const resp = await fetch(updateStatusUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': csrfToken,
+                        },
+                        body: JSON.stringify({
+                            record_id: id,
+                            attendance_status: attStatus,
+                            moved_to_year: movedYearEl ? movedYearEl.value : null,
+                            moved_to_month: movedMonthEl ? movedMonthEl.value : '',
+                            status_note: noteEl ? noteEl.value : '',
+                        }),
+                    });
+                    const data = await resp.json();
+                    if (!resp.ok || !data.ok) {
+                        alert(data.error || 'Saqlashda xatolik yuz berdi');
+                        btn.textContent = origText;
+                        return;
+                    }
+                    // Update in-memory trainee object
+                    if (selectedMonth) {
+                        for (const dir of selectedMonth.directions) {
+                            const found = dir.trainees.find(item => item.id === id);
+                            if (found) {
+                                found.attendance_status = data.attendance_status;
+                                found.status_label = data.status_label;
+                                found.moved_to_year = data.moved_to_year;
+                                found.moved_to_month = data.moved_to_month;
+                                found.status_note = data.status_note;
+                            }
+                        }
+                    }
+                    const pill = row.querySelector(`[data-pill-for="${id}"]`);
+                    if (pill) {
+                        pill.className = `tp-status-pill tp-status-${data.attendance_status}`;
+                        pill.textContent = data.status_label;
+                    }
+                    const notePrev = row.querySelector(`[data-note-for="${id}"]`);
+                    if (notePrev) {
+                        if (data.status_note) {
+                            notePrev.style.display = 'block';
+                            notePrev.innerHTML = `<strong>Izoh:</strong> ${escapeHtml(data.status_note)}`;
+                        } else {
+                            notePrev.style.display = 'none';
+                            notePrev.innerHTML = '';
+                        }
+                    }
+                    btn.textContent = 'Saqlandi ✓';
+                    btn.classList.remove('tp-btn-primary');
+                    btn.classList.add('tp-btn-success');
+                    setTimeout(() => {
+                        btn.textContent = 'Saqlash';
+                        btn.classList.remove('tp-btn-success');
+                        btn.classList.add('tp-btn-primary');
+                    }, 1800);
+                } catch (err) {
+                    alert("Tarmoq xatoligi yuz berdi");
+                    btn.textContent = origText;
+                } finally {
+                    btn.disabled = false;
+                }
             });
         });
     }

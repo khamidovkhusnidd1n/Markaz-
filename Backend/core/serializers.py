@@ -227,9 +227,14 @@ class ListenerBulkImportSerializer(serializers.Serializer):
 
 
 class TrainingPlanRecordSerializer(serializers.ModelSerializer):
+    status_label = serializers.SerializerMethodField()
+
     class Meta:
         model = TrainingPlanRecord
         fields = '__all__'
+
+    def get_status_label(self, obj):
+        return obj.get_status_display_uz()
 
 
 class TeacherSerializer(serializers.ModelSerializer):

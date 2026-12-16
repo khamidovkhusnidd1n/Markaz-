@@ -1094,6 +1094,11 @@ export const BackendAPI = {
         courseName: item.course_name || '',
         lastTrainingDate: item.last_training_date || '',
         status: item.status || '',
+        attendanceStatus: item.attendance_status || 'planned',
+        statusLabel: item.status_label || item.status || 'Rejalashtirilgan',
+        movedToYear: item.moved_to_year ?? null,
+        movedToMonth: item.moved_to_month || '',
+        statusNote: item.status_note || '',
       }));
     } catch {
       return searchLocalTrainingPlan(query, region);

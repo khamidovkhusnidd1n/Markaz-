@@ -424,6 +424,11 @@ export interface TrainingPlanItem {
   courseName: string;
   lastTrainingDate: string;
   status: string;
+  attendanceStatus?: 'planned' | 'completed' | 'moved' | 'excused_absent' | 'unexcused_absent' | string;
+  statusLabel?: string;
+  movedToYear?: number | null;
+  movedToMonth?: string;
+  statusNote?: string;
 }
 
 export interface AntiCorruptionDocument {

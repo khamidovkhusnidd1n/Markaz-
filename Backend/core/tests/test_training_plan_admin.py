@@ -183,3 +183,45 @@ class TrainingPlanMultiYearAdminTests(TestCase):
         self.assertEqual(resp_del.status_code, 302)
         self.assertEqual(TrainingPlanRecord.objects.filter(plan_year=2029).count(), 0)
         self.assertEqual(TrainingPlanRecord.objects.filter(plan_year=2027).count(), 398)
+
+    def test_calendar_admin_inline_status_update_and_public_api(self):
+        self.client.force_login(self.superuser)
+        rec = TrainingPlanRecord.objects.create(
+            plan_year=2028,
+            plan_month='yanvar',
+            order=1,
+            is_active=True,
+            full_name='Karimov Sardor',
+            region='Toshkent shahri',
+            workplace='1-son BMSM',
+            course_name="Dizayn (turlari bo'yicha)",
+        )
+        update_url = reverse('admin:trainingplan_calendar_update_status')
+
+        # Update to moved with exact month and short note
+        resp = self.client.post(
+            update_url,
+            data='{"record_id": %d, "attendance_status": "moved", "moved_to_year": 2028, "moved_to_month": "mart", "status_note": "Oilaviy sabab bilan"}' % rec.id,
+            content_type='application/json',
+        )
+        self.assertEqual(resp.status_code, 200)
+        body = resp.json()
+        self.assertTrue(body['ok'])
+        self.assertEqual(body['attendance_status'], 'moved')
+        self.assertEqual(body['status_label'], "2028-yil Mart oyiga ko'chirildi")
+        self.assertEqual(body['status_note'], 'Oilaviy sabab bilan')
+
+        # Verify schedule API exposes status fields
+        sched = self.client.get('/api/training-plan/schedule/').json()
+        yr_2028 = next(y for y in sched if y['year'] == '2028')
+        t_item = yr_2028['months'][0]['trainees'][0]
+        self.assertEqual(t_item['attendanceStatus'], 'moved')
+        self.assertEqual(t_item['statusLabel'], "2028-yil Mart oyiga ko'chirildi")
+        self.assertEqual(t_item['statusNote'], 'Oilaviy sabab bilan')
+
+        # Verify search API exposes status fields
+        search_res = self.client.get('/api/training-plan/search/?q=Karimov%20Sardor').json()
+        found = next(item for item in search_res if item['id'] == rec.id)
+        self.assertEqual(found['attendance_status'], 'moved')
+        self.assertEqual(found['status_label'], "2028-yil Mart oyiga ko'chirildi")
+        self.assertEqual(found['status_note'], 'Oilaviy sabab bilan')

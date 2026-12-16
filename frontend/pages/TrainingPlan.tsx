@@ -37,6 +37,61 @@ function groupTraineesByDirection(trainees: TrainingPlanScheduleTrainee[]): Dire
   return groups;
 }
 
+const STATUS_STYLE_MAP: Record<string, { bg: string; text: string; border: string; icon: string }> = {
+  completed: {
+    bg: 'bg-emerald-50',
+    text: 'text-emerald-700',
+    border: 'border-emerald-200',
+    icon: '✓',
+  },
+  moved: {
+    bg: 'bg-amber-50',
+    text: 'text-amber-800',
+    border: 'border-amber-200',
+    icon: '↻',
+  },
+  excused_absent: {
+    bg: 'bg-orange-50',
+    text: 'text-orange-800',
+    border: 'border-orange-200',
+    icon: '!',
+  },
+  unexcused_absent: {
+    bg: 'bg-rose-50',
+    text: 'text-rose-700',
+    border: 'border-rose-200',
+    icon: '✕',
+  },
+  planned: {
+    bg: 'bg-slate-100',
+    text: 'text-slate-700',
+    border: 'border-slate-200',
+    icon: '•',
+  },
+};
+
+function renderTraineeStatus(attendanceStatus?: string, statusLabel?: string, statusNote?: string) {
+  const code = attendanceStatus && STATUS_STYLE_MAP[attendanceStatus] ? attendanceStatus : 'planned';
+  const style = STATUS_STYLE_MAP[code];
+  const label = statusLabel || 'Rejalashtirilgan';
+
+  return (
+    <div className="space-y-1">
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${style.bg} ${style.text} ${style.border}`}
+      >
+        <span aria-hidden="true">{style.icon}</span>
+        <span>{label}</span>
+      </span>
+      {statusNote && (
+        <p className="text-xs text-slate-600 leading-snug">
+          <span className="font-semibold text-slate-700">Izoh:</span> {statusNote}
+        </p>
+      )}
+    </div>
+  );
+}
+
 const CALENDAR_MONTHS = [
   { key: 'yanvar', num: '01', fallback: 'Yanvar' },
   { key: 'fevral', num: '02', fallback: 'Fevral' },
@@ -155,8 +210,8 @@ const TrainingPlan: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
             {/* PD Plans Search Section */}
-            <section className="rounded-2xl bg-white p-6 sm:p-8 shadow-xs border border-slate-200">
-              <h2 className="mb-6 flex items-center gap-2.5 text-xl sm:text-2xl font-bold text-slate-900">
+            <section className="rounded-2xl bg-white p-4 sm:p-6 md:p-8 shadow-xs border border-slate-200">
+              <h2 className="mb-5 sm:mb-6 flex items-center gap-2.5 text-lg sm:text-2xl font-bold text-slate-900">
                 <Search className="text-blue-700" size={22} /> {t('training_plan.search_title')}
               </h2>
               <form onSubmit={handlePdSearch} className="mb-8 flex flex-col gap-3 sm:flex-row">
@@ -189,37 +244,68 @@ const TrainingPlan: React.FC = () => {
               )}
 
               {hasSearched && (
-                <div className="overflow-x-auto">
+                <div>
                   {pdSearchResults.length > 0 ? (
-                    <table className="w-full text-left text-sm">
-                      <thead className="bg-gray-50 uppercase text-gray-500 rounded-t-xl">
-                        <tr>
-                          <th className="border-b px-4 py-3">{t('training_plan.col_name')}</th>
-                          <th className="border-b px-4 py-3">{t('training_plan.col_region')}</th>
-                          <th className="border-b px-4 py-3">{t('training_plan.col_workplace')}</th>
-                          <th className="border-b px-4 py-3">{t('training_plan.col_course')}</th>
-                          <th className="border-b px-4 py-3">{t('training_plan.col_duration')}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y">
-                        {pdSearchResults.map((item) => (
-                          <tr key={item.id} className="transition-colors hover:bg-emerald-50">
-                            <td className="px-4 py-4 font-medium text-gray-900">{item.fullName}</td>
-                            <td className="px-4 py-4 text-gray-600">
-                              {(() => {
-                                const foundReg = UZ_REGIONS.find(r => toNewUzbekAlphabet(r.value) === toNewUzbekAlphabet(item.region));
-                                return foundReg ? t(`training_plan.regions.${foundReg.key}`, item.region) : (item.region || '-');
-                              })()}
-                            </td>
-                            <td className="px-4 py-4 text-gray-600">{item.workplace}</td>
-                            <td className="px-4 py-4 text-gray-600">{item.courseName}</td>
-                            <td className="px-4 py-4 text-gray-600">
-                              {item.lastTrainingDate.replace(' 00:00:00', '') || '-'}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    <>
+                      {/* Mobile cards */}
+                      <div className="space-y-3 md:hidden">
+                        {pdSearchResults.map((item) => {
+                          const foundReg = UZ_REGIONS.find(r => toNewUzbekAlphabet(r.value) === toNewUzbekAlphabet(item.region));
+                          const regLabel = foundReg ? t(`training_plan.regions.${foundReg.key}`, item.region) : (item.region || '-');
+                          return (
+                            <div key={item.id} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
+                              <div className="font-bold text-slate-900 text-base">{item.fullName}</div>
+                              <div className="text-xs text-slate-600">{item.workplace}</div>
+                              <div className="flex flex-wrap gap-2 text-xs">
+                                <span className="rounded-md bg-white border border-slate-200 px-2 py-0.5 text-slate-700">{regLabel}</span>
+                                <span className="rounded-md bg-blue-50 border border-blue-200 px-2 py-0.5 text-blue-800 font-medium">{item.courseName}</span>
+                                <span className="rounded-md bg-white border border-slate-200 px-2 py-0.5 text-slate-600">{item.lastTrainingDate.replace(' 00:00:00', '') || '-'}</span>
+                              </div>
+                              <div className="pt-1">
+                                {renderTraineeStatus(item.attendanceStatus, item.statusLabel || item.status, item.statusNote)}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Desktop table */}
+                      <div className="hidden md:block overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                          <thead className="bg-gray-50 uppercase text-gray-500 rounded-t-xl">
+                            <tr>
+                              <th className="border-b px-4 py-3">{t('training_plan.col_name')}</th>
+                              <th className="border-b px-4 py-3">{t('training_plan.col_region')}</th>
+                              <th className="border-b px-4 py-3">{t('training_plan.col_workplace')}</th>
+                              <th className="border-b px-4 py-3">{t('training_plan.col_course')}</th>
+                              <th className="border-b px-4 py-3">{t('training_plan.col_duration')}</th>
+                              <th className="border-b px-4 py-3">Holati</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y">
+                            {pdSearchResults.map((item) => (
+                              <tr key={item.id} className="transition-colors hover:bg-emerald-50">
+                                <td className="px-4 py-4 font-medium text-gray-900">{item.fullName}</td>
+                                <td className="px-4 py-4 text-gray-600">
+                                  {(() => {
+                                    const foundReg = UZ_REGIONS.find(r => toNewUzbekAlphabet(r.value) === toNewUzbekAlphabet(item.region));
+                                    return foundReg ? t(`training_plan.regions.${foundReg.key}`, item.region) : (item.region || '-');
+                                  })()}
+                                </td>
+                                <td className="px-4 py-4 text-gray-600">{item.workplace}</td>
+                                <td className="px-4 py-4 text-gray-600">{item.courseName}</td>
+                                <td className="px-4 py-4 text-gray-600">
+                                  {item.lastTrainingDate.replace(' 00:00:00', '') || '-'}
+                                </td>
+                                <td className="px-4 py-4">
+                                  {renderTraineeStatus(item.attendanceStatus, item.statusLabel || item.status, item.statusNote)}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
                   ) : (
                     <div className="rounded-xl bg-gray-50 py-10 text-center text-gray-500">
                       {t('training_plan.no_results')}
@@ -229,7 +315,7 @@ const TrainingPlan: React.FC = () => {
               )}
             </section>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+            <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 md:p-8 shadow-sm">
               <h2 className="mb-6 flex items-center gap-2.5 text-xl sm:text-2xl font-bold text-blue-900">
                 <Calendar className="text-blue-700" size={22} /> {t('training_plan.schedule_title')}
               </h2>
@@ -426,19 +512,22 @@ const TrainingPlan: React.FC = () => {
                                           {group.items.map((trainee, idx) => (
                                             <div
                                               key={trainee.id}
-                                              className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm transition-colors hover:border-blue-200"
+                                              className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-4 rounded-xl border border-slate-200 bg-white px-3.5 sm:px-4 py-3 shadow-sm transition-colors hover:border-blue-200"
                                             >
                                               <div className="flex items-start gap-3 min-w-0">
                                                 <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-700">
                                                   {idx + 1}
                                                 </span>
-                                                <div className="min-w-0">
+                                                <div className="min-w-0 flex-1">
                                                   <p className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
                                                     {trainee.fullName}
                                                   </p>
                                                   <p className="mt-0.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
                                                     {trainee.workplace}
                                                   </p>
+                                                  <div className="mt-2">
+                                                    {renderTraineeStatus(trainee.attendanceStatus, trainee.statusLabel, trainee.statusNote)}
+                                                  </div>
                                                 </div>
                                               </div>
                                               <div className="shrink-0 pl-10 sm:pl-0">

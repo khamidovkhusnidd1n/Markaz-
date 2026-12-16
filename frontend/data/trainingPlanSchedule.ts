@@ -8,6 +8,11 @@ export interface TrainingPlanScheduleTrainee {
   workplace: string;
   directionKey: string;
   courseNameUz: string;
+  attendanceStatus?: 'planned' | 'completed' | 'moved' | 'excused_absent' | 'unexcused_absent' | string;
+  statusLabel?: string;
+  movedToYear?: number | null;
+  movedToMonth?: string;
+  statusNote?: string;
 }
 
 export interface TrainingPlanScheduleMonth {
