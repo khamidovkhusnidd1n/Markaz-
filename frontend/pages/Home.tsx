@@ -1496,42 +1496,42 @@ const Home: React.FC = () => {
             {/* Chap panel (7 ustun): O'quv faoliyati */}
             <div
               onClick={() => setActiveStatsModal('training')}
-              className="lg:col-span-7 group cursor-pointer bg-white rounded-2xl shadow-sm hover:shadow-md border border-slate-200 transition-all duration-200 flex flex-col justify-between"
+              className="lg:col-span-7 group cursor-pointer bg-white rounded-2xl shadow-sm hover:shadow-lg border border-slate-200/90 border-t-4 border-t-emerald-600 transition-all duration-300 flex flex-col justify-between overflow-hidden"
             >
-              <div className="p-6 md:p-8 flex-1 flex flex-col justify-between">
+              <div className="p-5 sm:p-6 md:p-8 flex-1 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-start justify-between gap-4 pb-4 mb-5 border-b border-slate-100">
+                  <div className="flex flex-wrap items-start justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
                     <div>
-                      <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 block mb-1">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/70 mb-2">
                         {reportDetails.card1Badge}
                       </span>
-                      <h3 className="text-xl md:text-2xl font-bold text-slate-900 group-hover:text-blue-900 transition-colors">
+                      <h3 className="text-xl md:text-2xl font-extrabold text-slate-900 group-hover:text-emerald-800 transition-colors">
                         {reportDetails.card1Title}
                       </h3>
                     </div>
-                    <span className="px-3 py-1.5 rounded-lg bg-slate-50 group-hover:bg-slate-900 text-slate-700 group-hover:text-white text-xs font-semibold flex items-center gap-1.5 border border-slate-200 group-hover:border-slate-900 transition-colors shrink-0">
+                    <span className="px-3.5 py-1.5 rounded-xl bg-slate-50 group-hover:bg-emerald-700 text-slate-700 group-hover:text-white text-xs font-semibold flex items-center gap-1.5 border border-slate-200 group-hover:border-emerald-700 transition-all shrink-0 shadow-2xs">
                       {t('home.stats_report.detail_modal_btn')} <ArrowUpRight size={14} />
                     </span>
                   </div>
 
                   {reportDetails.card1Summary && (
-                    <p className="mb-6 text-slate-600 text-sm leading-relaxed pl-4 border-l-2 border-slate-300 whitespace-pre-line">
+                    <p className="mb-6 text-slate-600 text-sm leading-relaxed rounded-xl bg-slate-50/90 border border-slate-200/70 border-l-4 border-l-emerald-600 px-4 py-3 whitespace-pre-line">
                       {reportDetails.card1Summary}
                     </p>
                   )}
 
                   {/* Ikki ustunli jadval ko'rinishidagi taqsimot */}
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
                     {/* 1-ustun: Malaka oshirish */}
-                    <div className="md:col-span-7 bg-slate-50/70 rounded-xl p-5 border border-slate-200/80">
-                      <div className="flex items-baseline justify-between pb-3 mb-3 border-b border-slate-200">
+                    <div className="md:col-span-7 bg-gradient-to-b from-emerald-50/40 to-slate-50/70 rounded-2xl p-4 sm:p-5 border border-emerald-200/60 shadow-2xs">
+                      <div className="flex items-baseline justify-between gap-2 pb-3 mb-3.5 border-b border-emerald-200/60">
                         <div>
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">{t('home.stats_report.direction_1')}</span>
-                          <h4 className="font-bold text-slate-900 text-base">{reportDetails.moTotalLabel}</h4>
+                          <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md mb-1">{t('home.stats_report.direction_1')}</span>
+                          <h4 className="font-bold text-slate-900 text-sm sm:text-base">{reportDetails.moTotalLabel}</h4>
                         </div>
                         <div className="text-right shrink-0">
-                          <span className="text-2xl font-bold text-emerald-700 tabular-nums">{reportDetails.moTotal}</span>
-                          <span className="ml-1 text-xs text-slate-500">{t('home.stats_report.unit_person')}</span>
+                          <span className="text-2xl sm:text-3xl font-extrabold text-emerald-700 tabular-nums">{reportDetails.moTotal}</span>
+                          <span className="ml-1 text-xs font-medium text-slate-500">{t('home.stats_report.unit_person')}</span>
                         </div>
                       </div>
 
@@ -1546,13 +1546,13 @@ const Home: React.FC = () => {
                           return (
                             <div key={idx} className="py-2.5 first:pt-1 last:pb-0">
                               <div className="flex items-center justify-between gap-3 text-xs md:text-sm">
-                                <span className="text-slate-700 leading-snug">{row.label}</span>
+                                <span className="text-slate-700 leading-snug font-medium">{row.label}</span>
                                 <span className="font-bold text-slate-900 shrink-0 tabular-nums">
                                   {row.val} <span className="font-normal text-slate-500 text-xs">{t('home.stats_report.unit_person')}</span>
                                 </span>
                               </div>
-                              <div className="w-full h-1 bg-slate-200/80 rounded-full overflow-hidden mt-1.5">
-                                <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${Math.min(100, pct)}%` }} />
+                              <div className="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden mt-1.5">
+                                <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full" style={{ width: `${Math.min(100, pct)}%` }} />
                               </div>
                             </div>
                           );
@@ -1561,20 +1561,20 @@ const Home: React.FC = () => {
                     </div>
 
                     {/* 2-ustun: Qayta tayyorlash */}
-                    <div className="md:col-span-5 bg-slate-50/70 rounded-xl p-5 border border-slate-200/80 flex flex-col justify-between">
+                    <div className="md:col-span-5 bg-gradient-to-b from-blue-50/40 to-slate-50/70 rounded-2xl p-4 sm:p-5 border border-blue-200/60 shadow-2xs flex flex-col justify-between">
                       <div>
-                        <div className="flex items-baseline justify-between pb-3 mb-3 border-b border-slate-200">
+                        <div className="flex items-baseline justify-between gap-2 pb-3 mb-3.5 border-b border-blue-200/60">
                           <div>
-                            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">{t('home.stats_report.direction_2')}</span>
-                            <h4 className="font-bold text-slate-900 text-base">{reportDetails.qtTotalLabel}</h4>
+                            <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-100/80 px-2 py-0.5 rounded-md mb-1">{t('home.stats_report.direction_2')}</span>
+                            <h4 className="font-bold text-slate-900 text-sm sm:text-base">{reportDetails.qtTotalLabel}</h4>
                           </div>
                           <div className="text-right shrink-0">
-                            <span className="text-2xl font-bold text-blue-700 tabular-nums">{reportDetails.qtTotal}</span>
-                            <span className="ml-1 text-xs text-slate-500">{t('home.stats_report.unit_person')}</span>
+                            <span className="text-2xl sm:text-3xl font-extrabold text-blue-700 tabular-nums">{reportDetails.qtTotal}</span>
+                            <span className="ml-1 text-xs font-medium text-slate-500">{t('home.stats_report.unit_person')}</span>
                           </div>
                         </div>
 
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">{t('home.stats_report.by_directions')}</p>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">{t('home.stats_report.by_directions')}</p>
                         <div className="divide-y divide-slate-200/70">
                           {[
                             { label: reportDetails.qtPaintingLabel, val: reportDetails.qtPainting },
@@ -1582,7 +1582,7 @@ const Home: React.FC = () => {
                             { label: reportDetails.qtGoldEmbroideryLabel, val: reportDetails.qtGoldEmbroidery },
                           ].map((qtRow, idx) => (
                             <div key={idx} className="py-2.5 flex items-center justify-between gap-2 text-xs md:text-sm">
-                              <span className="text-slate-700 leading-snug">{qtRow.label}</span>
+                              <span className="text-slate-700 leading-snug font-medium">{qtRow.label}</span>
                               {qtRow.val > 0 && (
                                 <span className="font-bold text-slate-900 shrink-0 tabular-nums">
                                   {qtRow.val} <span className="font-normal text-slate-500 text-xs">{t('home.stats_report.unit_person')}</span>
@@ -1593,17 +1593,17 @@ const Home: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between">
-                        <span className="text-xs font-medium text-slate-500">{t('home.stats_report.total_coverage')}</span>
-                        <span className="text-base font-bold text-slate-900 tabular-nums">
-                          {reportDetails.moTotal + reportDetails.qtTotal} {t('home.stats_report.unit_person')}
+                      <div className="mt-4 rounded-xl bg-white/90 border border-blue-200/70 px-3.5 py-2.5 flex items-center justify-between shadow-2xs">
+                        <span className="text-xs font-semibold text-slate-600">{t('home.stats_report.total_coverage')}</span>
+                        <span className="text-base font-extrabold text-slate-900 tabular-nums">
+                          {reportDetails.moTotal + reportDetails.qtTotal} <span className="text-xs font-medium text-slate-500">{t('home.stats_report.unit_person')}</span>
                         </span>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-600 group-hover:text-slate-900">
+                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-600 group-hover:text-emerald-800 transition-colors">
                   <span>{t('home.stats_report.open_all_directions')}</span>
                   <ChevronRight size={16} className="group-hover:translate-x-1 transition-transform" />
                 </div>
@@ -1611,54 +1611,54 @@ const Home: React.FC = () => {
             </div>
 
             {/* O'ng panel (5 ustun): Xalqaro aloqalar */}
-            <div className="lg:col-span-5 bg-white rounded-2xl shadow-sm hover:shadow-md border border-slate-200 transition-all duration-200 flex flex-col justify-between">
-              <div className="p-6 md:p-8 flex-1 flex flex-col justify-between">
+            <div className="lg:col-span-5 bg-white rounded-2xl shadow-sm hover:shadow-lg border border-slate-200/90 border-t-4 border-t-blue-700 transition-all duration-300 flex flex-col justify-between overflow-hidden">
+              <div className="p-5 sm:p-6 md:p-8 flex-1 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-start justify-between gap-4 pb-4 mb-5 border-b border-slate-100">
+                  <div className="flex flex-wrap items-start justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
                     <div>
-                      <span className="text-xs font-bold uppercase tracking-wider text-blue-800 block mb-1">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200/70 mb-2">
                         {reportDetails.card2Badge}
                       </span>
-                      <h3 className="text-xl md:text-2xl font-bold text-slate-900">
+                      <h3 className="text-xl md:text-2xl font-extrabold text-slate-900">
                         {reportDetails.card2Title}
                       </h3>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleOpenAllInternational('countries')}
-                      className="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-900 text-slate-700 hover:text-white text-xs font-semibold flex items-center gap-1.5 border border-slate-200 hover:border-slate-900 transition-colors shrink-0"
+                      className="px-3.5 py-1.5 rounded-xl bg-slate-50 hover:bg-blue-700 text-slate-700 hover:text-white text-xs font-semibold flex items-center gap-1.5 border border-slate-200 hover:border-blue-700 transition-all shrink-0 shadow-2xs"
                     >
                       {t('home.stats_report.detail_modal_btn')} <ArrowUpRight size={14} />
                     </button>
                   </div>
 
                   {reportDetails.card2Summary && (
-                    <p className="mb-6 text-slate-600 text-sm leading-relaxed pl-4 border-l-2 border-slate-300 whitespace-pre-line">
+                    <p className="mb-6 text-slate-600 text-sm leading-relaxed rounded-xl bg-slate-50/90 border border-slate-200/70 border-l-4 border-l-blue-700 px-4 py-3 whitespace-pre-line">
                       {reportDetails.card2Summary}
                     </p>
                   )}
 
                   {/* 3 ta Ko'rsatkich qatori */}
-                  <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
+                  <div className="divide-y divide-slate-200/80 border border-slate-200/90 rounded-2xl overflow-hidden bg-slate-50/60 shadow-2xs">
                     <button
                       type="button"
                       onClick={() => handleOpenAllInternational('countries')}
                       className="w-full text-left group/btn flex items-center justify-between px-4 py-3.5 hover:bg-white transition-colors"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center shrink-0">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 border border-blue-200/80 flex items-center justify-center shrink-0">
                           <Globe size={18} />
                         </div>
-                        <div>
-                          <p className="text-sm font-bold text-slate-900 group-hover/btn:text-blue-800 transition-colors">
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-slate-900 group-hover/btn:text-blue-800 transition-colors truncate">
                             {reportDetails.intlCountriesLabel}
                           </p>
-                          <p className="text-xs text-slate-500">{t('home.stats_report.view_countries_list')}</p>
+                          <p className="text-xs text-slate-500 truncate">{t('home.stats_report.view_countries_list')}</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-xl font-bold text-slate-900 tabular-nums">
-                          {displayedCountriesCount} <span className="text-xs font-normal text-slate-500">{t('home.stats_report.unit_count')}</span>
+                      <div className="flex items-center gap-2 shrink-0 ml-2">
+                        <span className="text-xl font-extrabold text-slate-900 tabular-nums">
+                          {displayedCountriesCount} <span className="text-xs font-medium text-slate-500">{t('home.stats_report.unit_count')}</span>
                         </span>
                         <ChevronRight size={16} className="text-slate-400 group-hover/btn:translate-x-0.5 transition-transform" />
                       </div>
@@ -1669,20 +1669,20 @@ const Home: React.FC = () => {
                       onClick={() => handleOpenAllInternational('organizations')}
                       className="w-full text-left group/btn flex items-center justify-between px-4 py-3.5 hover:bg-white transition-colors"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center shrink-0">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80 flex items-center justify-center shrink-0">
                           <Briefcase size={18} />
                         </div>
-                        <div>
-                          <p className="text-sm font-bold text-slate-900 group-hover/btn:text-blue-800 transition-colors">
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-slate-900 group-hover/btn:text-blue-800 transition-colors truncate">
                             {reportDetails.intlOrganizationsLabel}
                           </p>
-                          <p className="text-xs text-slate-500">{t('home.stats_report.memorandum_institutions')}</p>
+                          <p className="text-xs text-slate-500 truncate">{t('home.stats_report.memorandum_institutions')}</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-xl font-bold text-slate-900 tabular-nums">
-                          {displayedOrgsCount} <span className="text-xs font-normal text-slate-500">{t('home.stats_report.unit_count')}</span>
+                      <div className="flex items-center gap-2 shrink-0 ml-2">
+                        <span className="text-xl font-extrabold text-slate-900 tabular-nums">
+                          {displayedOrgsCount} <span className="text-xs font-medium text-slate-500">{t('home.stats_report.unit_count')}</span>
                         </span>
                         <ChevronRight size={16} className="text-slate-400 group-hover/btn:translate-x-0.5 transition-transform" />
                       </div>
@@ -1693,20 +1693,20 @@ const Home: React.FC = () => {
                       onClick={() => handleOpenAllInternational('projects')}
                       className="w-full text-left group/btn flex items-center justify-between px-4 py-3.5 hover:bg-white transition-colors"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/80 flex items-center justify-center shrink-0">
                           <Trophy size={18} />
                         </div>
-                        <div>
-                          <p className="text-sm font-bold text-slate-900 group-hover/btn:text-blue-800 transition-colors">
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-slate-900 group-hover/btn:text-blue-800 transition-colors truncate">
                             {reportDetails.intlProjectsLabel}
                           </p>
-                          <p className="text-xs text-slate-500">{t('home.stats_report.view_projects_list')}</p>
+                          <p className="text-xs text-slate-500 truncate">{t('home.stats_report.view_projects_list')}</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-xl font-bold text-slate-900 tabular-nums">
-                          {displayedProjectsCount} <span className="text-xs font-normal text-slate-500">{t('home.stats_report.unit_count')}</span>
+                      <div className="flex items-center gap-2 shrink-0 ml-2">
+                        <span className="text-xl font-extrabold text-slate-900 tabular-nums">
+                          {displayedProjectsCount} <span className="text-xs font-medium text-slate-500">{t('home.stats_report.unit_count')}</span>
                         </span>
                         <ChevronRight size={16} className="text-slate-400 group-hover/btn:translate-x-0.5 transition-transform" />
                       </div>
@@ -1729,7 +1729,7 @@ const Home: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {countriesArray.map((country, i) => {
                         const flagUrl = getCountryFlagUrl(country);
                         const partnerCount = getCountryPartnerCount(country);
@@ -1738,7 +1738,7 @@ const Home: React.FC = () => {
                             key={i}
                             type="button"
                             onClick={() => handleCountrySelect(country)}
-                            className="group relative px-3 py-2.5 rounded-xl bg-slate-50/90 hover:bg-white text-slate-800 hover:text-blue-700 text-xs font-semibold transition-all duration-200 flex items-center justify-between border border-slate-200 hover:border-blue-400 hover:shadow-sm"
+                            className="group relative px-2.5 py-2.5 rounded-xl bg-slate-50/90 hover:bg-white text-slate-800 hover:text-blue-700 text-xs font-semibold transition-all duration-200 flex items-center justify-between border border-slate-200/90 hover:border-blue-400 hover:shadow-sm"
                             title={
                               isRuLang
                                 ? `${translateCountryName(country)}: посмотреть сотрудничество и меморандумы`
@@ -1747,7 +1747,7 @@ const Home: React.FC = () => {
                                   : `${translateCountryName(country)}: hamkorlik va memorandumlarini köriş`
                             }
                           >
-                            <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="flex items-center gap-2 min-w-0">
                               {flagUrl ? (
                                 <img
                                   src={flagUrl}
@@ -1759,7 +1759,7 @@ const Home: React.FC = () => {
                               )}
                               <span className="truncate">{translateCountryName(country)}</span>
                             </div>
-                            <div className="flex items-center gap-1 shrink-0 ml-1.5">
+                            <div className="flex items-center gap-1 shrink-0 ml-1">
                               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-white group-hover:bg-blue-50 text-slate-500 group-hover:text-blue-700 border border-slate-200/60 group-hover:border-blue-200 transition-colors">
                                 {partnerCount}
                               </span>
@@ -1770,7 +1770,7 @@ const Home: React.FC = () => {
                       })}
                     </div>
 
-                    <p className="mt-2.5 text-[11px] text-slate-500 flex items-center gap-1.5">
+                    <p className="mt-3 text-[11px] text-slate-500 flex items-center gap-1.5">
                       <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span>
                       {i18n.language?.startsWith('ru')
                         ? 'Нажмите на страну, чтобы посмотреть меморандумы и проекты'
