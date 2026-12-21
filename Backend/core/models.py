@@ -19,6 +19,7 @@ from .training_plan_utils import (
     parse_year_and_month,
 )
 from .uzbek_alphabet import to_new_uzbek_alphabet
+from .translation import auto_translate_fields
 
 
 def generate_unique_filename(instance, filename):
@@ -66,41 +67,7 @@ class News(BaseModel):
         ordering = ['-created_at']
 
     def save(self, *args, **kwargs):
-        if not self.title_ru or not self.title_en or not self.content_ru or not self.content_en:
-            try:
-                import urllib.request
-                import urllib.parse
-                import json
-                import re
-
-                def strip_html(text):
-                    if not text: return ""
-                    return re.sub(r'<[^>]+>', ' ', text).strip()
-
-                def translate_text(text, target):
-                    plain = strip_html(text)
-                    if not plain:
-                        return ''
-                    try:
-                        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl={target}&dt=t&q=" + urllib.parse.quote(plain)
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        res = urllib.request.urlopen(req, timeout=5)
-                        data = json.loads(res.read())
-                        return "".join([d[0] for d in data[0] if d[0]])
-                    except Exception as e:
-                        print("Direct translation error:", e)
-                        return ''
-
-                fields = []
-                for f in fields:
-                    val = getattr(self, f, '')
-                    if val:
-                        if not getattr(self, f'{f}_ru', ''):
-                            setattr(self, f'{f}_ru', translate_text(val, 'ru') or '')
-                        if not getattr(self, f'{f}_en', ''):
-                            setattr(self, f'{f}_en', translate_text(val, 'en') or '')
-            except Exception as e:
-                print(f"News translation failed: {e}")
+        auto_translate_fields(self, ['title', 'content'])
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -148,41 +115,7 @@ class NewsCategory(BaseModel):
         ordering = ['order', 'name']
 
     def save(self, *args, **kwargs):
-        if not self.name_ru or not self.name_en:
-            try:
-                import urllib.request
-                import urllib.parse
-                import json
-                import re
-
-                def strip_html(text):
-                    if not text: return ""
-                    return re.sub(r'<[^>]+>', ' ', text).strip()
-
-                def translate_text(text, target):
-                    plain = strip_html(text)
-                    if not plain:
-                        return ''
-                    try:
-                        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl={target}&dt=t&q=" + urllib.parse.quote(plain)
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        res = urllib.request.urlopen(req, timeout=5)
-                        data = json.loads(res.read())
-                        return "".join([d[0] for d in data[0] if d[0]])
-                    except Exception as e:
-                        print("Direct translation error:", e)
-                        return ''
-
-                fields = []
-                for f in fields:
-                    val = getattr(self, f, '')
-                    if val:
-                        if not getattr(self, f'{f}_ru', ''):
-                            setattr(self, f'{f}_ru', translate_text(val, 'ru') or '')
-                        if not getattr(self, f'{f}_en', ''):
-                            setattr(self, f'{f}_en', translate_text(val, 'en') or '')
-            except Exception as e:
-                print(f"NewsCategory translation failed: {e}")
+        auto_translate_fields(self, ['name'])
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -261,41 +194,7 @@ class ArtGalleryItem(BaseModel):
         ordering = ['order', '-created_at']
 
     def save(self, *args, **kwargs):
-        if not getattr(self, 'title_ru', '') or not getattr(self, 'title_en', '') or not getattr(self, 'description_ru', '') or not getattr(self, 'description_en', ''):
-            try:
-                import urllib.request
-                import urllib.parse
-                import json
-                import re
-
-                def strip_html(text):
-                    if not text: return ""
-                    return re.sub(r'<[^>]+>', ' ', text).strip()
-
-                def translate_text(text, target):
-                    plain = strip_html(text)
-                    if not plain:
-                        return ''
-                    try:
-                        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl={target}&dt=t&q=" + urllib.parse.quote(plain)
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        res = urllib.request.urlopen(req, timeout=5)
-                        data = json.loads(res.read())
-                        return "".join([d[0] for d in data[0] if d[0]])
-                    except Exception as e:
-                        print("Direct translation error:", e)
-                        return ''
-
-                fields = []
-                for f in fields:
-                    val = getattr(self, f, '')
-                    if val:
-                        if not getattr(self, f'{f}_ru', ''):
-                            setattr(self, f'{f}_ru', translate_text(val, 'ru') or '')
-                        if not getattr(self, f'{f}_en', ''):
-                            setattr(self, f'{f}_en', translate_text(val, 'en') or '')
-            except Exception as e:
-                print(f"ArtGalleryItem translation failed: {e}")
+        auto_translate_fields(self, ['title', 'description'])
         super().save(*args, **kwargs)
 
 
@@ -755,45 +654,7 @@ class Teacher(BaseModel):
         ordering = ['order', 'full_name']
 
     def save(self, *args, **kwargs):
-        if not getattr(self, 'position_ru', '') or not getattr(self, 'position_en', '') or \
-           not getattr(self, 'degree_ru', '') or not getattr(self, 'degree_en', '') or \
-           not getattr(self, 'title_ru', '') or not getattr(self, 'title_en', '') or \
-           not getattr(self, 'awards_ru', '') or not getattr(self, 'awards_en', '') or \
-           not getattr(self, 'biography_ru', '') or not getattr(self, 'biography_en', ''):
-            try:
-                import urllib.request
-                import urllib.parse
-                import json
-                import re
-
-                def strip_html(text):
-                    if not text: return ""
-                    return re.sub(r'<[^>]+>', ' ', text).strip()
-
-                def translate_text(text, target):
-                    plain = strip_html(text)
-                    if not plain:
-                        return ''
-                    try:
-                        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl={target}&dt=t&q=" + urllib.parse.quote(plain)
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        res = urllib.request.urlopen(req, timeout=5)
-                        data = json.loads(res.read())
-                        return "".join([d[0] for d in data[0] if d[0]])
-                    except Exception as e:
-                        print("Direct translation error:", e)
-                        return ''
-
-                fields = []
-                for f in fields:
-                    val = getattr(self, f, '')
-                    if val:
-                        if not getattr(self, f'{f}_ru', ''):
-                            setattr(self, f'{f}_ru', translate_text(val, 'ru') or '')
-                        if not getattr(self, f'{f}_en', ''):
-                            setattr(self, f'{f}_en', translate_text(val, 'en') or '')
-            except Exception as e:
-                print(f"Teacher translation failed: {e}")
+        auto_translate_fields(self, ['position', 'degree', 'title', 'awards', 'biography'])
         super().save(*args, **kwargs)
 
 
@@ -852,41 +713,7 @@ class Personnel(BaseModel):
                 if v_clean != v:
                     setattr(self, f, v_clean)
 
-        if not getattr(self, 'position_ru', '') or not getattr(self, 'position_en', '') or not getattr(self, 'duties_ru', '') or not getattr(self, 'duties_en', '') or not getattr(self, 'biography_ru', '') or not getattr(self, 'biography_en', ''):
-            try:
-                import urllib.request
-                import urllib.parse
-                import json
-                import re
-
-                def strip_html(text):
-                    if not text: return ""
-                    return re.sub(r'<[^>]+>', ' ', text).strip()
-
-                def translate_text(text, target):
-                    plain = strip_html(text)
-                    if not plain:
-                        return ''
-                    try:
-                        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl={target}&dt=t&q=" + urllib.parse.quote(plain)
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        res = urllib.request.urlopen(req, timeout=5)
-                        data = json.loads(res.read())
-                        return "".join([d[0] for d in data[0] if d[0]])
-                    except Exception as e:
-                        print("Direct translation error:", e)
-                        return ''
-
-                fields = ['position', 'duties', 'biography']
-                for f in fields:
-                    val = getattr(self, f, '')
-                    if val:
-                        if not getattr(self, f'{f}_ru', ''):
-                            setattr(self, f'{f}_ru', translate_text(val, 'ru') or '')
-                        if not getattr(self, f'{f}_en', ''):
-                            setattr(self, f'{f}_en', translate_text(val, 'en') or '')
-            except Exception as e:
-                print(f"Personnel translation failed: {e}")
+        auto_translate_fields(self, ['position', 'duties', 'biography'])
         super().save(*args, **kwargs)
 
 
@@ -934,43 +761,8 @@ class Course(BaseModel):
         ordering = ['order', 'title']
 
     def save(self, *args, **kwargs):
-        if not getattr(self, 'title_ru', '') or not getattr(self, 'title_en', '') or not getattr(self, 'description_ru', '') or not getattr(self, 'description_en', ''):
-            try:
-                import urllib.request
-                import urllib.parse
-                import json
-                import re
-
-                def strip_html(text):
-                    if not text: return ""
-                    return re.sub(r'<[^>]+>', ' ', text).strip()
-
-                def translate_text(text, target):
-                    plain = strip_html(text)
-                    if not plain:
-                        return ''
-                    try:
-                        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl={target}&dt=t&q=" + urllib.parse.quote(plain)
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        res = urllib.request.urlopen(req, timeout=5)
-                        data = json.loads(res.read())
-                        return "".join([d[0] for d in data[0] if d[0]])
-                    except Exception as e:
-                        print("Direct translation error:", e)
-                        return ''
-
-                fields = []
-                for f in fields:
-                    val = getattr(self, f, '')
-                    if val:
-                        if not getattr(self, f'{f}_ru', ''):
-                            setattr(self, f'{f}_ru', translate_text(val, 'ru') or '')
-                        if not getattr(self, f'{f}_en', ''):
-                            setattr(self, f'{f}_en', translate_text(val, 'en') or '')
-            except Exception as e:
-                print(f"Course translation failed: {e}")
+        auto_translate_fields(self, ['title', 'description', 'target_audience', 'curriculum'])
         super().save(*args, **kwargs)
-
 
     def __str__(self):
         return self.title
@@ -1049,43 +841,8 @@ class Document(BaseModel):
         ordering = ['-created_at']
 
     def save(self, *args, **kwargs):
-        if not getattr(self, 'title_ru', '') or not getattr(self, 'title_en', ''):
-            try:
-                import urllib.request
-                import urllib.parse
-                import json
-                import re
-
-                def strip_html(text):
-                    if not text: return ""
-                    return re.sub(r'<[^>]+>', ' ', text).strip()
-
-                def translate_text(text, target):
-                    plain = strip_html(text)
-                    if not plain:
-                        return ''
-                    try:
-                        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl={target}&dt=t&q=" + urllib.parse.quote(plain)
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        res = urllib.request.urlopen(req, timeout=5)
-                        data = json.loads(res.read())
-                        return "".join([d[0] for d in data[0] if d[0]])
-                    except Exception as e:
-                        print("Direct translation error:", e)
-                        return ''
-
-                fields = []
-                for f in fields:
-                    val = getattr(self, f, '')
-                    if val:
-                        if not getattr(self, f'{f}_ru', ''):
-                            setattr(self, f'{f}_ru', translate_text(val, 'ru') or '')
-                        if not getattr(self, f'{f}_en', ''):
-                            setattr(self, f'{f}_en', translate_text(val, 'en') or '')
-            except Exception as e:
-                print(f"Document translation failed: {e}")
+        auto_translate_fields(self, ['title'])
         super().save(*args, **kwargs)
-
 
     def __str__(self):
         return self.title
@@ -1186,41 +943,7 @@ class AppContent(BaseModel):
         verbose_name_plural = "Markaz haqida"
 
     def save(self, *args, **kwargs):
-        if not self.history_ru or not self.history_en or not self.structure_ru or not self.structure_en or not self.student_notes_ru or not self.student_notes_en or not self.site_name_ru or not self.site_name_en:
-            try:
-                import urllib.request
-                import urllib.parse
-                import json
-                import re
-
-                def strip_html(text):
-                    if not text: return ""
-                    return re.sub(r'<[^>]+>', ' ', text).strip()
-
-                def translate_text(text, target):
-                    plain = strip_html(text)
-                    if not plain:
-                        return ''
-                    try:
-                        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl={target}&dt=t&q=" + urllib.parse.quote(plain)
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        res = urllib.request.urlopen(req, timeout=5)
-                        data = json.loads(res.read())
-                        return "".join([d[0] for d in data[0] if d[0]])
-                    except Exception as e:
-                        print("Direct translation error:", e)
-                        return ''
-
-                fields = []
-                for f in fields:
-                    val = getattr(self, f, '')
-                    if val:
-                        if not getattr(self, f'{f}_ru', ''):
-                            setattr(self, f'{f}_ru', translate_text(val, 'ru') or '')
-                        if not getattr(self, f'{f}_en', ''):
-                            setattr(self, f'{f}_en', translate_text(val, 'en') or '')
-            except Exception as e:
-                print(f"AppContent translation failed: {e}")
+        auto_translate_fields(self, ['history', 'structure', 'student_notes', 'site_name'])
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -1262,41 +985,7 @@ class JournalSettings(BaseModel):
         verbose_name_plural = "Jurnal sozlamalari"
 
     def save(self, *args, **kwargs):
-        if not getattr(self, 'article_rules_text_ru', '') or not getattr(self, 'article_rules_text_en', '') or not getattr(self, 'about_journal_ru', '') or not getattr(self, 'about_journal_en', ''):
-            try:
-                import urllib.request
-                import urllib.parse
-                import json
-                import re
-
-                def strip_html(text):
-                    if not text: return ""
-                    return re.sub(r'<[^>]+>', ' ', text).strip()
-
-                def translate_text(text, target):
-                    plain = strip_html(text)
-                    if not plain:
-                        return ''
-                    try:
-                        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl={target}&dt=t&q=" + urllib.parse.quote(plain)
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        res = urllib.request.urlopen(req, timeout=5)
-                        data = json.loads(res.read())
-                        return "".join([d[0] for d in data[0] if d[0]])
-                    except Exception as e:
-                        print("Direct translation error:", e)
-                        return ''
-
-                fields = []
-                for f in fields:
-                    val = getattr(self, f, '')
-                    if val:
-                        if not getattr(self, f'{f}_ru', ''):
-                            setattr(self, f'{f}_ru', translate_text(val, 'ru') or '')
-                        if not getattr(self, f'{f}_en', ''):
-                            setattr(self, f'{f}_en', translate_text(val, 'en') or '')
-            except Exception as e:
-                print(f"JournalSettings translation failed: {e}")
+        auto_translate_fields(self, ['article_rules_text', 'about_journal'])
         super().save(*args, **kwargs)
 
 
@@ -1341,41 +1030,7 @@ class InternationalSettings(BaseModel):
         verbose_name_plural = "Xalqaro aloqalar sozlamalari"
 
     def save(self, *args, **kwargs):
-        if not getattr(self, 'hero_title_ru', '') or not getattr(self, 'hero_title_en', '') or not getattr(self, 'hero_description_ru', '') or not getattr(self, 'hero_description_en', '') or not getattr(self, 'about_text_ru', '') or not getattr(self, 'about_text_en', ''):
-            try:
-                import urllib.request
-                import urllib.parse
-                import json
-                import re
-
-                def strip_html(text):
-                    if not text: return ""
-                    return re.sub(r'<[^>]+>', ' ', text).strip()
-
-                def translate_text(text, target):
-                    plain = strip_html(text)
-                    if not plain:
-                        return ''
-                    try:
-                        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl={target}&dt=t&q=" + urllib.parse.quote(plain)
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        res = urllib.request.urlopen(req, timeout=5)
-                        data = json.loads(res.read())
-                        return "".join([d[0] for d in data[0] if d[0]])
-                    except Exception as e:
-                        print("Direct translation error:", e)
-                        return ''
-
-                fields = []
-                for f in fields:
-                    val = getattr(self, f, '')
-                    if val:
-                        if not getattr(self, f'{f}_ru', ''):
-                            setattr(self, f'{f}_ru', translate_text(val, 'ru') or '')
-                        if not getattr(self, f'{f}_en', ''):
-                            setattr(self, f'{f}_en', translate_text(val, 'en') or '')
-            except Exception as e:
-                print(f"InternationalSettings translation failed: {e}")
+        auto_translate_fields(self, ['hero_title', 'hero_description', 'about_text'])
         super().save(*args, **kwargs)
 
 
@@ -1447,43 +1102,8 @@ class InternationalProject(BaseModel):
         ordering = ['order', '-start_date']
 
     def save(self, *args, **kwargs):
-        if not getattr(self, 'title_ru', '') or not getattr(self, 'title_en', '') or not getattr(self, 'description_ru', '') or not getattr(self, 'description_en', ''):
-            try:
-                import urllib.request
-                import urllib.parse
-                import json
-                import re
-
-                def strip_html(text):
-                    if not text: return ""
-                    return re.sub(r'<[^>]+>', ' ', text).strip()
-
-                def translate_text(text, target):
-                    plain = strip_html(text)
-                    if not plain:
-                        return ''
-                    try:
-                        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl={target}&dt=t&q=" + urllib.parse.quote(plain)
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        res = urllib.request.urlopen(req, timeout=5)
-                        data = json.loads(res.read())
-                        return "".join([d[0] for d in data[0] if d[0]])
-                    except Exception as e:
-                        print("Direct translation error:", e)
-                        return ''
-
-                fields = []
-                for f in fields:
-                    val = getattr(self, f, '')
-                    if val:
-                        if not getattr(self, f'{f}_ru', ''):
-                            setattr(self, f'{f}_ru', translate_text(val, 'ru') or '')
-                        if not getattr(self, f'{f}_en', ''):
-                            setattr(self, f'{f}_en', translate_text(val, 'en') or '')
-            except Exception as e:
-                print(f"InternationalProject translation failed: {e}")
+        auto_translate_fields(self, ['title', 'description'])
         super().save(*args, **kwargs)
-
 
     def __str__(self):
         return self.title
@@ -1572,44 +1192,7 @@ class Department(BaseModel):
         return self.name
 
     def save(self, *args, **kwargs):
-        if not getattr(self, 'name_ru', '') or not getattr(self, 'name_en', '') or \
-           not getattr(self, 'description_ru', '') or not getattr(self, 'description_en', '') or \
-           not getattr(self, 'detail_text_ru', '') or not getattr(self, 'detail_text_en', ''):
-            try:
-                import urllib.request
-                import urllib.parse
-                import json
-                import re
-
-                def strip_html(text):
-                    if not text: return ""
-                    return re.sub(r'<[^>]+>', ' ', text).strip()
-
-                def translate_text(text, target):
-                    plain = strip_html(text)
-                    if not plain:
-                        return ''
-                    try:
-                        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl={target}&dt=t&q=" + urllib.parse.quote(plain)
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        res = urllib.request.urlopen(req, timeout=5)
-                        data = json.loads(res.read())
-                        return "".join([d[0] for d in data[0] if d[0]])
-                    except Exception as e:
-                        print("Direct translation error:", e)
-                        return ''
-
-                fields = ['name', 'description', 'detail_text']
-                for f in fields:
-                    val = getattr(self, f, '')
-                    if val:
-                        if not getattr(self, f'{f}_ru', ''):
-                            setattr(self, f'{f}_ru', translate_text(val, 'ru') or '')
-                        if not getattr(self, f'{f}_en', ''):
-                            setattr(self, f'{f}_en', translate_text(val, 'en') or '')
-
-            except Exception as e:
-                print(f"Department translation failed: {e}")
+        auto_translate_fields(self, ['name', 'description', 'detail_text'])
         super().save(*args, **kwargs)
 
 
@@ -1633,47 +1216,7 @@ class DepartmentTask(BaseModel):
         return f"{self.department.name} - {self.title or self.task_text[:50]}"
 
     def save(self, *args, **kwargs):
-        needs_translation = (
-            (self.task_text and (not self.task_text_ru or not self.task_text_en)) or
-            (self.title and (not self.title_ru or not self.title_en))
-        )
-        if needs_translation:
-            try:
-                import urllib.request
-                import urllib.parse
-                import json
-                import re
-
-                def strip_html(text):
-                    return re.sub(r'<[^>]+>', ' ', text).strip()
-
-                def translate(text, target):
-                    plain = strip_html(text)
-                    if not plain:
-                        return ''
-                    try:
-                        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl={target}&dt=t&q=" + urllib.parse.quote(plain)
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        res = urllib.request.urlopen(req, timeout=5)
-                        data = json.loads(res.read())
-                        return "".join([d[0] for d in data[0] if d[0]])
-                    except Exception as e:
-                        print("Direct translation error:", e)
-                        return ''
-
-                if self.title:
-                    if not self.title_ru:
-                        self.title_ru = translate(self.title, 'ru')
-                    if not self.title_en:
-                        self.title_en = translate(self.title, 'en')
-                if self.task_text:
-                    if not self.task_text_ru:
-                        self.task_text_ru = translate(self.task_text, 'ru')
-                    if not self.task_text_en:
-                        self.task_text_en = translate(self.task_text, 'en')
-            except Exception as e:
-                print(f"DepartmentTask translation failed: {e}")
-
+        auto_translate_fields(self, ['title', 'task_text'])
         super().save(*args, **kwargs)
 
 
@@ -1704,45 +1247,7 @@ class DepartmentPost(BaseModel):
         return f"{self.department.name} - {self.title}"
 
     def save(self, *args, **kwargs):
-        needs_translation = (
-            (self.content and (not self.content_ru or not self.content_en)) or
-            (self.title and (not self.title_ru or not self.title_en))
-        )
-        if needs_translation:
-            try:
-                import urllib.request
-                import urllib.parse
-                import json
-                import re
-
-                def strip_html(text):
-                    if not text: return ""
-                    return re.sub(r'<[^>]+>', ' ', text).strip()
-
-                def translate_text(text, target):
-                    plain = strip_html(text)
-                    if not plain:
-                        return ''
-                    try:
-                        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl={target}&dt=t&q=" + urllib.parse.quote(plain)
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        res = urllib.request.urlopen(req, timeout=5)
-                        data = json.loads(res.read())
-                        return "".join([d[0] for d in data[0] if d[0]])
-                    except Exception as e:
-                        print("Direct translation error:", e)
-                        return ''
-
-                fields = ['title', 'content']
-                for f in fields:
-                    val = getattr(self, f, '')
-                    if val:
-                        if not getattr(self, f'{f}_ru', ''):
-                            setattr(self, f'{f}_ru', translate_text(val, 'ru') or '')
-                        if not getattr(self, f'{f}_en', ''):
-                            setattr(self, f'{f}_en', translate_text(val, 'en') or '')
-            except Exception as e:
-                print(f"DepartmentPost translation failed: {e}")
+        auto_translate_fields(self, ['title', 'content'])
         super().save(*args, **kwargs)
 
 class DepartmentPostImage(BaseModel):
@@ -1814,43 +1319,7 @@ class Pedagogue(BaseModel):
         return self.full_name
 
     def save(self, *args, **kwargs):
-        if not getattr(self, 'full_name_ru', '') or not getattr(self, 'full_name_en', '') or \
-           not getattr(self, 'bio_ru', '') or not getattr(self, 'bio_en', ''):
-            try:
-                import urllib.request
-                import urllib.parse
-                import json
-                import re
-
-                def strip_html(text):
-                    if not text: return ""
-                    return re.sub(r'<[^>]+>', ' ', text).strip()
-
-                def translate_text(text, target):
-                    plain = strip_html(text)
-                    if not plain:
-                        return ''
-                    try:
-                        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl={target}&dt=t&q=" + urllib.parse.quote(plain)
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        res = urllib.request.urlopen(req, timeout=5)
-                        data = json.loads(res.read())
-                        return "".join([d[0] for d in data[0] if d[0]])
-                    except Exception as e:
-                        print("Direct translation error:", e)
-                        return ''
-
-                fields = ['full_name', 'bio']
-                for f in fields:
-                    val = getattr(self, f, '')
-                    if val:
-                        if not getattr(self, f'{f}_ru', ''):
-                            setattr(self, f'{f}_ru', translate_text(val, 'ru') or '')
-                        if not getattr(self, f'{f}_en', ''):
-                            setattr(self, f'{f}_en', translate_text(val, 'en') or '')
-
-            except Exception as e:
-                print(f"Pedagogue translation failed: {e}")
+        auto_translate_fields(self, ['full_name', 'bio'])
         super().save(*args, **kwargs)
 
 
@@ -1877,41 +1346,7 @@ class PedagogueProject(BaseModel):
         return f"{self.title} - {self.pedagogue.full_name}"
 
     def save(self, *args, **kwargs):
-        if not getattr(self, 'title_ru', '') or not getattr(self, 'title_en', ''):
-            try:
-                import urllib.request
-                import urllib.parse
-                import json
-                import re
-
-                def strip_html(text):
-                    if not text: return ""
-                    return re.sub(r'<[^>]+>', ' ', text).strip()
-
-                def translate_text(text, target):
-                    plain = strip_html(text)
-                    if not plain:
-                        return ''
-                    try:
-                        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl={target}&dt=t&q=" + urllib.parse.quote(plain)
-                        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                        res = urllib.request.urlopen(req, timeout=5)
-                        data = json.loads(res.read())
-                        return "".join([d[0] for d in data[0] if d[0]])
-                    except Exception as e:
-                        print("Direct translation error:", e)
-                        return ''
-
-                fields = []
-                for f in fields:
-                    val = getattr(self, f, '')
-                    if val:
-                        if not getattr(self, f'{f}_ru', ''):
-                            setattr(self, f'{f}_ru', translate_text(val, 'ru') or '')
-                        if not getattr(self, f'{f}_en', ''):
-                            setattr(self, f'{f}_en', translate_text(val, 'en') or '')
-            except Exception as e:
-                print(f"PedagogueProject translation failed: {e}")
+        auto_translate_fields(self, ['title', 'description'])
         super().save(*args, **kwargs)
 
 
@@ -1962,6 +1397,10 @@ class AntiCorruptionContent(BaseModel):
         verbose_name = "Korrupsiyaga qarshi kurash: Asosiy ma'lumot va aloqa"
         verbose_name_plural = "Korrupsiyaga qarshi kurash: Asosiy ma'lumot va aloqa"
 
+    def save(self, *args, **kwargs):
+        auto_translate_fields(self, ['title', 'intro_text', 'policy_goals', 'officer_name', 'officer_position'])
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.title
 
@@ -2007,6 +1446,10 @@ class AntiCorruptionDocument(BaseModel):
         verbose_name_plural = "Korrupsiyaga qarshi kurash: Hujjatlar va hisobotlar"
         ordering = ['order', '-date', '-created_at']
 
+    def save(self, *args, **kwargs):
+        auto_translate_fields(self, ['title', 'description', 'content'])
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.title
 
@@ -2029,6 +1472,10 @@ class AntiCorruptionPost(BaseModel):
         verbose_name = "Korrupsiyaga qarshi kurash posti"
         verbose_name_plural = "Korrupsiyaga qarshi kurash: Tadbirlar va postlar"
         ordering = ['order', '-date', '-created_at']
+
+    def save(self, *args, **kwargs):
+        auto_translate_fields(self, ['title', 'content'])
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.title

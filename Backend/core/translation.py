@@ -199,3 +199,85 @@ def auto_translate_instance(obj, fields):
                 changed = True
                 
     return changed
+
+
+def _chunk_plain_text(text, max_len=1200):
+    """Split text into chunks <= max_len at sentence or word boundaries."""
+    import re
+    text = re.sub(r'\s+', ' ', text).strip()
+    if len(text) <= max_len:
+        return [text] if text else []
+
+    chunks = []
+    remaining = text
+    while remaining:
+        if len(remaining) <= max_len:
+            chunks.append(remaining)
+            break
+        split_at = remaining.rfind('. ', 0, max_len)
+        if split_at == -1:
+            split_at = remaining.rfind(' ', 0, max_len)
+        if split_at <= 0:
+            split_at = max_len
+        else:
+            split_at += 1
+        chunks.append(remaining[:split_at].strip())
+        remaining = remaining[split_at:].strip()
+    return [c for c in chunks if c]
+
+
+def translate_google_text(text, target_lang, timeout=5):
+    """Translate Uzbek text/HTML into target_lang ('ru' or 'en') with chunking and safe fallback."""
+    import json
+    import os
+    import re
+    import sys
+    import urllib.parse
+    import urllib.request
+
+    if not text:
+        return ''
+
+    plain = re.sub(r'<[^>]+>', ' ', str(text))
+    plain = re.sub(r'\s+', ' ', plain).strip()
+    if not plain:
+        return ''
+
+    if plain in TRANSLATION_DICT:
+        return TRANSLATION_DICT[plain].get(target_lang, plain)
+
+    if 'test' in sys.argv and os.environ.get('ALLOW_TEST_TRANSLATION') != '1':
+        return ''
+
+    translated_parts = []
+    for chunk in _chunk_plain_text(plain, max_len=1200):
+        try:
+            url = (
+                f"https://translate.googleapis.com/translate_a/single"
+                f"?client=gtx&sl=uz&tl={target_lang}&dt=t&q={urllib.parse.quote(chunk)}"
+            )
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            res = urllib.request.urlopen(req, timeout=timeout)
+            data = json.loads(res.read())
+            part = "".join(item[0] for item in (data[0] or []) if item and item[0])
+            if part:
+                translated_parts.append(part.strip())
+        except Exception as exc:
+            print(f"Google translation error ({target_lang}):", exc)
+            return ''
+
+    return " ".join(translated_parts).strip()
+
+
+def auto_translate_fields(obj, fields):
+    """Populate empty *_ru and *_en fields on a model instance without overwriting manual edits."""
+    for field in fields:
+        val = getattr(obj, field, '')
+        if not val or not str(val).strip():
+            continue
+        for lang in ('ru', 'en'):
+            target_field = f'{field}_{lang}'
+            if hasattr(obj, target_field) and not (getattr(obj, target_field, '') or '').strip():
+                translated = translate_google_text(val, lang)
+                if translated:
+                    setattr(obj, target_field, translated)
