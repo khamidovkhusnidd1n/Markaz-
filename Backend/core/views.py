@@ -1542,6 +1542,7 @@ def get_training_plan_schedule(request):
 
         reg_key, reg_uz = normalize_region(rec.region)
         dir_key, dir_uz = normalize_direction(rec.course_name)
+        is_moved_out = (rec.attendance_status == 'moved')
         months_map[month_key].append({
             'id': str(rec.id),
             'fullName': rec.full_name,
@@ -1556,7 +1557,32 @@ def get_training_plan_schedule(request):
             'movedToMonth': rec.moved_to_month or '',
             'certificateNumber': rec.certificate_number or '',
             'statusNote': rec.status_note or '',
+            'isMovedOut': is_moved_out,
+            'isMovedIn': False,
         })
+
+        if is_moved_out and rec.moved_to_month:
+            target_year_key = str(rec.moved_to_year or rec.plan_year)
+            target_months_map = years_map.setdefault(target_year_key, {})
+            target_month_list = target_months_map.setdefault(rec.moved_to_month, [])
+            from_month_lbl = dict(MONTH_CHOICES).get(rec.plan_month, rec.plan_month.capitalize())
+            target_month_list.append({
+                'id': f"{rec.id}-moved-in",
+                'fullName': rec.full_name,
+                'regionKey': reg_key,
+                'regionUz': reg_uz,
+                'workplace': rec.workplace,
+                'directionKey': dir_key,
+                'courseNameUz': dir_uz,
+                'attendanceStatus': 'moved_in',
+                'statusLabel': f"{rec.plan_year}-yil {from_month_lbl} oyidan ko'chirildi",
+                'movedFromYear': rec.plan_year,
+                'movedFromMonth': rec.plan_month,
+                'certificateNumber': '',
+                'statusNote': rec.status_note or '',
+                'isMovedOut': False,
+                'isMovedIn': True,
+            })
 
     payload = []
     for year_key in sorted(years_map.keys(), key=lambda y: int(y), reverse=True):
@@ -1566,7 +1592,7 @@ def get_training_plan_schedule(request):
         for m_key, m_label in MONTH_CHOICES:
             trainees = months_map.get(m_key)
             if trainees:
-                total_count += len(trainees)
+                total_count += sum(1 for item in trainees if not item.get('isMovedIn'))
                 months_list.append({
                     'key': m_key,
                     'labelUz': m_label,

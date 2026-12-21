@@ -14,6 +14,10 @@ export interface TrainingPlanScheduleTrainee {
   movedToMonth?: string;
   certificateNumber?: string;
   statusNote?: string;
+  isMovedOut?: boolean;
+  isMovedIn?: boolean;
+  movedFromYear?: number | null;
+  movedFromMonth?: string;
 }
 
 export interface TrainingPlanScheduleMonth {

@@ -211,13 +211,23 @@ class TrainingPlanMultiYearAdminTests(TestCase):
         self.assertEqual(body['status_label'], "2028-yil Mart oyiga ko'chirildi")
         self.assertEqual(body['status_note'], 'Oilaviy sabab bilan')
 
-        # Verify schedule API exposes status fields
+        # Verify schedule API exposes status fields + moved-out in Yanvar + moved-in in Mart
         sched = self.client.get('/api/training-plan/schedule/').json()
         yr_2028 = next(y for y in sched if y['year'] == '2028')
-        t_item = yr_2028['months'][0]['trainees'][0]
-        self.assertEqual(t_item['attendanceStatus'], 'moved')
-        self.assertEqual(t_item['statusLabel'], "2028-yil Mart oyiga ko'chirildi")
-        self.assertEqual(t_item['statusNote'], 'Oilaviy sabab bilan')
+        self.assertEqual(yr_2028['totalCount'], 1)
+        jan_item = next(m for m in yr_2028['months'] if m['key'] == 'yanvar')['trainees'][0]
+        self.assertEqual(jan_item['attendanceStatus'], 'moved')
+        self.assertTrue(jan_item['isMovedOut'])
+        self.assertFalse(jan_item['isMovedIn'])
+        self.assertEqual(jan_item['statusLabel'], "2028-yil Mart oyiga ko'chirildi")
+        self.assertEqual(jan_item['statusNote'], 'Oilaviy sabab bilan')
+
+        mar_item = next(m for m in yr_2028['months'] if m['key'] == 'mart')['trainees'][0]
+        self.assertEqual(mar_item['attendanceStatus'], 'moved_in')
+        self.assertTrue(mar_item['isMovedIn'])
+        self.assertFalse(mar_item['isMovedOut'])
+        self.assertEqual(mar_item['statusLabel'], "2028-yil Yanvar oyidan ko'chirildi")
+        self.assertEqual(mar_item['directionKey'], jan_item['directionKey'])
 
         # Verify search API exposes status fields
         search_res = self.client.get('/api/training-plan/search/?q=Karimov%20Sardor').json()
