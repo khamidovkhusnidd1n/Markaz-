@@ -284,6 +284,9 @@
     .tp-status-planned { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
     .tp-status-completed { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .tp-status-moved { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .tp-status-moved_in { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .tp-row-moved-out { opacity: 0.6; background: #f8fafc; }
+    .tp-moved-in-box { margin-top: 12px; padding: 12px; border-top: 2px solid #86efac; background: #f0fdf4; }
     .tp-status-excused_absent { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
     .tp-status-unexcused_absent { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
     .tp-inline-editor {
@@ -536,11 +539,16 @@
                     </div>
                     ${selectedMonth.directions.map((d, idx) => {
                         const isOpen = openDirIdx === idx;
+                        const regularTrainees = d.trainees.filter(t => !t.is_moved_in);
+                        const movedInTrainees = d.trainees.filter(t => t.is_moved_in);
                         return `
                             <div class="tp-dir-card">
                                 <button type="button" class="tp-dir-btn" data-dir-idx="${idx}">
                                     <span>${isOpen ? '▾' : '▸'} ${escapeHtml(d.name)}</span>
-                                    <span class="tp-badge">${d.count} nafar</span>
+                                    <span style="display:flex;gap:6px;align-items:center;">
+                                        ${movedInTrainees.length ? `<span class="tp-badge" style="background:#dcfce7;color:#166534;border-color:#86efac;">+${movedInTrainees.length} ko'chirilgan</span>` : ''}
+                                        <span class="tp-badge">${regularTrainees.length} nafar</span>
+                                    </span>
                                 </button>
                                 ${isOpen ? `
                                     <div class="tp-table-wrap">
@@ -555,8 +563,8 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                ${d.trainees.map((t, i) => `
-                                                    <tr data-record-id="${t.id}">
+                                                ${regularTrainees.map((t, i) => `
+                                                    <tr data-record-id="${t.id}" class="${(t.is_moved_out || t.attendance_status === 'moved') ? 'tp-row-moved-out' : ''}">
                                                         <td>${i + 1}</td>
                                                         <td>
                                                             <div style="font-weight:700;color:#0f172a;">${escapeHtml(t.full_name)}</div>
@@ -600,6 +608,31 @@
                                                 `).join('')}
                                             </tbody>
                                         </table>
+                                        ${movedInTrainees.length ? `
+                                            <div class="tp-moved-in-box">
+                                                <div style="font-size:13px;font-weight:700;color:#166534;margin-bottom:8px;">
+                                                    ● Ko'chirilganlar (${movedInTrainees.length} nafar)
+                                                </div>
+                                                <table class="tp-table" style="background:#fff;border-radius:8px;overflow:hidden;">
+                                                    <tbody>
+                                                        ${movedInTrainees.map((t, i) => `
+                                                            <tr>
+                                                                <td style="width:40px;font-weight:700;color:#166534;">${i + 1}</td>
+                                                                <td>
+                                                                    <div style="font-weight:700;color:#0f172a;">${escapeHtml(t.full_name)}</div>
+                                                                    <div style="font-size:12px;color:#475569;">${escapeHtml(t.workplace)} · ${escapeHtml(t.region)}</div>
+                                                                </td>
+                                                                <td>
+                                                                    <span class="tp-status-pill tp-status-moved_in">✓ ${escapeHtml(t.status_label)}</span>
+                                                                    ${t.status_note ? `<div style="font-size:12px;color:#166534;margin-top:4px;"><strong>Izoh:</strong> ${escapeHtml(t.status_note)}</div>` : ''}
+                                                                </td>
+                                                                <td style="width:95px;"><a href="${t.edit_url}" class="tp-btn tp-btn-outline" style="padding:4px 10px;font-size:12px;">Tahrirlash</a></td>
+                                                            </tr>
+                                                        `).join('')}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        ` : ''}
                                     </div>
                                 ` : ''}
                             </div>

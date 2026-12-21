@@ -1516,7 +1516,7 @@ def get_training_plan_schedule(request):
     """
     Yillar va oylar kesimida malaka oshirish rejasi ro'yxatini qaytaradi (faqat ommaviy reja maydonlari).
     """
-    cache_key = 'training_plan_schedule_v1'
+    cache_key = 'training_plan_schedule_v2'
     content_cache = caches['content']
     cached = content_cache.get(cache_key)
     if cached is not None:

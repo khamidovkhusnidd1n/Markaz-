@@ -827,6 +827,7 @@ class TrainingPlanCalendarAdmin(admin.ModelAdmin):
             _, dir_label = normalize_direction(rec.course_name)
             dir_name = dir_label or rec.course_name or "Yo'nalish ko'rsatilmagan"
             _, reg_label = normalize_region(rec.region)
+            is_moved_out = (rec.attendance_status == 'moved')
             dirs_map.setdefault(dir_name, []).append({
                 'id': rec.id,
                 'full_name': rec.full_name,
@@ -839,8 +840,31 @@ class TrainingPlanCalendarAdmin(admin.ModelAdmin):
                 'moved_to_month': rec.moved_to_month or '',
                 'certificate_number': rec.certificate_number or '',
                 'status_note': rec.status_note or '',
+                'is_moved_out': is_moved_out,
+                'is_moved_in': False,
                 'edit_url': reverse('admin:core_trainingplanrecord_change', args=[rec.id]),
             })
+            if is_moved_out and rec.moved_to_month:
+                target_y = int(rec.moved_to_year or rec.plan_year)
+                t_months_map = years_map.setdefault(target_y, {})
+                t_dirs_map = t_months_map.setdefault(rec.moved_to_month, {})
+                from_month_lbl = MONTH_LABEL_MAP.get(rec.plan_month, rec.plan_month.capitalize())
+                t_dirs_map.setdefault(dir_name, []).append({
+                    'id': rec.id,
+                    'full_name': rec.full_name,
+                    'region': reg_label or rec.region or '',
+                    'workplace': rec.workplace or '',
+                    'is_active': bool(rec.is_active),
+                    'attendance_status': 'moved_in',
+                    'status_label': f"{rec.plan_year}-yil {from_month_lbl} oyidan ko'chirildi",
+                    'moved_to_year': rec.moved_to_year,
+                    'moved_to_month': rec.moved_to_month or '',
+                    'certificate_number': '',
+                    'status_note': rec.status_note or '',
+                    'is_moved_out': False,
+                    'is_moved_in': True,
+                    'edit_url': reverse('admin:core_trainingplanrecord_change', args=[rec.id]),
+                })
 
         years_payload = []
         for year in sorted(years_map.keys(), reverse=True):
@@ -853,13 +877,15 @@ class TrainingPlanCalendarAdmin(admin.ModelAdmin):
                 directions = [
                     {
                         'name': d_name,
-                        'count': len(trainees),
+                        'count': sum(1 for item in trainees if not item.get('is_moved_in')),
+                        'moved_in_count': sum(1 for item in trainees if item.get('is_moved_in')),
                         'trainees': trainees,
                     }
                     for d_name, trainees in dirs_map.items()
                 ]
                 month_count = sum(d['count'] for d in directions)
-                if month_count > 0:
+                month_moved_in = sum(d['moved_in_count'] for d in directions)
+                if month_count > 0 or month_moved_in > 0:
                     active_months += 1
                     year_total += month_count
                 months_list.append({
@@ -867,6 +893,7 @@ class TrainingPlanCalendarAdmin(admin.ModelAdmin):
                     'number': f"{idx:02d}",
                     'label': m_label,
                     'count': month_count,
+                    'moved_in_count': month_moved_in,
                     'directions_count': len(directions),
                     'directions': directions,
                 })
