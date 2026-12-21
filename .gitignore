@@ -248,3 +248,5 @@ Backend/.django_secret_key
 
 # Content response cache (separate from security throttles)
 content_cache/
+
+frontend/.review-build/
