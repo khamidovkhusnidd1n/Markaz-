@@ -76,10 +76,48 @@ const STATUS_STYLE_MAP: Record<string, { bg: string; text: string; border: strin
   },
 };
 
-function renderTraineeStatus(attendanceStatus?: string, statusLabel?: string, statusNote?: string) {
-  const code = attendanceStatus && STATUS_STYLE_MAP[attendanceStatus] ? attendanceStatus : 'planned';
+function renderTraineeStatus(
+  t: (key: string, opts?: any) => string,
+  opts: {
+    attendanceStatus?: string;
+    statusLabel?: string;
+    statusNote?: string;
+    certificateNumber?: string;
+    movedToYear?: number | null;
+    movedToMonth?: string;
+    movedFromYear?: number | null;
+    movedFromMonth?: string;
+  },
+) {
+  const code = opts.attendanceStatus && STATUS_STYLE_MAP[opts.attendanceStatus] ? opts.attendanceStatus : 'planned';
   const style = STATUS_STYLE_MAP[code];
-  const label = statusLabel || 'Rejalashtirilgan';
+
+  let label = opts.statusLabel || t('training_plan.status_planned');
+  if (code === 'planned') {
+    label = t('training_plan.status_planned');
+  } else if (code === 'completed') {
+    label = opts.certificateNumber
+      ? t('training_plan.status_completed_cert', { cert: opts.certificateNumber })
+      : t('training_plan.status_completed');
+  } else if (code === 'moved') {
+    label = opts.movedToMonth
+      ? t('training_plan.status_moved_to', {
+          year: opts.movedToYear || '',
+          month: t(`training_plan.months.${opts.movedToMonth}`, opts.movedToMonth),
+        })
+      : t('training_plan.status_moved');
+  } else if (code === 'moved_in') {
+    label = opts.movedFromMonth
+      ? t('training_plan.status_moved_from', {
+          year: opts.movedFromYear || '',
+          month: t(`training_plan.months.${opts.movedFromMonth}`, opts.movedFromMonth),
+        })
+      : t('training_plan.status_moved_in');
+  } else if (code === 'excused_absent') {
+    label = t('training_plan.status_excused_absent');
+  } else if (code === 'unexcused_absent') {
+    label = t('training_plan.status_unexcused_absent');
+  }
 
   return (
     <div className="space-y-1">
@@ -89,9 +127,9 @@ function renderTraineeStatus(attendanceStatus?: string, statusLabel?: string, st
         <span aria-hidden="true">{style.icon}</span>
         <span>{label}</span>
       </span>
-      {statusNote && (
+      {opts.statusNote && (
         <p className="text-xs text-slate-600 leading-snug">
-          <span className="font-semibold text-slate-700">Izoh:</span> {statusNote}
+          <span className="font-semibold text-slate-700">{t('training_plan.note_label')}:</span> {opts.statusNote}
         </p>
       )}
     </div>
@@ -268,7 +306,14 @@ const TrainingPlan: React.FC = () => {
                                 <span className="rounded-md bg-white border border-slate-200 px-2 py-0.5 text-slate-600">{item.lastTrainingDate.replace(' 00:00:00', '') || '-'}</span>
                               </div>
                               <div className="pt-1">
-                                {renderTraineeStatus(item.attendanceStatus, item.statusLabel || item.status, item.statusNote)}
+                                {renderTraineeStatus(t, {
+                                  attendanceStatus: item.attendanceStatus,
+                                  statusLabel: item.statusLabel || item.status,
+                                  statusNote: item.statusNote,
+                                  certificateNumber: item.certificateNumber,
+                                  movedToYear: item.movedToYear,
+                                  movedToMonth: item.movedToMonth,
+                                })}
                               </div>
                             </div>
                           );
@@ -285,7 +330,7 @@ const TrainingPlan: React.FC = () => {
                               <th className="border-b px-4 py-3">{t('training_plan.col_workplace')}</th>
                               <th className="border-b px-4 py-3">{t('training_plan.col_course')}</th>
                               <th className="border-b px-4 py-3">{t('training_plan.col_duration')}</th>
-                              <th className="border-b px-4 py-3">Holati</th>
+                              <th className="border-b px-4 py-3">{t('training_plan.col_status')}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y">
@@ -304,7 +349,14 @@ const TrainingPlan: React.FC = () => {
                                   {item.lastTrainingDate.replace(' 00:00:00', '') || '-'}
                                 </td>
                                 <td className="px-4 py-4">
-                                  {renderTraineeStatus(item.attendanceStatus, item.statusLabel || item.status, item.statusNote)}
+                                  {renderTraineeStatus(t, {
+                                    attendanceStatus: item.attendanceStatus,
+                                    statusLabel: item.statusLabel || item.status,
+                                    statusNote: item.statusNote,
+                                    certificateNumber: item.certificateNumber,
+                                    movedToYear: item.movedToYear,
+                                    movedToMonth: item.movedToMonth,
+                                  })}
                                 </td>
                               </tr>
                             ))}
@@ -513,7 +565,7 @@ const TrainingPlan: React.FC = () => {
                                         <span className="flex items-center gap-1.5 shrink-0">
                                           {movedInItems.length > 0 && (
                                             <span className="rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700">
-                                              +{movedInItems.length} ko'chirilgan
+                                              {t('training_plan.moved_badge', { count: movedInItems.length })}
                                             </span>
                                           )}
                                           <span className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800">
@@ -547,7 +599,14 @@ const TrainingPlan: React.FC = () => {
                                                       {trainee.workplace}
                                                     </p>
                                                     <div className="mt-2">
-                                                      {renderTraineeStatus(trainee.attendanceStatus, trainee.statusLabel, trainee.statusNote)}
+                                                      {renderTraineeStatus(t, {
+                                                        attendanceStatus: trainee.attendanceStatus,
+                                                        statusLabel: trainee.statusLabel,
+                                                        statusNote: trainee.statusNote,
+                                                        certificateNumber: trainee.certificateNumber,
+                                                        movedToYear: trainee.movedToYear,
+                                                        movedToMonth: trainee.movedToMonth,
+                                                      })}
                                                     </div>
                                                   </div>
                                                 </div>
@@ -567,10 +626,10 @@ const TrainingPlan: React.FC = () => {
                                               <div className="flex items-center justify-between gap-2">
                                                 <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-800">
                                                   <span className="h-2 w-2 rounded-full bg-emerald-600" />
-                                                  Ko'chirilganlar
+                                                  {t('training_plan.moved_in_section')}
                                                 </span>
                                                 <span className="rounded-full border border-emerald-300 bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
-                                                  {movedInItems.length} nafar
+                                                  {t('training_plan.trainees_count', { count: movedInItems.length })}
                                                 </span>
                                               </div>
                                               {movedInItems.map((trainee, idx) => (
@@ -590,7 +649,13 @@ const TrainingPlan: React.FC = () => {
                                                         {trainee.workplace}
                                                       </p>
                                                       <div className="mt-2">
-                                                        {renderTraineeStatus('moved_in', trainee.statusLabel, trainee.statusNote)}
+                                                        {renderTraineeStatus(t, {
+                                                          attendanceStatus: 'moved_in',
+                                                          statusLabel: trainee.statusLabel,
+                                                          statusNote: trainee.statusNote,
+                                                          movedFromYear: trainee.movedFromYear,
+                                                          movedFromMonth: trainee.movedFromMonth,
+                                                        })}
                                                       </div>
                                                     </div>
                                                   </div>
