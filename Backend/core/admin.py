@@ -2357,14 +2357,14 @@ class SurveyQuestionInline(admin.TabularInline):
 @admin.register(Survey)
 class SurveyAdmin(admin.ModelAdmin):
     list_display = (
-        'title', 'mode_badge', 'status_badge', 'questions_count_col',
+        'title', 'mode_badge', 'status_badge', 'site_visibility_badge', 'questions_count_col',
         'responses_count_col', 'word_file_col', 'analytics_actions', 'is_active'
     )
     list_filter = ('status', 'is_anonymous', 'is_active')
     search_fields = ('title', 'description')
     list_editable = ('is_active',)
     inlines = [SurveyQuestionInline]
-    actions = ['duplicate_survey_as_draft']
+    actions = ['activate_surveys_on_site', 'duplicate_survey_as_draft']
 
     fieldsets = (
         ("1. Word fayldan savollarni avtomatik yuklash (.docx / .doc)", {
@@ -2418,6 +2418,28 @@ class SurveyAdmin(admin.ModelAdmin):
         )
     status_badge.short_description = "Holati"
 
+    def site_visibility_badge(self, obj):
+        from django.utils import timezone as dj_tz
+        now = dj_tz.now()
+        reasons = []
+        if not obj.is_active:
+            reasons.append("Faol o'chirilgan")
+        if obj.status != 'active':
+            reasons.append(f"Holati: {obj.get_status_display()}")
+        if obj.start_date and obj.start_date > now:
+            reasons.append("Boshlanish vaqti kelmagan")
+        if obj.end_date and obj.end_date < now:
+            reasons.append("Muddati tugagan")
+        if not reasons:
+            return format_html(
+                '<span style="background:#dcfce7;color:#166534;padding:3px 9px;border-radius:999px;font-weight:700;font-size:11px;">✓ Saytda ko‘rinadi</span>'
+            )
+        return format_html(
+            '<span style="background:#fee2e2;color:#991b1b;padding:3px 9px;border-radius:999px;font-weight:700;font-size:11px;">✕ Ko‘rinmaydi ({})</span>',
+            ', '.join(reasons)
+        )
+    site_visibility_badge.short_description = "Saytdagi holat"
+
     def questions_count_col(self, obj):
         return f"{obj.questions.count()} ta savol"
     questions_count_col.short_description = "Savollar"
@@ -2449,6 +2471,12 @@ class SurveyAdmin(admin.ModelAdmin):
             res_url, xlsx_url, csv_url
         )
     analytics_actions.short_description = "Tahlil va Eksport"
+
+    @admin.action(description="Tanlangan so‘rovnomalarni saytda ko‘rinadigan (Faol) qilish")
+    def activate_surveys_on_site(self, request, queryset):
+        updated = queryset.update(status='active', is_active=True, start_date=None, end_date=None)
+        caches['content'].clear()
+        self.message_user(request, f"{updated} ta so‘rovnoma saytda faol holatga keltirildi.", messages.SUCCESS)
 
     @admin.action(description="Tanlangan so‘rovnomadan yangi qoralama nusxa olish")
     def duplicate_survey_as_draft(self, request, queryset):

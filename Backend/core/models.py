@@ -1577,6 +1577,10 @@ class Survey(BaseModel):
         verbose_name_plural = "So‘rovnomalar (Tinglovchilar uchun)"
         ordering = ['order', '-created_at']
 
+    def save(self, *args, **kwargs):
+        auto_translate_fields(self, ['title', 'description', 'thanks_message'])
+        super().save(*args, **kwargs)
+
     def __str__(self):
         mode = "Anonim" if self.is_anonymous else "Ochiq"
         return f"{self.title} ({mode})"
