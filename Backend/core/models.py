@@ -624,7 +624,7 @@ class TrainingPlanCalendar(TrainingPlanRecord):
 class Teacher(BaseModel):
     """O'qituvchilar modeli"""
     full_name = models.CharField(max_length=300, verbose_name="F.I.SH")
-    position = models.CharField(max_length=200, verbose_name="Lavozimi")
+    position = models.CharField(max_length=200, blank=True, default='', verbose_name="Lavozimi")
     position_ru = models.CharField(max_length=200, blank=True, default='', verbose_name="Lavozimi (RU)")
     position_en = models.CharField(max_length=200, blank=True, default='', verbose_name="Lavozimi (EN)")
     degree = models.CharField(max_length=200, blank=True, verbose_name="Ilmiy darajasi")
