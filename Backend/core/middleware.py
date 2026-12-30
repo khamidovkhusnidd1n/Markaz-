@@ -1,11 +1,62 @@
+import ipaddress
+from django.conf import settings
 from django.core.cache import cache
 from django.http import HttpResponse
 from django.utils.deprecation import MiddlewareMixin
 
 
+def _admin_prefix():
+    return '/' + (getattr(settings, 'ADMIN_URL', 'admin/') or 'admin/').strip('/')
+
+
+def _is_ip_allowed(client_ip, allowlist):
+    try:
+        addr = ipaddress.ip_address(client_ip)
+    except ValueError:
+        return False
+    for entry in allowlist:
+        try:
+            if '/' in entry:
+                if addr in ipaddress.ip_network(entry, strict=False):
+                    return True
+            elif addr == ipaddress.ip_address(entry):
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+class AdminIPAllowlistMiddleware:
+    """
+    ADMIN_ALLOWED_IPS sozlangan bo'lsa, Django admin paneliga faqat ruxsat etilgan IP/CIDR lardan kirishga ruxsat beradi.
+    """
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        allowlist = getattr(settings, 'ADMIN_ALLOWED_IPS', None) or []
+        if allowlist:
+            prefix = _admin_prefix()
+            path = request.path or ''
+            path_info = getattr(request, 'path_info', '') or ''
+            is_admin_req = (
+                path == prefix or path.startswith(prefix + '/')
+                or path_info == prefix or path_info.startswith(prefix + '/')
+                or path == f'/api{prefix}' or path.startswith(f'/api{prefix}/')
+            )
+            if is_admin_req:
+                from core.views import get_client_ip
+                if not _is_ip_allowed(get_client_ip(request), allowlist):
+                    return HttpResponse(
+                        "Admin paneliga kirish taqiqlangan.",
+                        status=403, content_type='text/plain; charset=utf-8',
+                    )
+        return self.get_response(request)
+
+
 class AdminLoginBruteForceMiddleware:
     """
-    Django /admin/login/ sahifasini brute-force hujumlaridan himoya qiladi.
+    Django admin login sahifasini brute-force hujumlaridan himoya qiladi.
     Bir IP dan 15 daqiqa ichida 5 ta xato urinishdan so'ng 15 daqiqaga bloklanadi.
     """
     MAX_ATTEMPTS = 5
@@ -16,7 +67,11 @@ class AdminLoginBruteForceMiddleware:
 
     @staticmethod
     def _is_admin_login(request):
-        return request.method == 'POST' and request.path.rstrip('/').endswith('/admin/login')
+        if request.method != 'POST':
+            return False
+        norm = request.path.rstrip('/')
+        prefix = _admin_prefix()
+        return norm.endswith(f'{prefix}/login') or norm.endswith('/admin/login')
 
     def __call__(self, request):
         if not self._is_admin_login(request):
@@ -94,7 +149,8 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
             content_type = response.get('Content-Type', '')
 
             # Check if this is a Django Admin request
-            is_admin = ('admin' in path) or ('admin' in path_info)
+            admin_slug = _admin_prefix().strip('/')
+            is_admin = (admin_slug in path) or (admin_slug in path_info) or ('admin' in path) or ('admin' in path_info)
 
             if is_admin:
                 response['Content-Security-Policy'] = (
@@ -115,7 +171,7 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
             else:
                 response['Content-Security-Policy'] = (
                     "default-src 'self'; "
-                    "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; "
+                    "script-src 'self' https://cdn.tailwindcss.com; "
                     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
                     "font-src 'self' https://fonts.gstatic.com data:; "
                     "img-src 'self' data: https: blob:; "

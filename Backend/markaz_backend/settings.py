@@ -268,6 +268,7 @@ MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'core.middleware.SecurityHeadersMiddleware',
+    'core.middleware.AdminIPAllowlistMiddleware',
     'core.middleware.AdminLoginBruteForceMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -415,6 +416,7 @@ REST_FRAMEWORK = {
         'training_plan_search': '30/minute',
         'certificate_search': '15/minute',
         'login_attempt': '10/minute',
+        'public_form_submit': '10/hour',
     },
     'NUM_PROXIES': int(env('NUM_TRUSTED_PROXIES', 1)),
 }
@@ -482,6 +484,12 @@ LOGGING = {
 STATIC_ADMIN_USERNAME = env('STATIC_ADMIN_USERNAME', 'admin')
 STATIC_ADMIN_PASSWORD = env('STATIC_ADMIN_PASSWORD', '')
 STATIC_ADMIN_TOKEN = env('STATIC_ADMIN_TOKEN', '')
+
+# Admin access hardening
+ADMIN_URL = (env('ADMIN_URL', 'admin/') or 'admin/').strip('/') + '/'
+ADMIN_ALLOWED_IPS = [
+    ip.strip() for ip in str(env('ADMIN_ALLOWED_IPS', '') or '').split(',') if ip.strip()
+]
 
 CACHES = {
     'content': {

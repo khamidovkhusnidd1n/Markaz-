@@ -13,7 +13,7 @@ urlpatterns = [
     # The DRF API handles all root requests.
     path('api/', include('core.urls')),
     path('', include('core.urls')),
-    path('admin/', admin.site.urls),
+    path(settings.ADMIN_URL, admin.site.urls),
 ]
 
 # UZCERT xavfsiz xato sahifalari (Information Disclosure himoyasi)

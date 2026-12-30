@@ -206,3 +206,40 @@ class UZCERTSecurityTestSuite(TestCase):
         with self.assertRaises(ValidationError):
             app.full_clean()
 
+    # 15. Admin IP Allowlist Protection
+    @override_settings(ADMIN_ALLOWED_IPS=['10.10.10.5'])
+    def test_16_admin_ip_allowlist_blocks_unauthorized_ip(self):
+        """ADMIN_ALLOWED_IPS sozlanganda begona IP dan admin panelga kirish 403 bilan rad etilishi shart."""
+        blocked = self.client.get('/admin/login/', REMOTE_ADDR='192.0.2.55')
+        self.assertEqual(blocked.status_code, 403)
+
+        allowed = self.client.get('/admin/login/', REMOTE_ADDR='10.10.10.5')
+        self.assertNotEqual(allowed.status_code, 403)
+
+    # 16. Enforced CSP Header (No unsafe-inline in script-src)
+    def test_17_enforced_csp_without_unsafe_inline_scripts(self):
+        """HTML/umumiy javoblarda Content-Security-Policy majburiy bo'lishi va script-src da unsafe-inline bo'lmasligi shart."""
+        resp = self.client.get('/admin/login/')
+        self.assertIn('Content-Security-Policy', resp.headers)
+        self.assertNotIn('Content-Security-Policy-Report-Only', resp.headers)
+
+        from core.middleware import SecurityHeadersMiddleware
+        from django.test import RequestFactory
+        from django.http import HttpResponse
+        req = RequestFactory().get('/news/')
+        res = SecurityHeadersMiddleware(lambda r: HttpResponse('<html></html>', content_type='text/html'))(req)
+        csp = res['Content-Security-Policy']
+        script_directive = [d.strip() for d in csp.split(';') if d.strip().startswith('script-src')][0]
+        self.assertNotIn("'unsafe-inline'", script_directive)
+
+    # 17. Public Form Submit Throttling
+    def test_18_public_appeal_form_rate_limited(self):
+        """POST /api/appeals/ 10/soat limitidan oshganda 429 Too Many Requests qaytarishi shart."""
+        for _ in range(10):
+            resp = self.client.post('/api/appeals/', json.dumps({}), content_type='application/json')
+            self.assertNotEqual(resp.status_code, 429)
+
+        throttled = self.client.post('/api/appeals/', json.dumps({}), content_type='application/json')
+        self.assertEqual(throttled.status_code, 429)
+
+

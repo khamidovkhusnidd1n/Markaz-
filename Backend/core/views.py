@@ -920,10 +920,19 @@ class ArtGalleryItemViewSet(viewsets.ModelViewSet):
         serializer.save(is_active=True)
 
 
+class PublicFormSubmitThrottle(AnonRateThrottle):
+    scope = 'public_form_submit'
+
+
 class AppealViewSet(viewsets.ModelViewSet):
     queryset = Appeal.objects.all().order_by('-created_at')
     serializer_class = AppealSerializer
     parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def get_throttles(self):
+        if self.action == 'create':
+            return [PublicFormSubmitThrottle()]
+        return super().get_throttles()
 
     def get_authenticators(self):
         if getattr(self, 'action', None) == 'create' or (getattr(self, 'request', None) and self.request.method == 'POST'):
@@ -940,6 +949,11 @@ class ApplicationViewSet(viewsets.ModelViewSet):
     queryset = Application.objects.all().order_by('-created_at')
     serializer_class = ApplicationSerializer
     parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def get_throttles(self):
+        if self.action == 'create':
+            return [PublicFormSubmitThrottle()]
+        return super().get_throttles()
 
     def get_authenticators(self):
         if getattr(self, 'action', None) in ['create', 'track'] or (getattr(self, 'request', None) and self.request.method == 'POST'):
